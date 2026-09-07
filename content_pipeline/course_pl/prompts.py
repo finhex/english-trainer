@@ -58,10 +58,14 @@ AUX = {"will", "won't", "do", "does", "did", "don't", "doesn't", "didn't"}
 # perfective would invent a completion the English does not have.
 PAST_PERFECTIVE = {
     "answer", "ask", "begin", "bring", "buy", "close", "come", "find",
-    "finish", "forget", "get", "give", "go", "hear", "help", "leave", "lose",
+    "finish", "forget", "get", "give", "go", "help", "leave", "lose",
     "meet", "open", "pay", "put", "say", "set", "show", "start", "take",
     "tell", "turn", "understand",
 }
+# "hear" is deliberately not in that set. Perception verbs keep the
+# imperfective past in Polish even for a single event, and negation insists on
+# it: "nie slyszalem" is what a Pole says for "I didn't hear", never
+# "nie uslyszalem".
 
 
 def _ending(form, suffix):
