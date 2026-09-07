@@ -442,15 +442,15 @@
   "pastPl": "spali"
  },
  "speak": {
-  "inf": "rozmawiać",
-  "p1": "rozmawiam",
-  "p1pl": "rozmawiamy",
-  "p2": "rozmawiasz",
-  "p3": "rozmawia",
-  "p3pl": "rozmawiają",
-  "pastF": "rozmawiała",
-  "pastM": "rozmawiał",
-  "pastPl": "rozmawiali"
+  "inf": "mówić",
+  "p1": "mówię",
+  "p1pl": "mówimy",
+  "p2": "mówisz",
+  "p3": "mówi",
+  "p3pl": "mówią",
+  "pastF": "mówiła",
+  "pastM": "mówił",
+  "pastPl": "mówili"
  },
  "start": {
   "inf": "zaczynać",

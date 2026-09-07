@@ -58,10 +58,17 @@ AUX = {"will", "won't", "do", "does", "did", "don't", "doesn't", "didn't"}
 # perfective would invent a completion the English does not have.
 PAST_PERFECTIVE = {
     "answer", "ask", "begin", "bring", "buy", "close", "come", "find",
-    "finish", "forget", "get", "give", "go", "help", "leave", "lose",
-    "meet", "open", "pay", "put", "say", "set", "show", "start", "take",
-    "tell", "turn", "understand",
+    "finish", "fly", "forget", "get", "give", "go", "help", "leave", "lose",
+    "meet", "open", "pay", "put", "run", "say", "set", "show", "start",
+    "take", "tell", "turn", "understand",
 }
+# Motion verbs need the perfective for a different reason than the rest.
+# Polish splits them in two: "iść" is going somewhere now, "chodzić" is going
+# there again and again, and the imperfective the table holds for fly and run
+# is the second kind - "latać", "biegać". Rendering "she flew." with it says
+# she used to fly repeatedly. The perfective (poleciała, pobiegła) is a single
+# journey, which is what the English means. The present tense keeps the
+# indeterminate verb, where "he flies" really is habitual.
 # "hear" is deliberately not in that set. Perception verbs keep the
 # imperfective past in Polish even for a single event, and negation insists on
 # it: "nie slyszalem" is what a Pole says for "I didn't hear", never
