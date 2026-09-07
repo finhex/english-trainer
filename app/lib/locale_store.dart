@@ -12,12 +12,13 @@ class LocaleStore extends ChangeNotifier {
     return LocaleStore(prefs);
   }
 
-  /// The languages the app actually offers. A setting saved by an older
-  /// build can name one that no longer exists — Polish was offered for a
-  /// while — and handing that to the Settings picker would leave it with a
-  /// selection none of its buttons has, so anything unrecognised reads as
-  /// English until the user chooses again.
-  static const supported = {'en', 'ru'};
+  /// The languages the app can offer. A setting saved by another build can
+  /// name one this build does not have, and handing that to the Settings
+  /// picker would leave it with a selection none of its buttons has, so
+  /// anything unrecognised reads as English until the user chooses again.
+  /// Polish is only really available while the assets/pl pack is installed;
+  /// [PolishPack.available] gates whether it is offered.
+  static const supported = {'en', 'ru', 'pl'};
 
   String get lang {
     final saved = _prefs.getString(_key);
