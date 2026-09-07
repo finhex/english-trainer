@@ -63,7 +63,7 @@ class _GapFillExerciseState extends State<GapFillExercise> {
                   Text(tr(widget.lang, 'fill_in_gap'),
                       style: Theme.of(context).textTheme.titleMedium),
                   const SizedBox(height: 24),
-                  Text(widget.item.prompt,
+                  Text(widget.item.promptFor(widget.lang),
                       style: Theme.of(context).textTheme.headlineSmall),
                   const SizedBox(height: 32),
                 ],

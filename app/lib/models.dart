@@ -31,6 +31,20 @@ class PracticeItem {
     this.rows = const [],
   });
 
+  /// The sentence to show the learner, in their own language.
+  ///
+  /// Every screen that puts the prompt on the page has to come through here.
+  /// The exercise did its own lookup for a while and the feedback panel did
+  /// not, so a Polish learner answered a Polish sentence and was then shown
+  /// the Russian one it came from, under Polish headings.
+  String promptFor(String lang) {
+    if (lang == 'pl') {
+      final pl = PolishPack.prompt(prompt);
+      if (pl != null && pl.isNotEmpty) return pl;
+    }
+    return prompt;
+  }
+
   static List<List<String>> _grid(dynamic v) => ((v as List?) ?? const [])
       .map((e) => ((e as List?) ?? const []).cast<String>())
       .toList();

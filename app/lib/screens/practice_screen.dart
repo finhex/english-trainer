@@ -282,7 +282,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
               ? tr(lang, 'put_words_order')
               : _item.type == 'word_type'
                   ? '${tr(lang, 'select_the')} $_posLoc'
-                  : _item.prompt,
+                  : _item.promptFor(lang),
           style: Theme.of(context).textTheme.titleMedium,
         ),
         const SizedBox(height: 16),
