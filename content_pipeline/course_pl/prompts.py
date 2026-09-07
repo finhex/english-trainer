@@ -119,8 +119,11 @@ def parse(answer):
     if person is None or not rest:
         return None
     verb, obj = rest[0], " ".join(rest[1:])
-    # a bare past form with no auxiliary ("I called.")
-    if tense == "present" and verb.endswith("ed") and len(verb) > 4:
+    # A bare past form with no auxiliary ("I called."). The length guard is
+    # only here to stop a short word that merely ends in -ed being read as a
+    # past; four letters is long enough, and excluding it made "I used." come
+    # out as the present "Używam".
+    if tense == "present" and verb.endswith("ed") and len(verb) >= 4:
         tense = "past"
     return person, tense, negated, question, verb, obj
 
@@ -151,7 +154,16 @@ IRREGULAR = {
 }
 
 
-def polish(answer, verbs, perfective):
+# English spells the present and the past of these the same way, so the answer
+# alone cannot say which is meant: "he put." and "he puts." differ by one
+# letter, "he read." and "he reads." by one. The course's Russian does say -
+# "Он положил" is past, "Он кладет" present - so for these verbs only, and
+# only when the English carries no auxiliary to settle it, the Russian decides.
+SAME_PRESENT_AND_PAST = {"put", "set", "read", "cut"}
+_RU_PAST = re.compile(r"(ил|ила|или|ал|ала|али|ел|ела|ели|ыл|ыла|ыли)[\s.?!]")
+
+
+def polish(answer, verbs, perfective, russian=None):
     """Polish for one drill answer.
 
     Aspect follows the course's own choice, which its Russian records: a verb
@@ -173,6 +185,10 @@ def polish(answer, verbs, perfective):
     # a past-looking irregular with no auxiliary is past tense
     if tense == "present" and verb in IRREGULAR and verb not in (
             "goes", "flies", "studies", "read", "put", "set", "cut"):
+        tense = "past"
+    # ... and for the four whose two tenses look alike, ask the Russian
+    if tense == "present" and key in SAME_PRESENT_AND_PAST and russian \
+            and _RU_PAST.search(russian):
         tense = "past"
     pf = perfective.get(key)
     if tense == "future":
