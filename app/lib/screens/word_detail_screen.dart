@@ -636,8 +636,12 @@ class _RichEntry extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // 0.5) ALL FreeDict Russian meanings (complete set, as on freedict.com)
+        // 0.5) ALL FreeDict Russian meanings (complete set, as on freedict.com).
+        // Russian readers only: these chips are Russian words, and they were
+        // being shown whatever language the app was in, so an English or a
+        // Polish learner got a row of Cyrillic they could not read.
         Builder(builder: (context) {
+          if (lang != 'ru') return const SizedBox.shrink();
           final all = context.read<VocabRepository>().freedictRuFor(word);
           if (all.isEmpty) return const SizedBox.shrink();
           return Column(
