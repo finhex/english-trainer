@@ -64,15 +64,22 @@ def main():
     tf = HERE / "translations.json"
     if tf.exists():
         table = json.loads(tf.read_text())
+    # Same Russian, different English depending on the lesson. "Его" and "Их"
+    # are objects in lesson 2's table, whose columns are Кого? and Кому?, but
+    # possessives in lesson 4's, whose column is Чей? - so the shared table
+    # gives "Him" and "Them", and lesson 4 says "His" and "Their" instead.
+    of = HERE / "overrides.json"
+    overrides = json.loads(of.read_text()) if of.exists() else {}
     data = json.loads(CONTENT.read_text())
     done = missing = 0
     for lesson in data["lessons"]:
         if lesson.get("section") != "course":
             continue
+        words = {**table, **overrides.get(str(lesson.get("courseNo")), {})}
         for src, dst in (("htmlLight", "htmlEnLight"),
                          ("htmlDark", "htmlEnDark")):
             parts = lesson.get(src) or []
-            lesson[dst] = [translate_html(fix_vertical(p), table)
+            lesson[dst] = [translate_html(fix_vertical(p), words)
                            for p in parts]
         # The title lives in its own field, not in the HTML. Keep the Russian
         # in titleRu and put the English in title, so the app shows each in the
