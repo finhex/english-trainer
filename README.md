@@ -108,11 +108,15 @@ dist/                   built APK / Windows zip
   [EFLLex](https://cental.uclouvain.be/cefrlex/efllex/) (CC BY-NC-SA) and the
   [CEFR-J Vocabulary Profile](https://github.com/openlanguageprofiles/olp-en-cefrj).
 - **Definitions & examples:** WordNet (NLTK).
+- **Dictionary entries:** [FreeDict](https://freedict.org/) - the eng-eng,
+  eng-rus and eng-pol editions, under the GNU FDL. The Polish word
+  translations in `assets/pl/words_pl.json` come from eng-pol 0.2.1.
 - **IPA:** CMU Pronouncing Dictionary (via NLTK), ARPAbet → IPA.
 - **Russian translations:** English/Russian Wiktionary + DeepL API.
 
-- **Polish:** translated for this project (interface, all 32 course lessons and
-  all 10,154 practice prompts).
+- **Polish:** the interface, all 32 course lessons and all 10,154 practice
+  prompts were translated for this project. The 11,168 word translations come
+  from FreeDict eng-pol, credited above.
 
 Definitions are offline dictionary data; translations were produced with the
 DeepL API. No API key is in this repo — credential-shaped filenames are
