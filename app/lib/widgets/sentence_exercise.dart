@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import '../models.dart';
 import '../strings.dart';
 
+// Polish letters have to be kept: stripped, "łóżko" and "żko" both come out
+// as "ko", and a wrong tile in the reverse practice would be marked right.
 String _normTile(String s) =>
-    s.toLowerCase().replaceAll(RegExp(r"[^a-zа-яё0-9'\s]"), '').trim();
+    s.toLowerCase().replaceAll(RegExp(r"[^a-zа-яёąćęłńóśźż0-9'\s]"), '').trim();
 
 /// Marks each placed tile right or wrong, the way the original highlights a
 /// checked answer rather than only passing or failing it: the longest run of
@@ -94,7 +96,7 @@ class _SentenceExerciseState extends State<SentenceExercise> {
       });
 
   static String _norm(String s) =>
-      s.toLowerCase().replaceAll(RegExp(r"[^a-zа-яё0-9'\s]"), '').trim();
+      s.toLowerCase().replaceAll(RegExp(r"[^a-zа-яёąćęłńóśźż0-9'\s]"), '').trim();
 
   /// The sentence to translate, in the learner's own language.
   String get _prompt => widget.item.promptFor(widget.lang);

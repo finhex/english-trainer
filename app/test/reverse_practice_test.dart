@@ -1,7 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:english_trainer/models.dart';
+import 'package:english_trainer/reverse_practice.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// The reverse practice has no data of its own - every question is a course
@@ -10,67 +12,102 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   final content =
       jsonDecode(File('assets/content.json').readAsStringSync()) as Map;
-  final items = <PracticeItem>[
+  final lessons = <List<PracticeItem>>[
     for (final l in (content['lessons'] as List))
       if (l['section'] == 'course')
-        for (final it in ((l['practices']?['sentence']?['items'] as List?) ??
-            const []))
-          PracticeItem.fromJson('sentence', it as Map<String, dynamic>),
+        [
+          for (final it in ((l['practices']?['sentence']?['items'] as List?) ??
+              const []))
+            PracticeItem.fromJson('sentence', it as Map<String, dynamic>),
+        ],
   ];
+  final items = [for (final l in lessons) ...l];
+  final rng = Random(7);
 
   test('the course has items to turn round', () {
     expect(items.length, greaterThan(10000));
   });
 
-  test('a known item reverses cleanly', () {
-    final it = items.firstWhere((i) => i.prompt == 'Он не будет посылать сообщение в 7 завтра.');
-    final r = it.reversed('ru', decoys: const ['кот', 'дом']);
+  test('a known item becomes the same exercise, turned round', () {
+    final lesson = lessons.firstWhere((l) =>
+        l.any((i) => i.prompt == 'Он не будет посылать сообщение в 7 завтра.'));
+    final it = lesson
+        .firstWhere((i) => i.prompt == 'Он не будет посылать сообщение в 7 завтра.');
+    final r = ReverseBuilder(lesson, 'ru').build(it, rng);
+    expect(r.type, 'sentence');
     expect(r.prompt, "He won't be sending a message at 7 tomorrow.");
-    expect(r.tokens, ['он', 'не', 'будет', 'посылать', 'сообщение', 'в', '7', 'завтра']);
-    expect(r.distractors, ['кот', 'дом']);
     expect(r.answer, it.prompt);
+    expect(r.slots, [
+      ['он'], ['не'], ['будет'], ['посылать'], ['сообщение'], ['в'], ['7'], ['завтра'],
+    ]);
   });
 
-  test('every item gives an English question and a non-empty answer', () {
-    for (final it in items) {
-      final r = it.reversed('ru');
-      expect(r.prompt.trim(), isNotEmpty, reason: it.prompt);
-      expect(r.tokens, isNotEmpty, reason: it.prompt);
-      expect(r.prompt.contains('/'), isFalse, reason: r.prompt);
-      expect(RegExp(r'[(]').hasMatch(r.prompt), isFalse, reason: r.prompt);
+  test('every row offers four words, the right one among them, none twice', () {
+    for (final lesson in lessons) {
+      final b = ReverseBuilder(lesson, 'ru');
+      for (final it in lesson) {
+        final r = b.build(it, rng);
+        expect(r.rows.length, r.slots.length, reason: it.prompt);
+        for (var i = 0; i < r.rows.length; i++) {
+          final row = r.rows[i];
+          expect(row.length, 4, reason: '${it.prompt} row $i: $row');
+          expect(row, contains(r.slots[i].first), reason: it.prompt);
+          expect(row.map((w) => w.toLowerCase()).toSet().length, row.length,
+              reason: '${it.prompt} row $i repeats a word: $row');
+        }
+      }
     }
   });
 
-  test('tiles carry no punctuation and no Cyrillic question left English', () {
+  test('a decoy never repeats a word the sentence itself uses', () {
+    for (final lesson in lessons) {
+      final b = ReverseBuilder(lesson, 'ru');
+      for (final it in lesson) {
+        final r = b.build(it, rng);
+        final own = {for (final w in r.tokens) w.toLowerCase()};
+        for (var i = 0; i < r.rows.length; i++) {
+          final right = r.slots[i].first.toLowerCase();
+          for (final w in r.rows[i]) {
+            if (w.toLowerCase() == right) continue;
+            expect(own.contains(w.toLowerCase()), isFalse,
+                reason: '${it.prompt}: "$w" is in the sentence');
+          }
+        }
+      }
+    }
+  });
+
+  test('every question is clean English and every tile is a bare word', () {
     for (final it in items) {
+      expect(it.english.contains('/'), isFalse, reason: it.english);
+      expect(it.english.contains('('), isFalse, reason: it.english);
+      expect(RegExp(r'[А-Яа-яЁё]').hasMatch(it.english), isFalse,
+          reason: it.english);
       for (final w in it.wordsFor('ru')) {
         expect(RegExp(r'^[,.;:!?"„”«»()–—-]|[,.;:!?"„”«»()–—-]$').hasMatch(w),
             isFalse,
             reason: '"$w" in ${it.prompt}');
       }
-      expect(RegExp(r'[А-Яа-яЁё]').hasMatch(it.english), isFalse,
-          reason: it.english);
     }
   });
 
-  test('the first tile is not capitalised unless the English starts with a name', () {
-    final plain = items.firstWhere((i) => i.tokens.isNotEmpty && i.tokens.first == 'he');
-    expect(plain.wordsFor('ru').first, plain.wordsFor('ru').first.toLowerCase());
-    final named = items.where((i) =>
-        i.tokens.isNotEmpty &&
-        i.tokens.first.length > 1 &&
-        i.tokens.first[0] == i.tokens.first[0].toUpperCase() &&
-        i.tokens.first[0] != i.tokens.first[0].toLowerCase() &&
-        !i.tokens.first.startsWith('I'));
-    for (final it in named.take(50)) {
-      final first = it.wordsFor('ru').first;
-      expect(first[0], first[0].toUpperCase(), reason: it.prompt);
+  test('lesson 1 rows give real alternatives, not random words', () {
+    // "pronoun + verb" everywhere, so the first row should be pronouns
+    final lesson = lessons.first;
+    final b = ReverseBuilder(lesson, 'ru');
+    final pronouns = {'я', 'ты', 'он', 'она', 'оно', 'мы', 'вы', 'они'};
+    var hits = 0, total = 0;
+    for (final it in lesson.where((i) => i.wordsFor('ru').length == 2)) {
+      final row = b.build(it, rng).rows.first;
+      if (!pronouns.contains(row.firstWhere((w) => pronouns.contains(w),
+          orElse: () => ''))) {
+        continue;
+      }
+      total++;
+      if (row.every(pronouns.contains)) hits++;
     }
-  });
-
-  test('a decoy that is already in the answer is not added twice', () {
-    final it = items.firstWhere((i) => i.prompt == 'Он не будет посылать сообщение в 7 завтра.');
-    final r = it.reversed('ru', decoys: const ['Он', 'кот']);
-    expect(r.distractors, ['кот']);
+    expect(total, greaterThan(100));
+    expect(hits / total, greaterThan(0.9),
+        reason: 'only $hits of $total first rows were all pronouns');
   });
 }

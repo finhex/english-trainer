@@ -9,6 +9,7 @@ import '../progress_store.dart';
 import '../strings.dart';
 import '../widgets/page_width.dart';
 import 'lesson_detail_screen.dart';
+import '../reverse_practice.dart';
 import '../tts_service.dart';
 import '../widgets/word_order_exercise.dart';
 import '../widgets/gap_fill_exercise.dart';
@@ -89,30 +90,15 @@ class _PracticeScreenState extends State<PracticeScreen> {
   // pass or the language changes.
   PracticeItem? _shown;
   Object? _shownKey;
-  List<String>? _bank;
-  String? _bankLang;
+  ReverseBuilder? _builder;
 
   PracticeItem get _item {
     if (!_isReverse) return _source;
     final lang = _lang;
     final key = (_source, _pos, lang);
     if (_shown != null && _shownKey == key) return _shown!;
-    if (_bankLang != lang) {
-      // every word the lesson uses in this language, for the decoys
-      final seen = <String>{};
-      _bank = [
-        for (final it in _pool)
-          for (final w in it.wordsFor(lang))
-            if (seen.add(w.toLowerCase())) w
-      ];
-      _bankLang = lang;
-    }
-    final own = {for (final w in _source.wordsFor(lang)) w.toLowerCase()};
-    final pool = [
-      for (final w in _bank!)
-        if (!own.contains(w.toLowerCase())) w
-    ]..shuffle(_rng);
-    _shown = _source.reversed(lang, decoys: pool.take(2).toList());
+    if (_builder?.lang != lang) _builder = ReverseBuilder(_pool, lang);
+    _shown = _builder!.build(_source, _rng);
     _shownKey = key;
     return _shown!;
   }

@@ -64,50 +64,13 @@ class PracticeItem {
 
   static final _edge = RegExp(r'''^[\s,.;:!?"„”«»()–—-]+|[\s,.;:!?"„”«»()–—-]+$''');
 
-  /// The words of the learner's own sentence, as tiles.
-  ///
-  /// The first word is lower-cased: left capitalised, it would sit in the
-  /// shuffled tray announcing itself as the one to start with. It keeps its
-  /// capital only when the English starts with a name ("Anya went home"),
-  /// because then it is a name in the other language too.
-  List<String> wordsFor(String lang) {
-    final out = <String>[];
-    for (final raw in promptFor(lang).split(RegExp(r'\s+'))) {
-      final w = raw.replaceAll(_edge, '');
-      if (w.isNotEmpty) out.add(w);
-    }
-    if (out.isEmpty) return out;
-    final first = tokens.isEmpty ? '' : tokens.first;
-    final isName = first.isNotEmpty &&
-        first != 'I' &&
-        !first.startsWith("I'") &&
-        first[0] == first[0].toUpperCase() &&
-        first[0] != first[0].toLowerCase();
-    if (!isName) out[0] = out[0].toLowerCase();
-    return out;
-  }
-
-  /// This item the other way round: the English is shown, and the learner
-  /// builds the sentence in their own language from its words - plus a few
-  /// [decoys] from other sentences, so a two-word answer is not simply a
-  /// matter of putting two tiles in the only possible order.
-  ///
-  /// The language built is the one the course exercise shows as its prompt:
-  /// Polish for a Polish reader, and otherwise Russian, the course's own.
-  PracticeItem reversed(String lang, {List<String> decoys = const []}) {
-    final words = wordsFor(lang);
-    final have = {for (final w in words) w.toLowerCase()};
-    return PracticeItem(
-      type: 'word_order',
-      prompt: english,
-      answer: promptFor(lang),
-      tokens: words,
-      distractors: [
-        for (final d in decoys)
-          if (!have.contains(d.toLowerCase())) d
-      ],
-    );
-  }
+  /// The words of the learner's own sentence, as written, without the
+  /// punctuation around them. Whether the first one keeps its capital is
+  /// decided by ReverseBuilder, which can see the whole lesson.
+  List<String> wordsFor(String lang) => [
+        for (final raw in promptFor(lang).split(RegExp(r'\s+')))
+          if (raw.replaceAll(_edge, '').isNotEmpty) raw.replaceAll(_edge, '')
+      ];
 
   static List<List<String>> _grid(dynamic v) => ((v as List?) ?? const [])
       .map((e) => ((e as List?) ?? const []).cast<String>())
@@ -245,7 +208,7 @@ class Lesson {
   int get displayNo => courseNo ?? ord;
 
   /// The items for a practice. "reverse" has none of its own - it is the
-  /// "sentence" items turned round, which PracticeItem.reversed does once the
+  /// "sentence" items turned round, which ReverseBuilder does once the
   /// learner's language is known - so it answers with those, and a lesson
   /// offers it exactly when it offers the course exercise.
   List<PracticeItem> itemsOfType(String type) => type == 'reverse'
