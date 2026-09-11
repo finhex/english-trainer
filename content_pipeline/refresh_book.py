@@ -7,12 +7,14 @@ Bring the book chapters in the app up to date with the book.
 extract.py builds the whole bundle from scratch - practices, ordering, the
 lot - and the bundle has been worked on since (book practices dropped, the
 course imported and fixed). Re-running it would undo all of that. This takes
-only what the book owns: each chapter's title and text, in both editions.
+only what the book owns: each chapter's title and text, in both editions,
+and the Russian names of the Parts.
 Chapters the book has gained are added at the end of their section; nothing
 else in content.json is touched.
 """
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -25,6 +27,7 @@ BOOK = Path("/run/media/konako/Data Disk/Docs/Obsidian/Project Write/Project Wri
 EN = BOOK / "english_grammar_phonetics_book_v6.md"
 RU = BOOK / "english_grammar_phonetics_book_v6_RU.md"
 CONTENT = Path(__file__).parent.parent / "app" / "assets" / "content.json"
+PARTS_RU = CONTENT.with_name("parts_ru.json")
 BOOK_SECTIONS = ("grammar", "other")
 
 # A book chapter's id is its number, appendices 900 + letter - but the course
@@ -107,13 +110,32 @@ def main():
         lessons.insert(lessons.index(after) + 1, entry)
         added.append((cn, title))
 
+    # The Part names on the Russian screen, taken from the Russian edition's
+    # own headings: the earlier ones were machine-translated and had MOOD as
+    # "НАСТРОЕНИЕ" and INTERJECTIONS as "ВСТАВНЫЕ СЛОВА". The book writes
+    # "PART IV — СУЩЕСТВИТЕЛЬНЫЕ"; the app shows "ЧАСТЬ IV — …" on purpose.
+    heads = lambda f: [ln[2:].strip() for ln in f.read_text(encoding="utf-8").splitlines()
+                       if ln.startswith("# PART ")]
+    en_parts, ru_parts = heads(EN), heads(RU)
+    if len(en_parts) != len(ru_parts):
+        sys.exit(f"the editions have {len(en_parts)} and {len(ru_parts)} Parts")
+    parts_ru = json.loads(PARTS_RU.read_text(encoding="utf-8"))
+    parts_new = {e: re.sub(r"^PART\b", "ЧАСТЬ", r) for e, r in zip(en_parts, ru_parts)}
+    parts_new["APPENDICES"] = parts_ru.get("APPENDICES", "ПРИЛОЖЕНИЯ")
+    renamed = [(parts_ru.get(k), v) for k, v in parts_new.items() if parts_ru.get(k) != v]
+
     for cn, diff, old, new in changed:
         print(f"  {cn:>4}  {', '.join(diff):<40} {old:>7} -> {new:>7} chars")
     for cn, title in added:
         print(f"  +{cn}  {title}")
-    print(f"{len(changed)} chapters updated, {len(added)} added")
+    for old, new in renamed:
+        print(f"  Part  {old}  ->  {new}")
+    print(f"{len(changed)} chapters updated, {len(added)} added, "
+          f"{len(renamed)} Russian Part names changed")
     if not args.dry_run:
         CONTENT.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        PARTS_RU.write_text(json.dumps(parts_new, ensure_ascii=False, indent=0) + "\n",
+                            encoding="utf-8")
 
 
 if __name__ == "__main__":

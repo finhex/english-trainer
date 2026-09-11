@@ -261,27 +261,43 @@ def related_distractors(target, sentence, k=3):
 
 
 def split_chapters(text):
-    """Yield (part_title, chapter_title, body_markdown) for each `## Chapter`."""
+    """Yield (part_title, chapter_title, body_markdown) for each `## Chapter`.
+
+    A Part heading ends the chapter before it. The Part's own opening text -
+    "This Part is the load-bearing wall of the whole book…" - goes to the top
+    of its first chapter, which is where a reader meets the Part. It used to
+    run on at the end of the previous chapter, so the last chapter of Part IX
+    closed by introducing Part X."""
     lines = text.splitlines()
     current_part = ""
     chapters = []
     buf_title = None
     buf = []
+    intro = None  # a Part's opening text, waiting for its first chapter
     for ln in lines:
         pm = re.match(r"^#{1,2}\s+PART\b(.*)$", ln)   # v5 uses '#', v6 uses '##'
         cm = re.match(r"^##\s+((?:Chapter\s+\d+|Appendix\s+[A-Z])\..*)$", ln)
         if pm:
+            if buf_title is not None:
+                chapters.append((buf_part, buf_title, "\n".join(buf).strip()))
+                buf_title = None
             current_part = ("PART" + pm.group(1)).strip()
+            intro = []
             continue
         if cm:
             if buf_title is not None:
                 chapters.append((buf_part, buf_title, "\n".join(buf).strip()))
             buf_title = cm.group(1).strip()
             buf_part = current_part
-            buf = []
+            # a Part with no opening text leaves only its "---" rule behind
+            has_text = any(x.strip() not in ("", "---") for x in intro or [])
+            buf = intro if has_text else []
+            intro = None
             continue
         if buf_title is not None:
             buf.append(ln)
+        elif intro is not None:
+            intro.append(ln)
     if buf_title is not None:
         chapters.append((buf_part, buf_title, "\n".join(buf).strip()))
     return chapters
