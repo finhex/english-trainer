@@ -70,6 +70,18 @@ class _WordOrderExerciseState extends State<WordOrderExercise> {
       children: [
         Text(tr(widget.lang, 'put_words_order'),
             style: Theme.of(context).textTheme.titleMedium),
+        // The sentence to translate, when there is one - the reverse practice
+        // gives the English and asks for it in the learner's own language.
+        if (widget.item.prompt.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          Text(widget.item.prompt,
+              style: TextStyle(
+                  fontSize: 17,
+                  height: 1.3,
+                  color: Theme.of(context).colorScheme.onSurface,
+                  decoration: TextDecoration.underline,
+                  decorationStyle: TextDecorationStyle.dotted)),
+        ],
         const SizedBox(height: 16),
         // The two tile areas trade words back and forth, so both of them
         // change height as the sentence is built. They share the room left

@@ -45,6 +45,70 @@ class PracticeItem {
     return prompt;
   }
 
+  /// The English sentence this item teaches, as a reader would write it.
+  ///
+  /// [tokens] is already the clean answer, one position per tile; a handful
+  /// still carry the course's own alternatives in brackets - "the (taxi, cab)
+  /// has arrived" - and those keep only the first.
+  String get english {
+    final words = tokens
+        .map((t) => t.replaceAllMapped(
+            RegExp(r'\(([^,)]+)(?:,[^)]*)?\)'), (m) => m.group(1)!.trim()))
+        .join(' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+    if (words.isEmpty) return answer;
+    final end = answer.trimRight().endsWith('?') ? '?' : '.';
+    return '${words[0].toUpperCase()}${words.substring(1)}$end';
+  }
+
+  static final _edge = RegExp(r'''^[\s,.;:!?"„”«»()–—-]+|[\s,.;:!?"„”«»()–—-]+$''');
+
+  /// The words of the learner's own sentence, as tiles.
+  ///
+  /// The first word is lower-cased: left capitalised, it would sit in the
+  /// shuffled tray announcing itself as the one to start with. It keeps its
+  /// capital only when the English starts with a name ("Anya went home"),
+  /// because then it is a name in the other language too.
+  List<String> wordsFor(String lang) {
+    final out = <String>[];
+    for (final raw in promptFor(lang).split(RegExp(r'\s+'))) {
+      final w = raw.replaceAll(_edge, '');
+      if (w.isNotEmpty) out.add(w);
+    }
+    if (out.isEmpty) return out;
+    final first = tokens.isEmpty ? '' : tokens.first;
+    final isName = first.isNotEmpty &&
+        first != 'I' &&
+        !first.startsWith("I'") &&
+        first[0] == first[0].toUpperCase() &&
+        first[0] != first[0].toLowerCase();
+    if (!isName) out[0] = out[0].toLowerCase();
+    return out;
+  }
+
+  /// This item the other way round: the English is shown, and the learner
+  /// builds the sentence in their own language from its words - plus a few
+  /// [decoys] from other sentences, so a two-word answer is not simply a
+  /// matter of putting two tiles in the only possible order.
+  ///
+  /// The language built is the one the course exercise shows as its prompt:
+  /// Polish for a Polish reader, and otherwise Russian, the course's own.
+  PracticeItem reversed(String lang, {List<String> decoys = const []}) {
+    final words = wordsFor(lang);
+    final have = {for (final w in words) w.toLowerCase()};
+    return PracticeItem(
+      type: 'word_order',
+      prompt: english,
+      answer: promptFor(lang),
+      tokens: words,
+      distractors: [
+        for (final d in decoys)
+          if (!have.contains(d.toLowerCase())) d
+      ],
+    );
+  }
+
   static List<List<String>> _grid(dynamic v) => ((v as List?) ?? const [])
       .map((e) => ((e as List?) ?? const []).cast<String>())
       .toList();
@@ -180,8 +244,13 @@ class Lesson {
   /// The number to show for this lesson (course lessons number 1..33).
   int get displayNo => courseNo ?? ord;
 
-  List<PracticeItem> itemsOfType(String type) =>
-      practices[type]?.items ?? const [];
+  /// The items for a practice. "reverse" has none of its own - it is the
+  /// "sentence" items turned round, which PracticeItem.reversed does once the
+  /// learner's language is known - so it answers with those, and a lesson
+  /// offers it exactly when it offers the course exercise.
+  List<PracticeItem> itemsOfType(String type) => type == 'reverse'
+      ? (practices['sentence']?.items ?? const [])
+      : practices[type]?.items ?? const [];
 
   factory Lesson.fromJson(Map<String, dynamic> j) => Lesson(
         id: j['id'] as int,

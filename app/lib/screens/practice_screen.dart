@@ -78,7 +78,49 @@ class _PracticeScreenState extends State<PracticeScreen> {
     _pos = 0;
   }
 
-  PracticeItem get _item => _pool[_order[_pos]];
+  PracticeItem get _source => _pool[_order[_pos]];
+
+  bool get _isReverse => widget.type == 'reverse';
+
+  // The reverse practice turns each course item round, and its decoy tiles
+  // are drawn at random. That has to happen once per question: done in a
+  // getter it would run on every rebuild and the tray would change under the
+  // learner's finger. So it is kept, and remade only when the question, the
+  // pass or the language changes.
+  PracticeItem? _shown;
+  Object? _shownKey;
+  List<String>? _bank;
+  String? _bankLang;
+
+  PracticeItem get _item {
+    if (!_isReverse) return _source;
+    final lang = _lang;
+    final key = (_source, _pos, lang);
+    if (_shown != null && _shownKey == key) return _shown!;
+    if (_bankLang != lang) {
+      // every word the lesson uses in this language, for the decoys
+      final seen = <String>{};
+      _bank = [
+        for (final it in _pool)
+          for (final w in it.wordsFor(lang))
+            if (seen.add(w.toLowerCase())) w
+      ];
+      _bankLang = lang;
+    }
+    final own = {for (final w in _source.wordsFor(lang)) w.toLowerCase()};
+    final pool = [
+      for (final w in _bank!)
+        if (!own.contains(w.toLowerCase())) w
+    ]..shuffle(_rng);
+    _shown = _source.reversed(lang, decoys: pool.take(2).toList());
+    _shownKey = key;
+    return _shown!;
+  }
+
+  /// What the speaker reads out. It is an English voice, so in the reverse
+  /// practice - where the answer is Russian or Polish - it reads the English
+  /// the learner was given instead of mangling the answer.
+  String get _spoken => _isReverse ? _item.prompt : _item.answer;
 
   void _onResult(bool correct, String given) {
     setState(() {
@@ -89,7 +131,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
         _correct = min(_goal, _correct + 1);
       } else {
         _correct = max(0, _correct - 1);
-        _tts.speak(_item.answer);
+        _tts.speak(_spoken);
       }
     });
     // persist after every answer so closing the app keeps your place
@@ -264,7 +306,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
               ),
               IconButton(
                 icon: const Icon(Icons.volume_up, color: Colors.white),
-                onPressed: () => _tts.speak(_item.answer),
+                onPressed: () => _tts.speak(_spoken),
               ),
             ],
           ),
@@ -278,7 +320,11 @@ class _PracticeScreenState extends State<PracticeScreen> {
                 ?.copyWith(color: Theme.of(context).hintColor)),
         const SizedBox(height: 2),
         Text(
-          _item.type == 'word_order'
+          // the reverse practice asked with an English sentence, so that is
+          // the question to show, not the generic "put the words in order"
+          _isReverse
+              ? _item.prompt
+              : _item.type == 'word_order'
               ? tr(lang, 'put_words_order')
               : _item.type == 'word_type'
                   ? '${tr(lang, 'select_the')} $_posLoc'

@@ -41,6 +41,13 @@ const Map<String, Map<String, String>> _s = {
     'en': 'Pick the right word for each position',
     'ru': 'Выберите нужное слово для каждой позиции'
   },
+  // The course exercise the other way round. An English reader builds the
+  // Russian, since that is the language the course prompts in.
+  'p_reverse': {'en': 'Translate from English', 'ru': 'Переведите с английского'},
+  'p_reverse_sub': {
+    'en': 'Build the Russian sentence from its words',
+    'ru': 'Соберите предложение на русском из слов'
+  },
   'p_gap_fill': {'en': 'Fill the gap', 'ru': 'Заполните пропуск'},
   'p_word_type': {'en': 'Word types', 'ru': 'Части речи'},
   'p_word_order_sub': {

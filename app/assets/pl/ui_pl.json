@@ -7,7 +7,6 @@
  "course_lessons": "lekcji",
  "course_exercises": "ćwiczeń",
  "nav_settings": "Ustawienia",
-
  "lessons": "Lekcje",
  "practice_completed": "Ćwiczenia ukończone",
  "practice_unlocked": "Ćwiczenia odblokowane",
@@ -15,7 +14,6 @@
  "lesson": "Lekcja",
  "guide": "Dział",
  "chapter": "Rozdział",
-
  "practice": "Ćwiczenia",
  "p_word_order": "Ułóż zdanie",
  "p_sentence": "Ułóż wyrażenie",
@@ -29,7 +27,6 @@
  "start_practice": "Zacznij ćwiczenia",
  "locked": "Zablokowane",
  "finish_previous": "Ukończ ćwiczenia w poprzedniej lekcji, aby odblokować.",
-
  "put_words_order": "Ułóż słowa we właściwej kolejności",
  "fill_in_gap": "Uzupełnij lukę",
  "select_the": "Wybierz",
@@ -44,7 +41,6 @@
  "correct_answer": "Poprawna odpowiedź",
  "practice_complete": "Ćwiczenia ukończone",
  "correct_answers": "poprawnych odpowiedzi",
-
  "reset_grammar": "Zresetuj postęp gramatyki",
  "reset_grammar_sub": "Wyczyść ukończone lekcje i blokady",
  "reset_words": "Zresetuj wyuczone słowa",
@@ -56,7 +52,6 @@
  "theme_system": "Systemowy",
  "theme_light": "Jasny",
  "theme_dark": "Ciemny",
-
  "search_words": "Szukaj słów",
  "hide_known": "Ukryj znane słowa",
  "show_known": "Pokaż znane słowa",
@@ -91,9 +86,10 @@
  "all_meanings": "Wszystkie znaczenia",
  "no_definition": "Brak definicji offline dla tego słowa.",
  "no_words": "Brak słów do pokazania.",
-
  "pos_noun": "rzeczownik",
  "pos_verb": "czasownik",
  "pos_adjective": "przymiotnik",
- "pos_adverb": "przysłówek"
+ "pos_adverb": "przysłówek",
+ "p_reverse": "Przetłumacz z angielskiego",
+ "p_reverse_sub": "Ułóż zdanie po polsku z jego słów"
 }

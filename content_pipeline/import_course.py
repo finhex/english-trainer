@@ -501,9 +501,18 @@ def main():
         total += len(items)
 
     # register the practice type so the app labels it like the original
-    data.setdefault("config", {}).setdefault("practices", {})["sentence"] = {
+    practices = data.setdefault("config", {}).setdefault("practices", {})
+    practices["sentence"] = {
         "label": "Build the phrase", "order": 0, "icon": "reorder",
         "subtitle": "Pick the right word for each position",
+    }
+    # The same items the other way round: the English is shown and the
+    # learner builds the sentence in their own language. It carries no items
+    # of its own - the app derives them from "sentence" - so it only needs a
+    # place in the list.
+    practices["reverse"] = {
+        "label": "Translate from English", "order": 1, "icon": "translate",
+        "subtitle": "Build the sentence in your language from its words",
     }
     data["lessons"] = lessons
     CONTENT.write_text(json.dumps(data, ensure_ascii=False))

@@ -9,6 +9,7 @@ const Map<String, IconData> _iconMap = {
   'space_bar': Icons.space_bar,
   'category': Icons.category_outlined,
   'quiz': Icons.quiz_outlined,
+  'translate': Icons.translate,
 };
 
 IconData iconFor(String name) => _iconMap[name] ?? Icons.quiz_outlined;
