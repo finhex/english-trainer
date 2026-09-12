@@ -38,6 +38,10 @@ app/**/GeneratedPluginRegistrant.*
 # ---- large build binaries / redistributables (rebuildable) ----
 dist/*.apk
 dist/*.zip
+# the raw dictionary exports the *.ready.json files come from: over GitHub's
+# 100 MB file limit, and the ready files hold everything the app uses
+vocab_pipeline/wordso.json
+vocab_pipeline/wordsp.json
 
 # ---- large pipeline INPUTS (re-downloadable, not needed to build the app) ----
 vocab_pipeline/.venv/

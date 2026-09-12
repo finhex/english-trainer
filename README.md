@@ -115,6 +115,10 @@ dist/                   built APK / Windows zip
   `app/assets/cambridge/` by `vocab_pipeline/build_cambridge.py`). Not licensed
   to this project: this repo is private for that reason, and builds that
   include it are for personal use only.
+- **diki.pl:** the English-Polish dictionary from [diki.pl](https://www.diki.pl/)
+  (`vocab_pipeline/wordsp.ready.json`, split into `app/assets/diki/` by
+  `vocab_pipeline/build_diki.py`). Taken from the site, whose terms do not
+  allow that or any reuse: for personal use only, like the Cambridge data.
 - **Dictionary entries:** [FreeDict](https://freedict.org/) - the eng-eng,
   eng-rus and eng-pol editions, under the GNU FDL. The Polish word
   translations in `assets/pl/words_pl.json` come from eng-pol 0.2.1.

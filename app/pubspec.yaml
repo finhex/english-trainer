@@ -51,6 +51,8 @@ flutter:
     - assets/irregular_verbs.json
     # Cambridge dictionaries, one file per letter (vocab_pipeline/build_cambridge.py)
     - assets/cambridge/
+    # diki.pl English-Polish, one file per letter (vocab_pipeline/build_diki.py)
+    - assets/diki/
     # The Polish layer. Delete assets/pl/ together with this line to remove
     # Polish entirely; nothing else in the app depends on it.
     - assets/pl/

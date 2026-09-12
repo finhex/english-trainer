@@ -2,7 +2,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../cambridge.dart';
+import '../dictionary_shards.dart';
 import '../locale_store.dart';
 import '../strings.dart';
 import '../vocab_models.dart';
@@ -10,6 +10,7 @@ import '../vocab_repository.dart';
 import '../words_store.dart';
 import '../tts_service.dart';
 import '../widgets/cambridge_entry.dart';
+import '../widgets/diki_entry.dart';
 
 /// Part-of-speech label: English in EN mode, "прилагательное (adjective)" in RU
 /// mode so both languages are visible (Russian first, English in parens).
@@ -58,7 +59,21 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
 
   // Which dictionary the meanings come from: Cambridge when the word has it
   // (it has by far the most), remembered across words for the session.
-  static String _srcChoice = 'cambridge'; // 'cambridge' | 'wordnet' | 'freedict'
+  static String _srcChoice =
+      'cambridge'; // 'cambridge' | 'diki' | 'wordnet' | 'freedict'
+
+  // Cambridge and diki for a word, loaded together, one future per word so
+  // rebuilding the page does not start the load again.
+  final _dictionaries = <String, Future<List<List<Map<String, dynamic>>>>>{};
+
+  Future<List<List<Map<String, dynamic>>>> _dictionariesFor(String word) =>
+      _dictionaries.putIfAbsent(word,
+          () => Future.wait([cambridge.entriesFor(word), diki.entriesFor(word)]));
+
+  List<List<Map<String, dynamic>>>? _loadedFor(String word) {
+    final c = cambridge.loaded(word), d = diki.loaded(word);
+    return c == null || d == null ? null : [c, d];
+  }
 
   @override
   void initState() {
@@ -332,25 +347,26 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
             const SizedBox(height: 18),
           ],
 
-          FutureBuilder<List<Map<String, dynamic>>>(
-              future: Cambridge.dictionariesFor(w.word),
-              initialData: Cambridge.loaded(w.word),
+          FutureBuilder<List<List<Map<String, dynamic>>>>(
+              future: _dictionariesFor(w.word),
+              initialData: _loadedFor(w.word),
               builder: (context, snap) {
             final repo = context.read<VocabRepository>();
             final full = repo.fullFor(w.word);
             final richSenses = (full?['senses'] as List?) ?? const [];
             final hasRich = richSenses.isNotEmpty;
             final hasWordNet = w.senses.isNotEmpty;
-            final cambridge = snap.data;
-            if (cambridge == null) {
+            if (snap.data == null) {
               // the word's letter is still loading
               return const Padding(
                 padding: EdgeInsets.all(24),
                 child: Center(child: CircularProgressIndicator()),
               );
             }
+            final cambridgeData = snap.data![0], dikiData = snap.data![1];
             final sources = [
-              if (cambridge.isNotEmpty) 'cambridge',
+              if (cambridgeData.isNotEmpty) 'cambridge',
+              if (dikiData.isNotEmpty) 'diki',
               if (hasWordNet) 'wordnet',
               if (hasRich) 'freedict',
             ];
@@ -364,27 +380,25 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
             final chooser = sources.length > 1
                 ? Padding(
                     padding: const EdgeInsets.only(bottom: 14),
-                    child: Row(
+                    // chips that wrap, not a segmented bar: four dictionaries
+                    // do not fit across a phone
+                    child: Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 6,
+                      runSpacing: 6,
                       children: [
-                        Text('${tr(lang, 'dictionary')}:  ',
+                        Text('${tr(lang, 'dictionary')}:',
                             style: TextStyle(
                                 color: Theme.of(context).hintColor,
                                 fontSize: 13)),
-                        Expanded(
-                          child: SegmentedButton<String>(
-                            showSelectedIcon: false,
-                            style: const ButtonStyle(
-                                visualDensity: VisualDensity.compact),
-                            segments: [
-                              for (final s in sources)
-                                ButtonSegment(
-                                    value: s, label: Text(tr(lang, 'src_$s'))),
-                            ],
-                            selected: {shown},
-                            onSelectionChanged: (s) =>
-                                setState(() => _srcChoice = s.first),
+                        for (final s in sources)
+                          ChoiceChip(
+                            label: Text(tr(lang, 'src_$s')),
+                            selected: s == shown,
+                            showCheckmark: false,
+                            onSelected: (_) =>
+                                setState(() => _srcChoice = s),
                           ),
-                        ),
                       ],
                     ),
                   )
@@ -399,7 +413,7 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
             final Widget meanings = shown == 'cambridge'
                 ? CambridgeEntry(
                     word: w.word,
-                    dictionaries: cambridge,
+                    dictionaries: cambridgeData,
                     lang: lang,
                     onSpeak: _tts.speak,
                     canOpen: (x) => repo.wordNamed(x) != null,
@@ -410,6 +424,19 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
                     ruDefinition: repo.ruDefinition,
                     ruExample: repo.ruExample,
                     posLabel: (p) => _posLabel(lang, p),
+                    posColor: _posColor,
+                  )
+                : shown == 'diki'
+                ? DikiEntry(
+                    word: w.word,
+                    sections: dikiData,
+                    lang: lang,
+                    onSpeak: _tts.speak,
+                    canOpen: (x) => repo.wordNamed(x) != null,
+                    onOpenWord: (x) => Navigator.of(context).push(
+                        MaterialPageRoute(
+                            builder: (_) =>
+                                WordDetailScreen(word: repo.wordNamed(x)!))),
                     posColor: _posColor,
                   )
                 : shown == 'freedict'

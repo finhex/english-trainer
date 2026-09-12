@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
-import 'package:english_trainer/cambridge.dart';
+import 'package:english_trainer/dictionary_shards.dart';
 import 'package:english_trainer/cambridge_text.dart';
 import 'package:english_trainer/widgets/cambridge_entry.dart';
 import 'package:flutter/material.dart';
@@ -49,9 +49,9 @@ void main() {
       () async {
     expect(data.length, 16520);
     for (final w in ["ma'am", "o'clock", 'aback', 'set']) {
-      expect(await Cambridge.dictionariesFor(w), data[w], reason: w);
+      expect(await cambridge.entriesFor(w), data[w], reason: w);
     }
-    expect(await Cambridge.dictionariesFor('no-such-word'), isEmpty);
+    expect(await cambridge.entriesFor('no-such-word'), isEmpty);
   });
 
   // the words to draw: the first to use each field, then a random sample
