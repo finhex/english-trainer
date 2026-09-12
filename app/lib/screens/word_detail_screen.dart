@@ -409,6 +409,8 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
                                 WordDetailScreen(word: repo.wordNamed(x)!))),
                     ruDefinition: repo.ruDefinition,
                     ruExample: repo.ruExample,
+                    posLabel: (p) => _posLabel(lang, p),
+                    posColor: _posColor,
                   )
                 : shown == 'freedict'
                 ? _RichEntry(word: w.word, full: full!, lang: lang, tts: _tts)

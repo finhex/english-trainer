@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:english_trainer/cambridge.dart';
+import 'package:english_trainer/cambridge_text.dart';
 import 'package:english_trainer/widgets/cambridge_entry.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,17 +27,19 @@ void main() {
         ]);
   }
 
-  /// Each text in [v] with the key it sits under, and the path to it.
+  /// Each text in [v] with the key it sits under, the path to it, and the
+  /// object it belongs to.
   void leaves(dynamic v, String key, String path,
-      void Function(String key, String path, String text) visit) {
+      void Function(String key, String path, String text, Map parent) visit,
+      [Map parent = const {}]) {
     if (v is Map) {
-      v.forEach((k, x) => leaves(x, k as String, '$path.$k', visit));
+      v.forEach((k, x) => leaves(x, k as String, '$path.$k', visit, v));
     } else if (v is List) {
       for (final x in v) {
-        leaves(x, key, '$path[]', visit);
+        leaves(x, key, '$path[]', visit, parent);
       }
     } else if (v is String) {
-      visit(key, path, v);
+      visit(key, path, v, parent);
     } else {
       fail('$path holds a ${v.runtimeType}, which the page does not show');
     }
@@ -55,7 +58,7 @@ void main() {
   final pick = <String>{};
   final seenPaths = <String>{};
   for (final word in data.keys.toList()..sort()) {
-    leaves(data[word], '', '', (key, path, text) {
+    leaves(data[word], '', '', (key, path, text, parent) {
       if (seenPaths.add(path)) pick.add(word);
     });
   }
@@ -70,33 +73,59 @@ void main() {
       (tester) async {
     final missing = <String>[];
     for (final word in words.toSet()) {
-      await tester.pumpWidget(MaterialApp(
-        home: Scaffold(
-          body: SingleChildScrollView(
-            child: CambridgeEntry(
-              word: word,
-              dictionaries: data[word]!,
-              lang: 'en',
-              onSpeak: (_) {},
-              expandMore: true,
+      // one dictionary is on the screen at a time, so draw each in turn
+      final shown = StringBuffer();
+      for (var i = 0; i < data[word]!.length; i++) {
+        await tester.pumpWidget(MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: CambridgeEntry(
+                word: word,
+                dictionaries: data[word]!,
+                lang: 'en',
+                onSpeak: (_) {},
+                initialDictionary: i,
+                expandMore: true,
+              ),
             ),
           ),
-        ),
-      ));
-      final shown = tester
-          .widgetList<RichText>(find.byType(RichText))
-          .map((t) => t.text.toPlainText())
-          .join('\n');
-      leaves(data[word], '', '', (key, path, text) {
+        ));
+        for (final t in tester.widgetList<RichText>(find.byType(RichText))) {
+          shown.writeln(t.text.toPlainText());
+        }
+      }
+      final text = shown.toString();
+      leaves(data[word], '', '', (key, path, value, parent) {
+        // what is deliberately not shown: half-labels whose words the source
+        // lost, and references that lost all their words (cambridge_text.dart)
+        if (key == 'labels' && danglingLabel(value)) return;
+        if (key == 'type' &&
+            parent.containsKey('type') &&
+            ((parent['words'] as List?) ?? const []).isEmpty) {
+          return;
+        }
+        // shorthand is shown spelled out, so look for it the way it is shown
         final expected = switch (key) {
-          'source' => text == 'collocation'
-              ? 'Used together with'
-              : cambridgeSources[text] ?? text,
-          'region' => text.toUpperCase(),
-          _ => text,
-        };
-        if (!shown.contains(expected)) {
-          missing.add('$word $path: "$expected"');
+          'source' => cambridgeName('en', value),
+          'region' => regionText('en', value),
+          'grammar' => grammarText('en', value),
+          'labels' => labelText('en', value),
+          'domains' => domainText(value),
+          'inflections' => inflectionText(value),
+          'variants' => variantText(value),
+          'cefr' => cefrText(value),
+          'pos' when RegExp(r'^[CITUSL]$').hasMatch(value) =>
+            grammarText('en', value),
+          _ => value,
+        }
+            .replaceAll(RegExp(r'\s+'), ' ');
+        final tidy = cleanText(expected);
+        // the headword is the page's own title when it is the word itself
+        if (key == 'headword' && value.toLowerCase() == word.toLowerCase()) {
+          return;
+        }
+        if (!text.contains(tidy)) {
+          missing.add('$word $path: "$tidy"');
         }
       });
     }

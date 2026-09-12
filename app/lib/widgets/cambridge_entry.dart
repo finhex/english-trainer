@@ -1,25 +1,41 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 
+import '../cambridge_text.dart';
 import '../strings.dart';
 
-/// The names of the dictionaries in the Cambridge data, by the code it uses.
+/// The dictionaries in the Cambridge data, by its codes. The tab they sit
+/// under already says Cambridge, so the names do not repeat it.
 const cambridgeSources = {
-  'cald4': "Cambridge Advanced Learner's Dictionary",
-  'cald4-us': "Cambridge Advanced Learner's Dictionary · American English",
-  'cacd': 'Cambridge Academic Content Dictionary',
-  'cbed': 'Cambridge Business English Dictionary',
+  'cald4': "Advanced Learner's Dictionary",
+  'cald4-us': "Advanced Learner's Dictionary, American English",
+  'cacd': 'Academic Content Dictionary',
+  'cbed': 'Business English Dictionary',
 };
 
+/// A dictionary's name. A "collocation" entry is not a dictionary but the
+/// word this one is used with ("bituminous" -> coal), and says so.
+String cambridgeName(String lang, String source) => source == 'collocation'
+    ? tr(lang, 'cam_collocation')
+    : cambridgeSources[source] ?? source;
+
 /// Everything the Cambridge data has for one word, laid out the way the
-/// dictionaries lay it out: for each dictionary its entries, each with its
+/// dictionaries lay it out: its entries by part of speech, each with its
 /// pronunciations, grammar and labels, its senses under their guidewords,
 /// phrases, derived forms, examples, usage notes and cross-references.
 ///
-/// Nothing in the data is left out. test/cambridge_entry_test.dart renders
-/// the entries and checks that every piece of text in them is on the screen,
-/// so a field this widget forgets to show fails there rather than quietly
-/// going missing.
-class CambridgeEntry extends StatelessWidget {
+/// Most words are in two or three of the dictionaries, and stacking them all
+/// made one long page that said the word over and over under three long
+/// titles. So one dictionary shows at a time, picked from a row of their
+/// names, and the pick is kept from word to word. Nothing is abbreviated:
+/// grammar codes, labels and forms are spelled out by cambridge_text.dart.
+///
+/// Nothing in the data is left out. test/cambridge_entry_test.dart draws
+/// every dictionary of an entry and checks that every piece of text in it is
+/// on the screen, so a field this widget forgets to show fails there rather
+/// than quietly going missing.
+class CambridgeEntry extends StatefulWidget {
   final String word;
   final List<Map<String, dynamic>> dictionaries;
   final String lang;
@@ -32,6 +48,13 @@ class CambridgeEntry extends StatelessWidget {
   /// Russian for an English definition or example, '' when there is none.
   final String Function(String english) ruDefinition;
   final String Function(String english) ruExample;
+
+  /// The part-of-speech name and colour, as the rest of the word page has them.
+  final String Function(String pos) posLabel;
+  final Color? Function(String pos) posColor;
+
+  /// Which dictionary to open with, instead of the one picked last.
+  final int? initialDictionary;
 
   /// Show the "more examples" lists open instead of folded.
   final bool expandMore;
@@ -46,19 +69,70 @@ class CambridgeEntry extends StatelessWidget {
     this.canOpen = _never,
     this.ruDefinition = _none,
     this.ruExample = _none,
+    this.posLabel = _same,
+    this.posColor = _noColor,
+    this.initialDictionary,
     this.expandMore = false,
   });
 
   static bool _never(String _) => false;
   static String _none(String _) => '';
+  static String _same(String pos) => pos;
+  static Color? _noColor(String _) => null;
+
+  @override
+  State<CambridgeEntry> createState() => _CambridgeEntryState();
+}
+
+class _CambridgeEntryState extends State<CambridgeEntry> {
+  // the dictionary picked last, so the next word opens in the same one
+  static String? _lastSource;
+  late int _index = _start();
+
+  int _start() {
+    if (widget.initialDictionary != null) return widget.initialDictionary!;
+    final i = widget.dictionaries.indexWhere((d) => d['source'] == _lastSource);
+    return i < 0 ? 0 : i;
+  }
+
+  @override
+  void didUpdateWidget(CambridgeEntry old) {
+    super.didUpdateWidget(old);
+    if (old.word != widget.word ||
+        old.initialDictionary != widget.initialDictionary) {
+      _index = _start();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final dicts = widget.dictionaries;
+    if (dicts.isEmpty) return const SizedBox.shrink();
+    final i = _index.clamp(0, dicts.length - 1);
+    final scheme = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (final d in dictionaries)
-          _Dictionary(entry: this, data: d),
+        Wrap(spacing: 6, runSpacing: 6, children: [
+          for (var k = 0; k < dicts.length; k++)
+            ChoiceChip(
+              label: Text(cambridgeName(
+                  widget.lang, (dicts[k]['source'] as String?) ?? '')),
+              selected: k == i,
+              showCheckmark: false,
+              visualDensity: VisualDensity.compact,
+              labelStyle: TextStyle(
+                  fontSize: 13,
+                  color: k == i ? scheme.onSecondaryContainer : null),
+              onSelected: (_) => setState(() {
+                _index = k;
+                _lastSource = dicts[k]['source'] as String?;
+              }),
+            ),
+        ]),
+        const SizedBox(height: 10),
+        _Dictionary(
+            key: ValueKey('${widget.word}/$i'), entry: widget, data: dicts[i]),
       ],
     );
   }
@@ -74,40 +148,45 @@ List<Map<String, dynamic>> _maps(dynamic v) => v is List
     ? [for (final x in v) if (x is Map) x.cast<String, dynamic>()]
     : const [];
 
+/// [_maps] with the repeats left out: the source sometimes gives the same
+/// definition twice in a row.
+List<Map<String, dynamic>> _unique(dynamic v) {
+  final seen = <String>{};
+  return [for (final m in _maps(v)) if (seen.add(jsonEncode(m))) m];
+}
+
+/// The examples a sense's definitions already show, so its "more examples"
+/// does not repeat them.
+Set<String> _examplesOf(Iterable<Map<String, dynamic>> definitions) => {
+      for (final d in definitions) ..._strs(d['examples']),
+    };
+
 class _Dictionary extends StatelessWidget {
   final CambridgeEntry entry;
   final Map<String, dynamic> data;
-  const _Dictionary({required this.entry, required this.data});
+  const _Dictionary({super.key, required this.entry, required this.data});
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final source = (data['source'] as String?) ?? '';
-    // A "collocation" entry is not about this word: it is the word this one
-    // is used with ("bituminous" -> coal), so it is titled as that.
-    final title = source == 'collocation'
-        ? tr(entry.lang, 'cam_collocation')
-        : cambridgeSources[source] ?? source;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 4),
-      decoration: BoxDecoration(
-        border: Border.all(color: scheme.outlineVariant),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title,
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: scheme.primary, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 8),
-          for (final e in _maps(data['entries'])) _Entry(entry: entry, data: e),
+    final entries = _maps(data['entries']);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var k = 0; k < entries.length; k++) ...[
+          if (k > 0) const Divider(height: 24),
+          _Entry(entry: entry, data: entries[k]),
         ],
-      ),
+      ],
     );
   }
 }
+
+/// A part of speech as the page names it; one entry gives a grammar code
+/// ("T") where its part of speech should be.
+String _pos(CambridgeEntry entry, String pos) =>
+    RegExp(r'^[CITUSL]$').hasMatch(pos)
+        ? grammarText(entry.lang, pos)
+        : entry.posLabel(pos);
 
 /// Numbers the definitions of one entry straight through its senses.
 class _Counter {
@@ -131,38 +210,61 @@ class _Entry extends StatelessWidget {
     final parts = _Parts(context, entry, targets, count);
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(bottom: 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // headword · part of speech · grammar · inflections · variants
+          // part of speech · grammar · inflections · variants; the headword
+          // only when it is not the word on the page ("coal" for "bituminous",
+          // a phrasal verb under its verb)
           Wrap(
             crossAxisAlignment: WrapCrossAlignment.center,
             spacing: 8,
             runSpacing: 2,
             children: [
-              Text(headword,
-                  style: theme.textTheme.titleLarge
-                      ?.copyWith(fontWeight: FontWeight.bold)),
-              if (_strs(data['pos']).isNotEmpty)
-                Text(_strs(data['pos']).join(', '),
-                    style: TextStyle(
-                        color: scheme.primary, fontStyle: FontStyle.italic)),
-              if (data['grammar'] is String)
-                Text(data['grammar'] as String, style: TextStyle(color: hint)),
-              if (data['inflections'] is String)
-                Text(data['inflections'] as String,
-                    style: TextStyle(color: hint)),
-              for (final v in _strs(data['variants']))
-                Text(v, style: TextStyle(color: hint)),
+              if (headword.toLowerCase() != entry.word.toLowerCase())
+                Text(cleanText(headword),
+                    style: theme.textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.bold)),
+              for (final p in _strs(data['pos']))
+                Text(_pos(entry, p),
+                    style: theme.textTheme.titleMedium?.copyWith(
+                        color: entry.posColor(p) ?? scheme.primary,
+                        fontWeight: FontWeight.bold,
+                        fontStyle: FontStyle.italic)),
               InkWell(
                 onTap: () => entry.onSpeak(headword),
                 child: Icon(Icons.volume_up, size: 18, color: hint),
               ),
             ],
           ),
-          parts.tags(labels: data['labels'], domains: data['domains']),
-          parts.pronunciations(data['pronunciations']),
+          if (data['grammar'] is String)
+            parts.line(grammarText(entry.lang, data['grammar'] as String)),
+          if (data['inflections'] is String)
+            parts.line(
+                '${tr(entry.lang, 'cam_forms')}: '
+                '${inflectionText(data['inflections'] as String)}'),
+          for (final v in _strs(data['variants'])) parts.line(variantText(v)),
+          // Cambridge marks a word's weak forms - "be" said /bi/ in "I'll be
+          // there" - with "weak" beside them; the data kept the pronunciations
+          // but moved the mark to the labels, once for every place it stood.
+          // Those forms are the ones left without a region, so they are
+          // named again there, and the stray labels go.
+          Builder(builder: (_) {
+            final weak = _strs(data['labels']).contains('weak') &&
+                _maps(data['pronunciations']).any((p) => p['region'] == null);
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                parts.tags(
+                    labels: weak
+                        ? _strs(data['labels']).where((l) => l != 'weak').toList()
+                        : data['labels'],
+                    domains: data['domains']),
+                parts.pronunciations(data['pronunciations'], weak: weak),
+              ],
+            );
+          }),
           const SizedBox(height: 6),
           // a few entries carry their definitions directly, with no sense
           for (final d in _maps(data['definitions'])) parts.definition(d),
@@ -216,6 +318,13 @@ class _Parts {
   ColorScheme get scheme => theme.colorScheme;
   Color get hint => theme.hintColor;
 
+  /// A line of plain information under an entry's heading.
+  Widget line(String text) => Padding(
+        padding: const EdgeInsets.only(top: 2),
+        child: Text(text,
+            style: TextStyle(color: hint, fontStyle: FontStyle.italic)),
+      );
+
   Widget label(String key) => Padding(
         padding: const EdgeInsets.only(top: 6, bottom: 4),
         child: Text(tr(entry.lang, key),
@@ -230,23 +339,18 @@ class _Parts {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (guide != null)
-            Container(
-              margin: const EdgeInsets.only(top: 4, bottom: 6),
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-              decoration: BoxDecoration(
-                color: scheme.tertiaryContainer,
-                borderRadius: BorderRadius.circular(4),
-              ),
-              child: Text(guide,
+            Padding(
+              padding: const EdgeInsets.only(top: 6, bottom: 4),
+              child: Text(cleanText(guide),
                   style: TextStyle(
-                      color: scheme.onTertiaryContainer,
+                      color: scheme.tertiary,
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
-                      letterSpacing: .5)),
+                      letterSpacing: .8)),
             ),
-          for (final d in _maps(s['definitions'])) definition(d),
+          for (final d in _unique(s['definitions'])) definition(d),
           for (final p in _maps(s['phrases'])) phrase(p),
-          more(s['moreExamples']),
+          more(s['moreExamples'], shown: _examplesOf(_maps(s['definitions']))),
           crossReferences(s['crossReferences']),
         ],
       ),
@@ -258,7 +362,7 @@ class _Parts {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text((p['phrase'] as String?) ?? '',
+            Text(cleanText((p['phrase'] as String?) ?? ''),
                 style: TextStyle(
                     color: scheme.primary,
                     fontWeight: FontWeight.bold,
@@ -269,7 +373,7 @@ class _Parts {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  for (final d in _maps(p['definitions'])) definition(d),
+                  for (final d in _unique(p['definitions'])) definition(d),
                 ],
               ),
             ),
@@ -286,11 +390,11 @@ class _Parts {
               crossAxisAlignment: WrapCrossAlignment.center,
               spacing: 8,
               children: [
-                Text((f['word'] as String?) ?? '',
+                Text(cleanText((f['word'] as String?) ?? ''),
                     style: const TextStyle(
                         fontWeight: FontWeight.bold, fontSize: 15.5)),
                 if (_strs(f['pos']).isNotEmpty)
-                  Text(_strs(f['pos']).join(', '),
+                  Text(_strs(f['pos']).map((p) => _pos(entry, p)).join(', '),
                       style: TextStyle(
                           color: scheme.primary, fontStyle: FontStyle.italic)),
                 if (f['guideword'] is String)
@@ -310,7 +414,7 @@ class _Parts {
   Widget definition(Map<String, dynamic> d) {
     final text = d['definition'] as String?;
     final ru = text == null ? '' : entry.ruDefinition(text);
-    final examples = _strs(d['examples']);
+    final examples = _strs(d['examples']).toSet();
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Column(
@@ -326,7 +430,7 @@ class _Parts {
               Text('${count.next()}. ',
                   style: TextStyle(color: hint, fontWeight: FontWeight.w600)),
               Expanded(
-                child: Text(text,
+                child: Text(cleanText(text),
                     style: const TextStyle(fontSize: 15.5, height: 1.35)),
               ),
             ]),
@@ -339,7 +443,7 @@ class _Parts {
           for (final e in examples) example(e),
           for (final n in _strs(d['usageNotes'])) usageNote(n),
           crossReferences(d['crossReferences']),
-          more(d['moreExamples']),
+          more(d['moreExamples'], shown: examples),
         ],
       ),
     );
@@ -354,7 +458,7 @@ class _Parts {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _highlight('“$e”'),
+              _highlight('“${cleanText(e)}”'),
               if (ru.isNotEmpty)
                 Text('“$ru”',
                     style: TextStyle(
@@ -382,15 +486,15 @@ class _Parts {
               size: 16, color: scheme.onSecondaryContainer),
           const SizedBox(width: 6),
           Expanded(
-            child: Text(n,
+            child: Text(cleanText(n),
                 style: TextStyle(
                     color: scheme.onSecondaryContainer, fontSize: 13.5)),
           ),
         ]),
       );
 
-  Widget more(dynamic v) {
-    final list = _strs(v);
+  Widget more(dynamic v, {Set<String> shown = const {}}) {
+    final list = _strs(v).toSet().difference(shown).toList();
     if (list.isEmpty) return const SizedBox.shrink();
     return _MoreExamples(
       title: '${tr(entry.lang, 'cam_more_examples')} (${list.length})',
@@ -402,7 +506,9 @@ class _Parts {
   /// "Idioms: be taken aback", "See also: unabated" - a word the app has is a
   /// link to its page.
   Widget crossReferences(dynamic v) {
-    final refs = _maps(v);
+    // a reference whose words the source lost ("Compare" and nothing) is
+    // left out
+    final refs = [for (final r in _maps(v)) if (_strs(r['words']).isNotEmpty) r];
     if (refs.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(left: 18, top: 6),
@@ -422,7 +528,7 @@ class _Parts {
                           color: hint,
                           fontSize: 13,
                           fontWeight: FontWeight.w600)),
-                  for (final w in _strs(r['words'])) _refWord(w),
+                  for (final w in _strs(r['words']).toSet()) _refWord(w),
                 ],
               ),
             ),
@@ -439,7 +545,7 @@ class _Parts {
         color: open ? scheme.primaryContainer : scheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(12),
       ),
-      child: Text(w,
+      child: Text(cleanText(w),
           style: TextStyle(
               fontSize: 13,
               color: open ? scheme.onPrimaryContainer : scheme.onSurface)),
@@ -457,14 +563,14 @@ class _Parts {
       {dynamic cefr, dynamic grammar, dynamic labels, dynamic domains}) {
     final items = <Widget>[
       if (cefr is String)
-        _tag(cefr, scheme.primary, scheme.onPrimary, bold: true),
+        _tag(cefrText(cefr), scheme.primary, scheme.onPrimary, bold: true),
       if (grammar is String)
-        _tag(grammar, scheme.surfaceContainerHighest, scheme.onSurface),
-      for (final l in _strs(labels))
-        _tag(l, scheme.secondaryContainer, scheme.onSecondaryContainer,
+        _tag(grammarText(entry.lang, grammar), scheme.surfaceContainerHighest, scheme.onSurface),
+      for (final l in _strs(labels).where((l) => !danglingLabel(l)).toSet())
+        _tag(labelText(entry.lang, l), scheme.secondaryContainer, scheme.onSecondaryContainer,
             italic: true),
-      for (final d in _strs(domains))
-        _tag(d, scheme.tertiaryContainer, scheme.onTertiaryContainer),
+      for (final d in _strs(domains).toSet())
+        _tag(domainText(d), scheme.tertiaryContainer, scheme.onTertiaryContainer),
     ];
     if (items.isEmpty) return const SizedBox.shrink();
     return Padding(
@@ -487,26 +593,48 @@ class _Parts {
                 fontStyle: italic ? FontStyle.italic : FontStyle.normal)),
       );
 
-  /// "UK /əˈbæk/  US /əˈbæk/", in the order the dictionary gives them; a
-  /// pronunciation with no region is shown without a label.
-  Widget pronunciations(dynamic v) {
+  /// "British /əbˈzɔːb/ /əbˈsɔːb/  American /əbˈsɔːrb/", in the order the
+  /// dictionary gives them. A pronunciation with no region is another way of
+  /// saying the word in the region before it - or, in an entry marked
+  /// [weak], one of that region's weak forms.
+  Widget pronunciations(dynamic v, {bool weak = false}) {
     final list = _maps(v);
     if (list.isEmpty) return const SizedBox.shrink();
+    TextSpan name(String text) => TextSpan(
+        text: '$text ',
+        style: TextStyle(
+            color: scheme.primary, fontWeight: FontWeight.bold, fontSize: 12));
+    TextSpan ipa(Map<String, dynamic> p) => TextSpan(
+        text: '/${(p['ipa'] as String?) ?? ''}/ ',
+        style: TextStyle(color: hint, fontSize: 15));
+    // each region with the pronunciations that follow it
+    final groups = <List<Map<String, dynamic>>>[];
+    for (final p in list) {
+      if (p['region'] is String || groups.isEmpty) {
+        groups.add([p]);
+      } else {
+        groups.last.add(p);
+      }
+    }
     return Padding(
       padding: const EdgeInsets.only(top: 2),
-      child: Wrap(spacing: 12, runSpacing: 2, children: [
-        for (final p in list)
+      child: Wrap(spacing: 14, runSpacing: 2, children: [
+        for (final g in groups)
           Text.rich(TextSpan(children: [
-            if (p['region'] is String)
-              TextSpan(
-                  text: '${(p['region'] as String).toUpperCase()} ',
-                  style: TextStyle(
-                      color: scheme.primary,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12)),
-            TextSpan(
-                text: '/${(p['ipa'] as String?) ?? ''}/',
-                style: TextStyle(color: hint, fontSize: 15)),
+            if (g.first['region'] is String) ...[
+              name(regionText(entry.lang, g.first['region'] as String)),
+              ipa(g.first),
+            ],
+            if (weak) ...[
+              if (g.any((p) => p['region'] == null))
+                name(tr(
+                    entry.lang,
+                    g.where((p) => p['region'] == null).length == 1
+                        ? 'cam_weak_form'
+                        : 'cam_weak_forms')),
+            ],
+            for (final p in g)
+              if (p['region'] == null) ipa(p),
           ])),
       ]),
     );
