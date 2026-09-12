@@ -11,6 +11,14 @@ import '../words_store.dart';
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
+  /// Each language named in itself, so it can be found whatever the app is
+  /// set to.
+  static const _languages = {
+    'en': 'English',
+    'ru': 'Русский',
+    'pl': 'Polski',
+  };
+
   @override
   Widget build(BuildContext context) {
     final progress = context.read<ProgressStore>();
@@ -24,28 +32,41 @@ class SettingsScreen extends StatelessWidget {
       appBar: AppBar(title: Text(tr(lang, 'nav_settings'))),
       body: ListView(
         children: [
-          // Language toggle
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-            child: Row(
-              children: [
-                const Icon(Icons.language),
-                const SizedBox(width: 16),
-                Text(tr(lang, 'language'),
-                    style: Theme.of(context).textTheme.titleMedium),
-                const Spacer(),
-                SegmentedButton<String>(
-                  segments: [
-                    const ButtonSegment(value: 'en', label: Text('English')),
-                    const ButtonSegment(value: 'ru', label: Text('Русский')),
-                    // only offered while the assets/pl pack is installed
-                    if (PolishPack.available)
-                      const ButtonSegment(value: 'pl', label: Text('Polski')),
+          // Language: a row that opens a list. Three names in a segmented bar
+          // ran off the side of a phone screen, and a list has room for more.
+          ListTile(
+            contentPadding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            leading: const Icon(Icons.language),
+            title: Text(tr(lang, 'language'),
+                style: Theme.of(context).textTheme.titleMedium),
+            subtitle: Text(_languages[lang] ?? lang),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => showModalBottomSheet<void>(
+              context: context,
+              showDragHandle: true,
+              builder: (sheet) => SafeArea(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final e in _languages.entries)
+                      // Polish only while the assets/pl pack is installed
+                      if (e.key != 'pl' || PolishPack.available)
+                        ListTile(
+                          title: Text(e.value),
+                          trailing: e.key == lang
+                              ? Icon(Icons.check,
+                                  color: Theme.of(context).colorScheme.primary)
+                              : null,
+                          selected: e.key == lang,
+                          onTap: () {
+                            locale.setLang(e.key);
+                            Navigator.of(sheet).pop();
+                          },
+                        ),
+                    const SizedBox(height: 8),
                   ],
-                  selected: {lang},
-                  onSelectionChanged: (s) => locale.setLang(s.first),
                 ),
-              ],
+              ),
             ),
           ),
           // Theme: follow the system, or force light / dark.
