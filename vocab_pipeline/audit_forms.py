@@ -25,6 +25,18 @@ ways, and each needs its own answer:
   malformed    leftover markup or editorial text, e.g. "partial" -> past
                "participle (US) partialed".
 
+  undictionaried
+               a form for a part of speech the two learner dictionaries in the
+               app (Cambridge, diki) do not give the word, where they have the
+               word at all. The generous test above counts any Wiktionary
+               sense, however obscure: "aback" kept the plural "abacks"
+               because Wiktionary lists a noun "aback" (an inscribed stone
+               square), and "tall", "simple" and "clear" kept "talls",
+               "simples" and "clears". Nobody learning English meets those.
+
+  ungradable   "more"/"most" forms of an adjective Cambridge marks as not
+               gradable in every entry it has: "more union", "most adjunct".
+
     python3 vocab_pipeline/audit_forms.py            # report only
     python3 vocab_pipeline/audit_forms.py --write    # apply the fixes
 
@@ -48,7 +60,7 @@ REVIEW = Path(__file__).parent / "forms_review.json"
 # which parts of speech make each form meaningful
 NOUNY = {"noun", "name"}
 ADJY = {"adj", "adjective", "adv", "adverb"}
-NEEDS = {"plural": NOUNY, "past": {"verb"},
+NEEDS = {"plural": NOUNY, "past": {"verb"}, "present_3s": {"verb"},
          "comparative": ADJY, "superlative": ADJY}
 
 
@@ -82,6 +94,30 @@ WRONG_BY_HAND = {
     ("doe", "past"): "did",        # a doe is a deer; "did" belongs to "do"
     ("git", "past"): "got",        # an insult; "got" belongs to "get"
     ("uptake", "past"): "uptook",  # a noun only
+}
+
+
+# Real forms the learner dictionaries miss, because they file them under
+# another headword or give the word only as a noun: "in italics", "inlaid
+# with gold", "is reputed to be", "prided herself on". Each was read against
+# the corpus list of flagged forms that WordNet has actually seen in use; the
+# rest of that list ("enoughs", "nowheres", "more forty") was wrong.
+KEEP_BY_HAND = {
+    ("half-hour", "plural"), ("italic", "plural"), ("inlay", "past"),
+    ("silhouette", "past"), ("repute", "past"), ("pride", "past"),
+    ("sculpture", "past"),
+}
+
+
+# "more X" forms no rule can tell from real ones. Every remaining "more"
+# comparative on a page without an adjective sense was read by hand; these
+# are the ones that are not English - the real ones ("more ordinary", "more
+# abstract", "more secret", "more offended", "more fraught") are not listed.
+NOT_COMPARED_BY_HAND = {
+    "set", "side", "like", "live", "proof", "advance", "terminal", "beat",
+    "flash", "outside", "sterling", "hybrid", "behind", "cod", "bang",
+    "whatever", "continent", "plum", "slap", "chicken", "revised",
+    "suppressed", "ginger", "ace", "under", "in", "vanilla", "canary",
 }
 
 
@@ -195,6 +231,95 @@ def regular_past(word):
     return word + "ed"
 
 
+def learner_dictionaries():
+    """Parts of speech per word in the Cambridge and diki data in the app,
+    and the words whose every Cambridge adjective entry is not gradable.
+
+    Only entries whose headword is the word itself count: a Cambridge
+    "collocation" entry under "bituminous" is about coal, and a diki phrase
+    under "aback" about "taken aback".
+    """
+    pos, ungradable = defaultdict(set), set()
+    cambridge_pos, diki_compared = defaultdict(set), set()
+
+    def simple(name):
+        # whole words: "adverb" must not count as a "verb"
+        words_in = set(re.findall(r"[a-z]+", (name or "").lower()))
+        out = set()
+        # a number has a plural too: "twos", "hundreds"
+        if words_in & {"noun", "number"}:
+            out.add("noun")
+        if "verb" in words_in:
+            out.add("verb")
+        if "adjective" in words_in:
+            out.add("adj")
+        if "adverb" in words_in:
+            out.add("adv")
+        if words_in & {"determiner", "predeterminer"}:  # few -> fewer
+            out.add("adj")
+        return out
+
+    for f in sorted((ASSETS / "cambridge").glob("*.json")):
+        for word, dicts in json.loads(f.read_text()).items():
+            adjectives = []
+            for d in dicts:
+                if d.get("source") == "collocation":
+                    continue
+                for e in d.get("entries", []):
+                    head = e.get("headword", "").lower()
+                    names = e.get("pos") if isinstance(e.get("pos"), list) else [e.get("pos")]
+                    # "tot up" is how Cambridge files the verb "tot"
+                    if head.startswith(word.lower() + " ") and \
+                            any("phrasal verb" in (n or "") for n in names):
+                        pos[word].add("verb")
+                        continue
+                    if head != word.lower():
+                        continue
+                    found = set().union(*(simple(n) for n in names)) if names else set()
+                    pos[word] |= found
+                    cambridge_pos[word] |= found
+                    if "adj" in found:
+                        adjectives.append(e)
+
+            # "[ not gradable ]", or an adjective used only before a noun -
+            # "a side door", "a union leader" - which cannot be "more" either
+            def not_gradable(e):
+                marks = ("not gradable", "before noun")
+                if any(m in (e.get("grammar") or "") for m in marks):
+                    return True
+                defs = [df for se in e.get("senses", []) for df in se.get("definitions", [])]
+                return bool(defs) and all(any(m in (df.get("grammar") or "") for m in marks)
+                                          for df in defs)
+            if adjectives and all(not_gradable(e) for e in adjectives):
+                ungradable.add(word)
+
+    polish = {"rzeczownik": "noun", "nazwa własna": "noun", "liczebnik": "noun",
+              "czasownik": "verb",
+              "phrasal verb": "verb", "przymiotnik": "adj", "przysłówek": "adv",
+              "określnik": "adj"}
+    for f in sorted((ASSETS / "diki").glob("*.json")):
+        for word, sections in json.loads(f.read_text()).items():
+            for sec in sections:
+                if sec.get("direction") != "en-pl":
+                    continue
+                for e in sec.get("entries", []):
+                    heads = [h.get("headword", "").lower() for h in e.get("headwords", [])]
+                    if any(h.startswith(word.lower() + " ") for h in heads) and \
+                            any(part.get("pos") == "phrasal verb"
+                                for part in e.get("partsOfSpeech", [])):
+                        pos[word].add("verb")
+                    if word.lower() not in heads:
+                        continue
+                    for part in e.get("partsOfSpeech", []):
+                        if any(f.get("type") == "Stopniowanie" for f in part.get("forms", [])):
+                            diki_compared.add(word)
+                        if part.get("pos") in polish:
+                            pos[word].add(polish[part["pos"]])
+                        else:
+                            pos[word]  # the word is known, as something else
+    return pos, ungradable, cambridge_pos, diki_compared
+
+
 def variants(cell):
     """"spat / spit" -> {"spat", "spit"}"""
     return {p.strip().lower() for p in cell.split("/") if p.strip()}
@@ -210,6 +335,7 @@ def main():
     if looked is None:
         sys.exit("needs NLTK + WordNet: run with vocab_pipeline/.venv/bin/python")
     wn_look, wn_proper, wn_noun_used, wn_used = looked
+    dict_pos, ungradable, cambridge_pos, diki_compared = learner_dictionaries()
 
     findings = defaultdict(list)
     review = []
@@ -271,6 +397,43 @@ def main():
                     and not attested(NOUNY) \
                     and text.lower() == _third_person(word):
                 findings["mislabelled"].append([word, kind, text, "present_3s"])
+                continue
+
+            # the same mislabel, caught by the learner dictionaries where
+            # Wiktionary's rare noun hid it: "include", "begin" and "remain"
+            # are verbs there and nothing else, so "includes" is he includes
+            if kind == "plural" and word in dict_pos \
+                    and "verb" in dict_pos[word] and "noun" not in dict_pos[word] \
+                    and text.lower() == _third_person(word):
+                findings["mislabelled"].append([word, kind, text, "present_3s"])
+                continue
+
+            # a form for a part of speech the learner dictionaries do not
+            # give this word - where they have the word at all
+            if kind in NEEDS and word in dict_pos \
+                    and (word, kind) not in KEEP_BY_HAND \
+                    and not (dict_pos[word] & NEEDS[kind]):
+                findings["undictionaried"].append([word, kind, text, None])
+                continue
+
+            # Comparison follows Cambridge. diki calls a noun used before
+            # another noun an adjective ("union" -> "unijny"), which can
+            # never be "more union"; so where Cambridge has the word, it must
+            # give an adjective or adverb itself - unless diki lists the
+            # word's actual comparison forms.
+            if kind in ("comparative", "superlative") and word in cambridge_pos \
+                    and not (cambridge_pos[word] & {"adj", "adv"}) \
+                    and word not in diki_compared:
+                findings["undictionaried"].append([word, kind, text, None])
+                continue
+
+            # "more side": every adjective Cambridge has is not gradable, or
+            # only goes before a noun
+            if kind in ("comparative", "superlative") and (
+                    (word in ungradable and word not in diki_compared)
+                    or word in NOT_COMPARED_BY_HAND) \
+                    and text.lower().startswith(("more ", "most ")):
+                findings["ungradable"].append([word, kind, text, None])
                 continue
 
             # a form for a part of speech this word does not have
@@ -361,7 +524,7 @@ def main():
           f"{sum(1 for e in full.values() if e.get('forms'))}")
     print(f"{'-' * 62}")
     total = 0
-    for name in ("unattested", "mislabelled", "overgraded", "uncountable",
+    for name in ("undictionaried", "ungradable", "unattested", "mislabelled", "overgraded", "uncountable",
                  "capitalised", "already_plural", "irregular", "wrong_value",
                  "wrong_entry", "malformed", "homograph", "proper"):
         rows = findings[name]
@@ -386,7 +549,7 @@ def main():
         return
 
     dropped = fixed = 0
-    for name in ("unattested", "overgraded", "uncountable", "capitalised",
+    for name in ("undictionaried", "ungradable", "unattested", "overgraded", "uncountable", "capitalised",
                  "already_plural", "wrong_value", "wrong_entry", "malformed"):
         for word, kind, _old, fix in findings[name]:
             forms = full[word]["forms"]

@@ -223,12 +223,6 @@
    null
   ],
   [
-   "islamic",
-   "plural",
-   "Islamics",
-   null
-  ],
-  [
    "catholic",
    "plural",
    "Catholics",
@@ -403,12 +397,6 @@
    null
   ],
   [
-   "ionic",
-   "plural",
-   "Ionics",
-   null
-  ],
-  [
    "hungarian",
    "plural",
    "Hungarians",
@@ -424,12 +412,6 @@
    "sunday",
    "plural",
    "Sundays",
-   null
-  ],
-  [
-   "sunday",
-   "past",
-   "Sundayed",
    null
   ],
   [
@@ -553,12 +535,6 @@
    null
   ],
   [
-   "descartes",
-   "plural",
-   "Descarteses",
-   null
-  ],
-  [
    "nehru",
    "plural",
    "Nehrus",
@@ -608,7 +584,7 @@
   ],
   [
    "wilder",
-   "plural",
+   "present_3s",
    "Wilders",
    null
   ],
@@ -632,7 +608,7 @@
   ],
   [
    "sung",
-   "plural",
+   "present_3s",
    "Sungs",
    null
   ],
@@ -670,12 +646,6 @@
    "saturday",
    "plural",
    "Saturdays",
-   null
-  ],
-  [
-   "saturday",
-   "past",
-   "Saturdayed",
    null
   ],
   [
@@ -769,12 +739,6 @@
    null
   ],
   [
-   "october",
-   "past",
-   "Octobered",
-   null
-  ],
-  [
    "november",
    "plural",
    "Novembers",
@@ -826,18 +790,6 @@
    "malian",
    "plural",
    "Malians",
-   null
-  ],
-  [
-   "moghul",
-   "plural",
-   "Moghuls",
-   null
-  ],
-  [
-   "olympic",
-   "plural",
-   "Olympics",
    null
   ],
   [
@@ -937,21 +889,9 @@
    null
   ],
   [
-   "celtic",
-   "plural",
-   "Celtics",
-   null
-  ],
-  [
    "confucian",
    "plural",
    "Confucians",
-   null
-  ],
-  [
-   "hasidic",
-   "plural",
-   "Hasidics",
    null
   ],
   [
@@ -997,12 +937,6 @@
    null
   ],
   [
-   "shakespearean",
-   "plural",
-   "Shakespeareans",
-   null
-  ],
-  [
    "sherpa",
    "plural",
    "Sherpas",
@@ -1016,7 +950,7 @@
   ],
   [
    "wed",
-   "plural",
+   "present_3s",
    "Weds",
    null
   ],
@@ -1117,12 +1051,6 @@
    null
   ],
   [
-   "episcopal",
-   "plural",
-   "Episcopals",
-   null
-  ],
-  [
    "hoover",
    "plural",
    "Hoovers",
@@ -1142,7 +1070,7 @@
   ],
   [
    "budge",
-   "plural",
+   "present_3s",
    "Budges",
    null
   ],
@@ -1183,12 +1111,6 @@
    null
   ],
   [
-   "nordic",
-   "plural",
-   "Nordics",
-   null
-  ],
-  [
    "samaritan",
    "plural",
    "Samaritans",
@@ -1222,6 +1144,32 @@
    "rottweiler",
    "plural",
    "Rottweilers",
+   null
+  ]
+ ],
+ "undictionaried": [
+  [
+   "something",
+   "present_3s",
+   "somethings",
+   null
+  ],
+  [
+   "main",
+   "present_3s",
+   "mains",
+   null
+  ],
+  [
+   "eager",
+   "present_3s",
+   "eagers",
+   null
+  ],
+  [
+   "flying",
+   "present_3s",
+   "flyings",
    null
   ]
  ],
@@ -1269,7 +1217,45 @@
    "refit"
   ]
  ],
- "unattested": [],
+ "unattested": [
+  [
+   "bold",
+   "present_3s",
+   "bolds",
+   null
+  ],
+  [
+   "gallant",
+   "present_3s",
+   "gallants",
+   null
+  ],
+  [
+   "emergent",
+   "present_3s",
+   "emergents",
+   null
+  ],
+  [
+   "overdue",
+   "present_3s",
+   "overdues",
+   null
+  ],
+  [
+   "other",
+   "present_3s",
+   "others",
+   null
+  ],
+  [
+   "here",
+   "present_3s",
+   "heres",
+   null
+  ]
+ ],
+ "ungradable": [],
  "mislabelled": [],
  "overgraded": [],
  "uncountable": [],
