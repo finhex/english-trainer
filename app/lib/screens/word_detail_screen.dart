@@ -2,12 +2,14 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../cambridge.dart';
 import '../locale_store.dart';
 import '../strings.dart';
 import '../vocab_models.dart';
 import '../vocab_repository.dart';
 import '../words_store.dart';
 import '../tts_service.dart';
+import '../widgets/cambridge_entry.dart';
 
 /// Part-of-speech label: English in EN mode, "прилагательное (adjective)" in RU
 /// mode so both languages are visible (Russian first, English in parens).
@@ -54,9 +56,9 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
   late Word _word;
   late bool _includeKnown; // toggle: include learned words in the rotation
 
-  // Which dictionary the meanings come from. Default WordNet; remembered across
-  // words for the rest of the session.
-  static String _srcChoice = 'wordnet'; // 'wordnet' | 'freedict'
+  // Which dictionary the meanings come from: Cambridge when the word has it
+  // (it has by far the most), remembered across words for the session.
+  static String _srcChoice = 'cambridge'; // 'cambridge' | 'wordnet' | 'freedict'
 
   @override
   void initState() {
@@ -330,13 +332,36 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
             const SizedBox(height: 18),
           ],
 
-          Builder(builder: (context) {
-            final full = context.read<VocabRepository>().fullFor(w.word);
+          FutureBuilder<List<Map<String, dynamic>>>(
+              future: Cambridge.dictionariesFor(w.word),
+              initialData: Cambridge.loaded(w.word),
+              builder: (context, snap) {
+            final repo = context.read<VocabRepository>();
+            final full = repo.fullFor(w.word);
             final richSenses = (full?['senses'] as List?) ?? const [];
             final hasRich = richSenses.isNotEmpty;
             final hasWordNet = w.senses.isNotEmpty;
-            // dictionary chooser — only when both sources exist for this word
-            final chooser = (hasRich && (hasWordNet || w.simple.isNotEmpty))
+            final cambridge = snap.data;
+            if (cambridge == null) {
+              // the word's letter is still loading
+              return const Padding(
+                padding: EdgeInsets.all(24),
+                child: Center(child: CircularProgressIndicator()),
+              );
+            }
+            final sources = [
+              if (cambridge.isNotEmpty) 'cambridge',
+              if (hasWordNet) 'wordnet',
+              if (hasRich) 'freedict',
+            ];
+            // the chosen dictionary, or the first one this word is in
+            final shown = sources.contains(_srcChoice)
+                ? _srcChoice
+                : sources.isEmpty
+                    ? ''
+                    : sources.first;
+            // dictionary chooser — only when the word is in more than one
+            final chooser = sources.length > 1
                 ? Padding(
                     padding: const EdgeInsets.only(bottom: 14),
                     child: Row(
@@ -351,14 +376,11 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
                             style: const ButtonStyle(
                                 visualDensity: VisualDensity.compact),
                             segments: [
-                              ButtonSegment(
-                                  value: 'wordnet',
-                                  label: Text(tr(lang, 'src_wordnet'))),
-                              ButtonSegment(
-                                  value: 'freedict',
-                                  label: Text(tr(lang, 'src_freedict'))),
+                              for (final s in sources)
+                                ButtonSegment(
+                                    value: s, label: Text(tr(lang, 'src_$s'))),
                             ],
-                            selected: {_srcChoice},
+                            selected: {shown},
                             onSelectionChanged: (s) =>
                                 setState(() => _srcChoice = s.first),
                           ),
@@ -368,16 +390,27 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
                   )
                 : const SizedBox.shrink();
 
-            // Which source to actually render (fall back if the chosen one is
-            // missing for this word).
-            final showRich = hasRich &&
-                (_srcChoice == 'freedict' || !hasWordNet);
-
-            if (!hasRich && !hasWordNet && w.simple.isEmpty) {
-              return Text(tr(lang, 'no_definition'));
+            if (sources.isEmpty) {
+              return w.simple.isEmpty
+                  ? Text(tr(lang, 'no_definition'))
+                  : const SizedBox.shrink();
             }
 
-            final Widget meanings = showRich
+            final Widget meanings = shown == 'cambridge'
+                ? CambridgeEntry(
+                    word: w.word,
+                    dictionaries: cambridge,
+                    lang: lang,
+                    onSpeak: _tts.speak,
+                    canOpen: (x) => repo.wordNamed(x) != null,
+                    onOpenWord: (x) => Navigator.of(context).push(
+                        MaterialPageRoute(
+                            builder: (_) =>
+                                WordDetailScreen(word: repo.wordNamed(x)!))),
+                    ruDefinition: repo.ruDefinition,
+                    ruExample: repo.ruExample,
+                  )
+                : shown == 'freedict'
                 ? _RichEntry(word: w.word, full: full!, lang: lang, tts: _tts)
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

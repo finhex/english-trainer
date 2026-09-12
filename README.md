@@ -108,6 +108,13 @@ dist/                   built APK / Windows zip
   [EFLLex](https://cental.uclouvain.be/cefrlex/efllex/) (CC BY-NC-SA) and the
   [CEFR-J Vocabulary Profile](https://github.com/openlanguageprofiles/olp-en-cefrj).
 - **Definitions & examples:** WordNet (NLTK).
+- **Cambridge dictionaries:** entries from the Cambridge Advanced Learner's
+  Dictionary (4th ed.), the Cambridge Academic Content Dictionary and the
+  Cambridge Business English Dictionary, © Cambridge University Press &
+  Assessment (`vocab_pipeline/wordso.ready.json`, split into
+  `app/assets/cambridge/` by `vocab_pipeline/build_cambridge.py`). Not licensed
+  to this project: this repo is private for that reason, and builds that
+  include it are for personal use only.
 - **Dictionary entries:** [FreeDict](https://freedict.org/) - the eng-eng,
   eng-rus and eng-pol editions, under the GNU FDL. The Polish word
   translations in `assets/pl/words_pl.json` come from eng-pol 0.2.1.

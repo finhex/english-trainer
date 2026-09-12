@@ -129,6 +129,11 @@ class VocabRepository {
   /// [base, past, past-participle] if the word is an irregular verb, else null.
   List<String>? irregularForms(String word) => irregular[word];
 
+  late final Map<String, Word> _byWord = {for (final w in words) w.word: w};
+
+  /// The app's entry for [word], or null when the word list does not have it.
+  Word? wordNamed(String word) => _byWord[word];
+
   List<int> get levels => levelNames.keys.toList()..sort();
 
   List<Word> wordsForLevel(int level) =>
