@@ -22,6 +22,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from colorize import colorize, to_dark  # noqa: E402
 from ru_prompt import clean as clean_prompt  # noqa: E402
+import course_typos  # noqa: E402
 
 SRC_DB = "/home/konako/Documents/Claude/eng1stApp/desktop/assets/content.db"
 CONTENT = Path("/home/konako/Documents/Claude/_git-backups/apps/words/app/assets/content.json")
@@ -461,8 +462,8 @@ def main():
         repaired = html_fix.get(str(gid))
         if repaired:
             html, html_dark = repaired["light"], repaired["dark"]
-        html = strip_app_note(html)
-        html_dark = strip_app_note(html_dark)
+        html = course_typos.fix(strip_app_note(html))
+        html_dark = course_typos.fix(strip_app_note(html_dark))
         md = lesson_to_md(html)
         # \u0000 is the course's page separator: the pieces are stacked back
         # together on screen (its renderer blanks out past ~10 KB per document)

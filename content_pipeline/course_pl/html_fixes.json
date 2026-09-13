@@ -385,12 +385,6 @@
  },
  {
   "lesson": "19",
-  "old": "Nie <b>will have read</b>",
-  "new": "He <b>will have read</b>",
-  "why": "the English 'He' was typed in Cyrillic and translated as 'Nie'"
- },
- {
-  "lesson": "19",
   "old": "przeczyta</b> książki, zanim",
   "new": "przeczyta</b> książkę, zanim",
   "why": "the book: accusative singular"
@@ -457,12 +451,6 @@
  },
  {
   "lesson": "20",
-  "old": "Nie <b>will have read</b>",
-  "new": "He <b>will have read</b>",
-  "why": "English 'He' translated as 'Nie'"
- },
- {
-  "lesson": "20",
   "old": "przeczyta</b> książki, zanim",
   "new": "przeczyta</b> książkę, zanim",
   "why": "accusative singular"
@@ -484,12 +472,6 @@
   "old": "Ja <b>czytał</b> tę książkę od 3 godziny",
   "new": "<b>Czytałem</b> tę książkę od godziny 3",
   "why": "first person; 'od godziny 3'"
- },
- {
-  "lesson": "22",
-  "old": "Nie <b>had not been",
-  "new": "He <b>had not been",
-  "why": "English 'He' translated as 'Nie'"
  },
  {
   "lesson": "22",
@@ -520,12 +502,6 @@
   "old": "Ja <b>czytał</b> tę książkę od 3 godziny",
   "new": "<b>Czytałem</b> tę książkę od godziny 3",
   "why": "first person"
- },
- {
-  "lesson": "24",
-  "old": "Nie <b>had not been",
-  "new": "He <b>had not been",
-  "why": "English 'He' translated as 'Nie'"
  },
  {
   "lesson": "24",
@@ -589,12 +565,6 @@
  },
  {
   "lesson": "29",
-  "old": "Nie <b>is followed</b>",
-  "new": "He <b>is followed</b>",
-  "why": "English 'He' translated as 'Nie'"
- },
- {
-  "lesson": "29",
   "old": "List <b>jest napisana</b> długopisem.",
   "new": "List <b>jest napisany</b> długopisem.",
   "why": "list is masculine"
@@ -622,12 +592,6 @@
   "old": "(zbuduje się, zbudowało się)",
   "new": "(zbudowano)",
   "why": "the -no form"
- },
- {
-  "lesson": "32",
-  "old": "Nie <b>is followed</b>",
-  "new": "He <b>is followed</b>",
-  "why": "English 'He' translated as 'Nie'"
  },
  {
   "lesson": "32",
