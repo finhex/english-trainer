@@ -156,5 +156,8 @@
  "form_third_person": "trzecia osoba liczby pojedynczej",
  "form_ing": "forma z -ing",
  "form_comparative": "stopień wyższy",
- "form_superlative": "stopień najwyższy"
+ "form_superlative": "stopień najwyższy",
+ "not_in_dictionary": "Słownik {name} nie ma tego słowa.",
+ "dictionary_failed": "Nie udało się wczytać tego słownika.",
+ "retry": "Spróbuj ponownie"
 }

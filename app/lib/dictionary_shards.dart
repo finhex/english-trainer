@@ -24,12 +24,8 @@ class DictionaryShards {
   }
 
   Future<Map<String, dynamic>> _load(String name) async {
-    try {
-      final raw = await rootBundle.loadString('assets/$folder/$name.json');
-      return await compute(_decode, raw);
-    } catch (_) {
-      return const {};
-    }
+    final raw = await rootBundle.loadString('assets/$folder/$name.json');
+    return compute(_decode, raw);
   }
 
   static Map<String, dynamic> _decode(String raw) =>
@@ -37,14 +33,23 @@ class DictionaryShards {
 
   /// Everything the dictionary has for [word] ([] when it has nothing). The
   /// same future comes back for the same word, so a page can rebuild freely.
+  ///
+  /// A letter that fails to load (a phone short of memory) is not remembered
+  /// as empty: the error reaches the page, and the next ask loads it again.
   Future<List<Map<String, dynamic>>> entriesFor(String word) =>
       _words.putIfAbsent(word, () async {
-        final shard = await _shards.putIfAbsent(
-            _shard(word), () => _load(_shard(word)));
-        return _done[word] = [
-          for (final d in (shard[word] as List?) ?? const [])
-            (d as Map).cast<String, dynamic>()
-        ];
+        final name = _shard(word);
+        try {
+          final shard = await _shards.putIfAbsent(name, () => _load(name));
+          return _done[word] = [
+            for (final d in (shard[word] as List?) ?? const [])
+              (d as Map).cast<String, dynamic>()
+          ];
+        } catch (_) {
+          _shards.remove(name);
+          _words.remove(word);
+          rethrow;
+        }
       });
 
   /// The same, when it has already been loaded - so a page that has seen the

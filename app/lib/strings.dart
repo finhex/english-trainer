@@ -184,6 +184,15 @@ const Map<String, Map<String, String>> _s = {
   'word_forms': {'en': 'Word forms', 'ru': 'Формы слова'},
   'common_pairings': {'en': 'Common pairings', 'ru': 'Частые сочетания'},
   'all_meanings': {'en': 'All meanings', 'ru': 'Все значения'},
+  'not_in_dictionary': {
+    'en': '{name} has no entry for this word.',
+    'ru': 'В словаре {name} нет этого слова.'
+  },
+  'dictionary_failed': {
+    'en': 'This dictionary could not be loaded.',
+    'ru': 'Не удалось загрузить этот словарь.'
+  },
+  'retry': {'en': 'Try again', 'ru': 'Повторить'},
   'no_definition': {
     'en': 'No offline definition available for this word yet.',
     'ru': 'Для этого слова пока нет офлайн-определения.'

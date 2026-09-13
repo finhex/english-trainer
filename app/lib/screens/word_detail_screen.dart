@@ -84,6 +84,9 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
   // (it has by far the most), remembered across words for the session.
   static String _srcChoice =
       'cambridge'; // 'cambridge' | 'diki' | 'wordnet' | 'freedict'
+  static const _allSources = ['cambridge', 'diki', 'wordnet', 'freedict'];
+  // the dictionary tapped on this page - shown even when it lacks the word
+  String? _tapped;
 
   // Cambridge and diki for a word, loaded together, one future per word so
   // rebuilding the page does not start the load again.
@@ -125,7 +128,10 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
       pick = pool.where((w) => w.word != _word.word).toList();
     }
     if (pick.isEmpty) return;
-    setState(() => _word = pick[_rng.nextInt(pick.length)]);
+    setState(() {
+      _word = pick[_rng.nextInt(pick.length)];
+      _tapped = null; // the next word opens on a dictionary that has it
+    });
     if (_scroll.hasClients) _scroll.jumpTo(0);
   }
 
@@ -379,58 +385,93 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
             final richSenses = (full?['senses'] as List?) ?? const [];
             final hasRich = richSenses.isNotEmpty;
             final hasWordNet = w.senses.isNotEmpty;
-            if (snap.data == null) {
-              // the word's letter is still loading
-              return const Padding(
-                padding: EdgeInsets.all(24),
-                child: Center(child: CircularProgressIndicator()),
+            // Every dictionary can be chosen at any time, loaded or not, and
+            // whether or not it has the word; the page opens on the one last
+            // chosen, or else the first that has the word.
+            final loading = snap.data == null && !snap.hasError;
+            final failed = snap.data == null && snap.hasError;
+            final cambridgeData = snap.data?[0] ?? const <Map<String, dynamic>>[];
+            final dikiData = snap.data?[1] ?? const <Map<String, dynamic>>[];
+            final has = {
+              'cambridge': cambridgeData.isNotEmpty,
+              'diki': dikiData.isNotEmpty,
+              'wordnet': hasWordNet,
+              'freedict': hasRich,
+            };
+            final shown = _tapped ??
+                (loading || has[_srcChoice]!
+                    ? _srcChoice
+                    : _allSources.firstWhere((s) => has[s]!,
+                        orElse: () => _srcChoice));
+            final chooser = Padding(
+              padding: const EdgeInsets.only(bottom: 14),
+              // chips that wrap, not a segmented bar: four dictionaries
+              // do not fit across a phone
+              child: Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  Text('${tr(lang, 'dictionary')}:',
+                      style: TextStyle(
+                          color: Theme.of(context).hintColor,
+                          fontSize: 13)),
+                  for (final s in _allSources)
+                    ChoiceChip(
+                      label: Text(tr(lang, 'src_$s')),
+                      selected: s == shown,
+                      showCheckmark: false,
+                      onSelected: (_) => setState(() {
+                        _srcChoice = s;
+                        _tapped = s;
+                      }),
+                    ),
+                ],
+              ),
+            );
+
+            Widget note(String text) => Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Text(text,
+                      style: TextStyle(color: Theme.of(context).hintColor)),
+                );
+            final fromFiles = shown == 'cambridge' || shown == 'diki';
+            if (fromFiles && loading) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  chooser,
+                  const Padding(
+                    padding: EdgeInsets.all(24),
+                    child: Center(child: CircularProgressIndicator()),
+                  ),
+                ],
               );
             }
-            final cambridgeData = snap.data![0], dikiData = snap.data![1];
-            final sources = [
-              if (cambridgeData.isNotEmpty) 'cambridge',
-              if (dikiData.isNotEmpty) 'diki',
-              if (hasWordNet) 'wordnet',
-              if (hasRich) 'freedict',
-            ];
-            // the chosen dictionary, or the first one this word is in
-            final shown = sources.contains(_srcChoice)
-                ? _srcChoice
-                : sources.isEmpty
-                    ? ''
-                    : sources.first;
-            // dictionary chooser — only when the word is in more than one
-            final chooser = sources.length > 1
-                ? Padding(
-                    padding: const EdgeInsets.only(bottom: 14),
-                    // chips that wrap, not a segmented bar: four dictionaries
-                    // do not fit across a phone
-                    child: Wrap(
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: [
-                        Text('${tr(lang, 'dictionary')}:',
-                            style: TextStyle(
-                                color: Theme.of(context).hintColor,
-                                fontSize: 13)),
-                        for (final s in sources)
-                          ChoiceChip(
-                            label: Text(tr(lang, 'src_$s')),
-                            selected: s == shown,
-                            showCheckmark: false,
-                            onSelected: (_) =>
-                                setState(() => _srcChoice = s),
-                          ),
-                      ],
-                    ),
-                  )
-                : const SizedBox.shrink();
-
-            if (sources.isEmpty) {
-              return w.simple.isEmpty
-                  ? Text(tr(lang, 'no_definition'))
-                  : const SizedBox.shrink();
+            if (fromFiles && failed) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  chooser,
+                  note(tr(lang, 'dictionary_failed')),
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.refresh),
+                    label: Text(tr(lang, 'retry')),
+                    onPressed: () =>
+                        setState(() => _dictionaries.remove(w.word)),
+                  ),
+                ],
+              );
+            }
+            if (!has[shown]!) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  chooser,
+                  note(tr(lang, 'not_in_dictionary')
+                      .replaceAll('{name}', tr(lang, 'src_$shown'))),
+                ],
+              );
             }
 
             final Widget meanings = shown == 'cambridge'

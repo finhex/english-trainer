@@ -6,6 +6,8 @@ import 'package:english_trainer/polish_pack.dart';
 import 'package:english_trainer/screens/word_detail_screen.dart';
 import 'package:english_trainer/vocab_repository.dart';
 import 'package:english_trainer/words_store.dart';
+import 'package:english_trainer/widgets/cambridge_entry.dart';
+import 'package:english_trainer/widgets/diki_entry.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -78,11 +80,29 @@ void main() {
           for (final name in ['Cambridge', 'Diki', 'WordNet', 'FreeDict'])
             if (find.widgetWithText(ChoiceChip, name).evaluate().isNotEmpty) name
         ];
-        for (final tab in tabs.isEmpty ? ['(only one)'] : tabs) {
-          if (tabs.isNotEmpty) {
-            await tester.tap(find.widgetWithText(ChoiceChip, tab).first,
-                warnIfMissed: false);
-            await tester.pump();
+        // every dictionary can be chosen on every page
+        if (tabs.length != 4) bad.add('$lang $w: dictionaries offered $tabs');
+        final inFiles = await tester.runAsync(() async =>
+            [await cambridge.entriesFor(w), await diki.entriesFor(w)]);
+        // everyday words are in both: an empty answer means the files failed
+        if (['abandon', 'set', 'be', 'into', 'bloodshed'].contains(w) &&
+            (inFiles![0].isEmpty || inFiles[1].isEmpty)) {
+          bad.add('$lang $w: Cambridge ${inFiles[0].length}, diki ${inFiles[1].length}');
+        }
+        for (final tab in tabs) {
+          await tester.tap(find.widgetWithText(ChoiceChip, tab).first,
+              warnIfMissed: false);
+          await tester.pump();
+          // a dictionary that has the word draws it when chosen
+          if (tab == 'Cambridge' &&
+              inFiles![0].isNotEmpty &&
+              find.byType(CambridgeEntry).evaluate().isEmpty) {
+            bad.add('$lang $w: Cambridge has it, but it is not drawn');
+          }
+          if (tab == 'Diki' &&
+              inFiles![1].isNotEmpty &&
+              find.byType(DikiEntry).evaluate().isEmpty) {
+            bad.add('$lang $w: diki has it, but it is not drawn');
           }
           final ex = tester.takeException();
           if (ex != null) bad.add('$lang $w $tab: $ex');
