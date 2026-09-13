@@ -20,9 +20,14 @@ class SettingsScreen extends StatelessWidget {
   };
 
   // "Yes" looks like the selected segment of the theme and text-size switches
-  // above it: the theme's soft secondary fill and a pill shape, without the outline. "No"
-  // is a soft, light red rather than the pure screen red, which glares.
-  static const _red = Color(0xFFE5645C);
+  // above it - the theme's soft secondary fill in a pill - and "No" a soft red.
+  // Each follows the theme: on a dark dialog the secondary container and a
+  // light red with white text; on a light one the container is nearly the
+  // dialog's own colour, so "Yes" takes the fixed, slightly deeper tone, and
+  // "No" a pink-red with dark red text.
+  static const _redOnDark = Color(0xFFE5645C);
+  static const _redOnLight = Color(0xFFF2B8B5);
+  static const _redTextOnLight = Color(0xFF601410);
 
   static Widget _dialogButton(
           String label, Color color, Color text, VoidCallback onTap) =>
@@ -44,7 +49,10 @@ class SettingsScreen extends StatelessWidget {
       String titleKey, String messageKey) async {
     final yes = await showDialog<bool>(
       context: context,
-      builder: (dialog) => AlertDialog(
+      builder: (dialog) {
+        final scheme = Theme.of(dialog).colorScheme;
+        final dark = Theme.of(dialog).brightness == Brightness.dark;
+        return AlertDialog(
         title: Text(tr(lang, titleKey)),
         content: Text(tr(lang, messageKey)),
         // Two solid buttons of one height, as the design has them: a blue
@@ -56,20 +64,26 @@ class SettingsScreen extends StatelessWidget {
               Expanded(
                 child: _dialogButton(
                     tr(lang, 'yes'),
-                    Theme.of(dialog).colorScheme.secondaryContainer,
-                    Theme.of(dialog).colorScheme.onSecondaryContainer,
+                    dark
+                        ? scheme.secondaryContainer
+                        : scheme.secondaryFixedDim,
+                    dark ? scheme.onSecondaryContainer : scheme.onSecondaryFixed,
                     () => Navigator.of(dialog).pop(true)),
               ),
               const SizedBox(width: 12),
               Expanded(
                 flex: 2,
-                child: _dialogButton(tr(lang, 'no'), _red, Colors.white,
+                child: _dialogButton(
+                    tr(lang, 'no'),
+                    dark ? _redOnDark : _redOnLight,
+                    dark ? Colors.white : _redTextOnLight,
                     () => Navigator.of(dialog).pop(false)),
               ),
             ],
           ),
         ],
-      ),
+      );
+      },
     );
     return yes ?? false;
   }
