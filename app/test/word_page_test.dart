@@ -21,6 +21,9 @@ void main() {
   testWidgets('every dictionary tab draws, in every language, in full words',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
+    // every word's files stay loaded: the page draws on the test's clock,
+    // where a file dropped and loaded again would never arrive
+    DictionaryShards.keep = 1000;
     // a screen tall enough that the lazy list builds the whole page, not
     // only its top - otherwise nothing below the first headings is checked
     tester.view.physicalSize = const Size(1200, 60000);

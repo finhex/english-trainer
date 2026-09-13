@@ -10,9 +10,10 @@ all of it. Nothing is picked, trimmed or renamed; the only change is the key,
 where the file writes "ma_am" and "o_clock" for the app's "ma'am" and
 "o'clock".
 
-It is split by first letter into app/assets/cambridge/<letter>.json, because
-the whole file is 29 MB: a word page loads only its own letter, when it is
-opened, instead of the app parsing every dictionary at start-up.
+It is split into app/assets/cambridge/00.json ... ff.json, by a hash of the
+word (shard_name.py), because the whole file is 29 MB: a word page loads only
+the few hundred KB its word is in, at once, instead of the app parsing every
+dictionary at start-up or waiting on a whole letter.
 
 The repo is private and the data is Cambridge's: keep it, and builds made
 with it, to yourself.
@@ -21,6 +22,8 @@ import json
 import sys
 from collections import defaultdict
 from pathlib import Path
+
+from shard_name import shard
 
 HERE = Path(__file__).parent
 SRC = HERE / "wordso.ready.json"
@@ -32,9 +35,6 @@ def key(word):
     return word.replace("_", "'")
 
 
-def shard(word):
-    c = word[:1].lower()
-    return c if "a" <= c <= "z" else "_"
 
 
 def main():

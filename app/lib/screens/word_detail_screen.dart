@@ -115,23 +115,45 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
     super.dispose();
   }
 
-  void _next(WordsStore store) {
+  // In random mode the next word is picked ahead and its dictionaries start
+  // loading at once, so "Next word" opens a page that is already there.
+  Word? _upcoming;
+
+  Word? _pick(WordsStore store) {
     final pool = widget.randomPool;
-    if (pool == null || pool.isEmpty) return;
+    if (pool == null || pool.isEmpty) return null;
+    bool other(Word w) => w.word != _word.word;
     // honor the "show learned" toggle; fall back to any (except current)
     var pick = pool
-        .where((w) =>
-            w.word != _word.word &&
-            (_includeKnown || !store.isKnown(w.word)))
+        .where((w) => other(w) && (_includeKnown || !store.isKnown(w.word)))
         .toList();
-    if (pick.isEmpty) {
-      pick = pool.where((w) => w.word != _word.word).toList();
+    if (pick.isEmpty) pick = pool.where(other).toList();
+    return pick.isEmpty ? null : pick[_rng.nextInt(pick.length)];
+  }
+
+  void _prepareNext(WordsStore store) {
+    final next = _pick(store);
+    _upcoming = next;
+    if (next == null) return;
+    // a failed load is not kept: opening the word will try again
+    _dictionariesFor(next.word)
+        .then((_) {}, onError: (_) => _dictionaries.remove(next.word));
+  }
+
+  void _next(WordsStore store) {
+    var next = _upcoming;
+    if (next == null ||
+        next.word == _word.word ||
+        (!_includeKnown && store.isKnown(next.word))) {
+      next = _pick(store);
     }
-    if (pick.isEmpty) return;
+    if (next == null) return;
     setState(() {
-      _word = pick[_rng.nextInt(pick.length)];
+      _dictionaries.remove(_word.word);
+      _word = next!;
       _tapped = null; // the next word opens on a dictionary that has it
     });
+    _prepareNext(store);
     if (_scroll.hasClients) _scroll.jumpTo(0);
   }
 
@@ -143,6 +165,7 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
     final known = store.isKnown(w.word);
     final scheme = Theme.of(context).colorScheme;
     final isRandom = widget.randomPool != null;
+    if (isRandom && _upcoming == null) _prepareNext(store);
 
     // group dictionary senses by part of speech
     final byPos = <String, List<Sense>>{};

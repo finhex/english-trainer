@@ -10,9 +10,10 @@ meaning, translation, example, form, collocation, related phrase and "see
 also" - so the word page can show all of it. Nothing is picked, trimmed or
 renamed.
 
-It is split by first letter into app/assets/diki/<letter>.json, because the
-whole file is 61 MB: a word page loads only its own letter, when it is
-opened.
+It is split into app/assets/diki/00.json ... ff.json, by a hash of the
+word (shard_name.py), because the whole file is 61 MB: a word page loads only
+the few hundred KB its word is in, at once, instead of the app parsing every
+dictionary at start-up or waiting on a whole letter.
 
 The data was taken from diki.pl, whose terms do not allow that or any reuse:
 keep it, and builds made with it, to yourself. The audio and transcription
@@ -24,6 +25,8 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
+from shard_name import shard
+
 HERE = Path(__file__).parent
 SRC = HERE / "wordsp.ready.json"
 OUT = HERE.parent / "app" / "assets" / "diki"
@@ -34,9 +37,6 @@ def key(word):
     return word.replace("_", "'")
 
 
-def shard(word):
-    c = word[:1].lower()
-    return c if "a" <= c <= "z" else "_"
 
 
 def main():
