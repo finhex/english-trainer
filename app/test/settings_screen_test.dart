@@ -85,16 +85,16 @@ void main() {
     expect(find.byType(AlertDialog), findsOneWidget);
     // the safe answer is the bigger button
     final no = tester.getSize(find.widgetWithText(FilledButton, 'No'));
-    final yes = tester.getSize(find.widgetWithText(OutlinedButton, 'Yes, reset'));
+    final yes = tester.getSize(find.widgetWithText(FilledButton, 'Yes'));
     expect(no.width, greaterThan(yes.width));
-    expect(no.height, greaterThan(yes.height));
+    expect(no.height, yes.height);
     await tester.tap(find.text('No'));
     await tester.pumpAndSettle();
     expect(words.isKnown('aback'), isTrue);
 
     await tester.tap(find.text('Reset learned words'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Yes, reset'));
+    await tester.tap(find.text('Yes'));
     await tester.pumpAndSettle();
     expect(words.isKnown('aback'), isFalse);
   });

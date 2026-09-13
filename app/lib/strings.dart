@@ -110,7 +110,7 @@ const Map<String, Map<String, String>> _s = {
     'en': 'Reset all learned words? Every word marked as known will be cleared. This cannot be undone.',
     'ru': 'Сбросить все выученные слова? Все слова, отмеченные как выученные, будут очищены. Это нельзя отменить.'
   },
-  'yes_reset': {'en': 'Yes, reset', 'ru': 'Да, сбросить'},
+  'yes': {'en': 'Yes', 'ru': 'Да'},
   'no': {'en': 'No', 'ru': 'Нет'},
   'language': {'en': 'Language', 'ru': 'Язык'},
   'theme': {'en': 'Theme', 'ru': 'Тема'},

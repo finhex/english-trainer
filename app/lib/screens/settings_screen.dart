@@ -19,6 +19,22 @@ class SettingsScreen extends StatelessWidget {
     'pl': 'Polski',
   };
 
+  static const _blue = Color(0xFF007AFF);
+  static const _red = Color(0xFFFF0033);
+
+  static Widget _dialogButton(String label, Color color, VoidCallback onTap) =>
+      FilledButton(
+        style: FilledButton.styleFrom(
+          backgroundColor: color,
+          foregroundColor: Colors.white,
+          minimumSize: const Size.fromHeight(56),
+          shape: const RoundedRectangleBorder(),
+          textStyle: const TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
+        ),
+        onPressed: onTap,
+        child: Text(label),
+      );
+
   /// Asks before wiping progress: a reset cannot be undone, and the rows sit
   /// where a stray tap lands. True only for an explicit yes.
   static Future<bool> _confirm(BuildContext context, String lang,
@@ -28,44 +44,21 @@ class SettingsScreen extends StatelessWidget {
       builder: (dialog) => AlertDialog(
         title: Text(tr(lang, titleKey)),
         content: Text(tr(lang, messageKey)),
-        // "No" is the wide, tall, filled red button: it is the safe answer, so
-        // it is the one a quick tap should land on. "Yes" is a real button
-        // too, narrower, blue with a blue border.
+        // Two solid buttons of one height, as the design has them: a blue
+        // "Yes" and a red "No" twice its width - the safe answer is the one a
+        // quick tap lands on.
         actions: [
           Row(
             children: [
               Expanded(
-                flex: 2,
-                child: OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(48),
-                    foregroundColor:
-                        Theme.of(dialog).colorScheme.onPrimaryContainer,
-                    backgroundColor:
-                        Theme.of(dialog).colorScheme.primaryContainer,
-                    side: BorderSide(
-                        color: Theme.of(dialog).colorScheme.primary, width: 1.5),
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                  ),
-                  onPressed: () => Navigator.of(dialog).pop(true),
-                  child: Text(tr(lang, 'yes_reset'),
-                      textAlign: TextAlign.center),
-                ),
+                child: _dialogButton(
+                    tr(lang, 'yes'), _blue, () => Navigator.of(dialog).pop(true)),
               ),
               const SizedBox(width: 12),
               Expanded(
-                flex: 3,
-                child: FilledButton(
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(56),
-                    backgroundColor: Theme.of(dialog).colorScheme.error,
-                    foregroundColor: Theme.of(dialog).colorScheme.onError,
-                    textStyle: const TextStyle(
-                        fontSize: 18, fontWeight: FontWeight.w700),
-                  ),
-                  onPressed: () => Navigator.of(dialog).pop(false),
-                  child: Text(tr(lang, 'no')),
-                ),
+                flex: 2,
+                child: _dialogButton(
+                    tr(lang, 'no'), _red, () => Navigator.of(dialog).pop(false)),
               ),
             ],
           ),
