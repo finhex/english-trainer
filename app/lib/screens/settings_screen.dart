@@ -19,8 +19,10 @@ class SettingsScreen extends StatelessWidget {
     'pl': 'Polski',
   };
 
-  static const _blue = Color(0xFF007AFF);
-  static const _red = Color(0xFFFF0033);
+  // The app's own blue (its theme seed) and a soft, light red rather than the
+  // pure screen red, which glares; white text reads on both.
+  static const _blue = Color(0xFF2F6BFF);
+  static const _red = Color(0xFFE5645C);
 
   static Widget _dialogButton(String label, Color color, VoidCallback onTap) =>
       FilledButton(
@@ -28,7 +30,7 @@ class SettingsScreen extends StatelessWidget {
           backgroundColor: color,
           foregroundColor: Colors.white,
           minimumSize: const Size.fromHeight(56),
-          shape: const RoundedRectangleBorder(),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
           textStyle: const TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
         ),
         onPressed: onTap,
