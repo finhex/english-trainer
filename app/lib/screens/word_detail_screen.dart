@@ -12,15 +12,38 @@ import '../tts_service.dart';
 import '../widgets/cambridge_entry.dart';
 import '../widgets/diki_entry.dart';
 
+/// FreeDict's Wiktionary data names parts of speech in shorthand; the page
+/// shows them in full.
+const _shortPos = {
+  'adj': 'adjective',
+  'adv': 'adverb',
+  'intj': 'interjection',
+  'prep': 'preposition',
+  'pron': 'pronoun',
+  'det': 'determiner',
+  'conj': 'conjunction',
+  'num': 'numeral',
+  'name': 'proper noun',
+  'prep_phrase': 'prepositional phrase',
+  'postp': 'postposition',
+};
+
+String _fullPos(String pos) => _shortPos[pos] ?? pos.replaceAll('_', ' ');
+
 /// Part-of-speech label: English in EN mode, "прилагательное (adjective)" in RU
 /// mode so both languages are visible (Russian first, English in parens).
-String _posLabel(String lang, String pos) => lang == 'ru'
-    ? '${posName('ru', pos)} (${posName('en', pos)})'
-    : posName('en', pos);
+/// Cambridge can give two at once ("adjective, adverb"); each is named.
+String _posLabel(String lang, String pos) => [
+      for (final part in pos.split(', '))
+        if (lang == 'ru' && posName('ru', _fullPos(part)) != _fullPos(part))
+          '${posName('ru', _fullPos(part))} (${_fullPos(part)})'
+        else
+          posName(lang, _fullPos(part)),
+    ].join(', ');
 
 /// A distinct color per part of speech (chips / headers).
 Color _posColor(String pos) {
-  switch (pos) {
+  switch (_fullPos(pos)) {
     case 'noun':
       return const Color(0xFF2F80ED); // blue
     case 'verb':
@@ -648,14 +671,15 @@ class _RichEntry extends StatelessWidget {
             fontSize: 14));
   }
 
+  // each form's label, in full, in the page's language
   static const _formLabels = {
-    'plural': 'plural',
-    'past': 'past',
-    'past participle': 'past part.',
-    'present_3s': '3rd person',
-    'gerund': '-ing',
-    'comparative': 'comparative',
-    'superlative': 'superlative',
+    'plural': 'form_plural',
+    'past': 'form_past',
+    'past participle': 'form_past_participle',
+    'present_3s': 'form_third_person',
+    'gerund': 'form_ing',
+    'comparative': 'form_comparative',
+    'superlative': 'form_superlative',
   };
 
   @override
@@ -675,7 +699,7 @@ class _RichEntry extends StatelessWidget {
     final formItems = [
       for (final e in _formLabels.entries)
         if (forms[e.key] != null && (forms[e.key] as String).isNotEmpty)
-          MapEntry(e.value, forms[e.key] as String)
+          MapEntry(tr(lang, e.value), forms[e.key] as String)
     ];
     // synonyms aggregated across senses into one list (as on the site)
     final allSyn = <String>[];

@@ -513,6 +513,10 @@ String _ruPlural(int n, String one, String few, String many) {
 }
 
 const Map<String, Map<String, String>> _strength = {
+  'Bardzo luźna kolokacja': {
+    'en': 'Very loose collocation',
+    'ru': 'Очень слабое сочетание',
+  },
   'Luźna kolokacja': {'en': 'Loose collocation', 'ru': 'Слабое сочетание'},
   'Zwykła kolokacja': {'en': 'Ordinary collocation', 'ru': 'Обычное сочетание'},
   'Silna kolokacja': {'en': 'Strong collocation', 'ru': 'Сильное сочетание'},

@@ -607,12 +607,6 @@
    null
   ],
   [
-   "sung",
-   "present_3s",
-   "Sungs",
-   null
-  ],
-  [
    "alaskan",
    "plural",
    "Alaskans",
@@ -1147,32 +1141,6 @@
    null
   ]
  ],
- "undictionaried": [
-  [
-   "something",
-   "present_3s",
-   "somethings",
-   null
-  ],
-  [
-   "main",
-   "present_3s",
-   "mains",
-   null
-  ],
-  [
-   "eager",
-   "present_3s",
-   "eagers",
-   null
-  ],
-  [
-   "flying",
-   "present_3s",
-   "flyings",
-   null
-  ]
- ],
  "homograph": [
   [
    "wind",
@@ -1217,45 +1185,9 @@
    "refit"
   ]
  ],
- "unattested": [
-  [
-   "bold",
-   "present_3s",
-   "bolds",
-   null
-  ],
-  [
-   "gallant",
-   "present_3s",
-   "gallants",
-   null
-  ],
-  [
-   "emergent",
-   "present_3s",
-   "emergents",
-   null
-  ],
-  [
-   "overdue",
-   "present_3s",
-   "overdues",
-   null
-  ],
-  [
-   "other",
-   "present_3s",
-   "others",
-   null
-  ],
-  [
-   "here",
-   "present_3s",
-   "heres",
-   null
-  ]
- ],
+ "undictionaried": [],
  "ungradable": [],
+ "unattested": [],
  "mislabelled": [],
  "overgraded": [],
  "uncountable": [],

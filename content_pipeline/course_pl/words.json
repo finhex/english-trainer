@@ -1,4 +1,189 @@
 {
+ "Africa": [
+  "Afryka"
+ ],
+ "Asia": [
+  "Azja",
+  "Azja Mniejsza"
+ ],
+ "Austria": [
+  "Austria"
+ ],
+ "Britain": [
+  "Brytania"
+ ],
+ "CIA": [
+  "Centalna Agencja Wywiadowcza"
+ ],
+ "Canada": [
+  "Kanada"
+ ],
+ "Capricorn": [
+  "Koziorożec"
+ ],
+ "Celsius": [
+  "Celsjusz",
+  "Celsjusza skala"
+ ],
+ "China": [
+  "Chiny",
+  "porcelana"
+ ],
+ "Christ": [
+  "Chrystus"
+ ],
+ "Christianity": [
+  "chrześcijaństwo"
+ ],
+ "Christmas": [
+  "Boże Narodzenie",
+  "pierwszy dzień Bożego Narodzenia",
+  "wigilia Bożego Narodzenia",
+  "wigilia",
+  "choinka"
+ ],
+ "Dane": [
+  "Duńczyk"
+ ],
+ "Dr.": [
+  "dr",
+  "doktor",
+  "ulica"
+ ],
+ "Easter": [
+  "Wielkanoc",
+  "jajko wielkanocne"
+ ],
+ "Egypt": [
+  "Egipt"
+ ],
+ "England": [
+  "Anglia"
+ ],
+ "Europe": [
+  "Europa"
+ ],
+ "FBI": [
+  "Federalne Biuro Śledcze"
+ ],
+ "France": [
+  "Francja"
+ ],
+ "Frenchman": [
+  "Francuz"
+ ],
+ "Gemini": [
+  "Bliźnięta"
+ ],
+ "Geneva": [
+  "Genewa"
+ ],
+ "Germany": [
+  "Niemcy"
+ ],
+ "Greece": [
+  "Grecja"
+ ],
+ "Holland": [
+  "Holandia"
+ ],
+ "I": [
+  "ja"
+ ],
+ "India": [
+  "Indie"
+ ],
+ "Ireland": [
+  "Irlandia"
+ ],
+ "Israel": [
+  "Izrael"
+ ],
+ "Italy": [
+  "Włochy"
+ ],
+ "Japan": [
+  "Japonia"
+ ],
+ "Jew": [
+  "Żyd"
+ ],
+ "Jr.": [
+  "junior"
+ ],
+ "Mexico": [
+  "Meksyk"
+ ],
+ "Moscow": [
+  "Moskwa"
+ ],
+ "Mr.": [
+  "Pan"
+ ],
+ "No.": [
+  "nr",
+  "numer"
+ ],
+ "Persian": [
+  "perski",
+  "Pers"
+ ],
+ "Poland": [
+  "Polska"
+ ],
+ "Rome": [
+  "Rzym"
+ ],
+ "Russia": [
+  "Rosja"
+ ],
+ "Satan": [
+  "szatan"
+ ],
+ "Scotland": [
+  "Szkocja"
+ ],
+ "Spain": [
+  "Hiszpania"
+ ],
+ "St.": [
+  "św.",
+  "święty"
+ ],
+ "Swede": [
+  "Szwed"
+ ],
+ "Switzerland": [
+  "Szwajcaria"
+ ],
+ "TV": [
+  "TV",
+  "w telewizji"
+ ],
+ "Thanksgiving": [
+  "święto dziękczynienia"
+ ],
+ "VIP": [
+  "bardzo ważna osoba"
+ ],
+ "Vienna": [
+  "Wiedeń"
+ ],
+ "Vietnam": [
+  "Wietnam"
+ ],
+ "Wales": [
+  "Walia"
+ ],
+ "Washington": [
+  "Waszyngton"
+ ],
+ "Yankee": [
+  "jankes"
+ ],
+ "a.m.": [
+  "przed południem"
+ ],
  "abacus": [
   "liczydło"
  ],
@@ -18,6 +203,16 @@
  ],
  "abate": [
   "zelżeć"
+ ],
+ "abattoir": [
+  "rzeźnia"
+ ],
+ "abbey": [
+  "opactwo",
+  "klasztor"
+ ],
+ "abbot": [
+  "opat"
  ],
  "abbreviate": [
   "skracać"
@@ -47,6 +242,9 @@
  "abduct": [
   "uprowadzać"
  ],
+ "abduction": [
+  "uprowadzenie"
+ ],
  "aberration": [
   "zboczenie"
  ],
@@ -55,6 +253,14 @@
  ],
  "abhor": [
   "nie cierpieć"
+ ],
+ "abhorrence": [
+  "nienawiść",
+  "of sth",
+  "do czegoś"
+ ],
+ "abhorrent": [
+  "znienawidzony"
  ],
  "abide": [
   "trwać",
@@ -77,6 +283,9 @@
  "able": [
   "zdolny",
   "móc"
+ ],
+ "able-bodied": [
+  "dobrze zbudowany"
  ],
  "ably": [
   "znakomicie"
@@ -104,6 +313,10 @@
  "abolition": [
   "obalenie"
  ],
+ "abominable": [
+  "straszny",
+  "yeti"
+ ],
  "abort": [
   "poronić",
   "przerwać ciążę",
@@ -114,6 +327,9 @@
  "abortion": [
   "aborcja",
   "poronienie"
+ ],
+ "abortive": [
+  "nieskuteczny"
  ],
  "abound": [
   "być w obfitości",
@@ -179,6 +395,9 @@
   "ktoś nieobecny",
   "nieobecny"
  ],
+ "absently": [
+  "nieuważnie"
+ ],
  "absolute": [
   "całkowity",
   "zupełny",
@@ -188,6 +407,9 @@
  "absolutely": [
   "zupełnie",
   "dokładnie tak"
+ ],
+ "absolution": [
+  "rozgrzeszenie"
  ],
  "absolve": [
   "rozgrzeszać",
@@ -255,6 +477,10 @@
  ],
  "abusive": [
   "obraźliwy"
+ ],
+ "abyss": [
+  "otchłań",
+  "przepaść"
  ],
  "academic": [
   "naukowy",
@@ -350,6 +576,9 @@
   "pomieścić",
   "zakwaterować"
  ],
+ "accommodating": [
+  "uczynny"
+ ],
  "accommodation": [
   "miejsce"
  ],
@@ -422,6 +651,12 @@
  ],
  "accountant": [
   "księgowy"
+ ],
+ "accredited": [
+  "akredytowany",
+  "to sth",
+  "przy czymś",
+  "uznawany"
  ],
  "accumulate": [
   "gromadzić"
@@ -553,6 +788,13 @@
   "uniewinniać",
   "postępować",
   "zachowywać się"
+ ],
+ "acquittal": [
+  "uniewinnienie"
+ ],
+ "acrid": [
+  "palący",
+  "zjadliwy"
  ],
  "acrimony": [
   "zażartość"
@@ -856,6 +1098,9 @@
  "admonish": [
   "karcić"
  ],
+ "ado": [
+  "bez ceregieli"
+ ],
  "adolescence": [
   "okres dojrzewania"
  ],
@@ -879,9 +1124,19 @@
  "adorn": [
   "przyozdabiać"
  ],
+ "adornment": [
+  "ozdoba",
+  "zdobnictwo",
+  "ozdabianie"
+ ],
  "adrift": [
   "dryfujący",
   "w dryfie"
+ ],
+ "adroit": [
+  "biegły",
+  "wprawny",
+  "w"
  ],
  "adult": [
   "dorosły",
@@ -1068,6 +1323,9 @@
   "być nękanym",
   "przez"
  ],
+ "affliction": [
+  "udręka"
+ ],
  "affluence": [
   "dostatek"
  ],
@@ -1125,6 +1383,9 @@
   "popołudnie",
   "po południu",
   "popołudniowy"
+ ],
+ "afterthought": [
+  "uzupełnienie"
  ],
  "afterwards": [
   "później"
@@ -1202,6 +1463,9 @@
  "aggressor": [
   "agresor"
  ],
+ "aggrieved": [
+  "zirytowany"
+ ],
  "aghast": [
   "przerażony",
   "at sth",
@@ -1266,6 +1530,12 @@
  "agriculture": [
   "rolnictwo"
  ],
+ "ah": [
+  "och",
+  "ach",
+  "no",
+  "o"
+ ],
  "ahead": [
   "w przód",
   "przed",
@@ -1289,6 +1559,9 @@
  "ail": [
   "niedomagać"
  ],
+ "ailment": [
+  "dolegliwość"
+ ],
  "aim": [
   "mierzyć",
   "w",
@@ -1298,6 +1571,10 @@
   "coś zrobić",
   "wymierzać",
   "cel"
+ ],
+ "aimless": [
+  "bezsensowny",
+  "bezcelowy"
  ],
  "air": [
   "powietrze",
@@ -1349,6 +1626,9 @@
   "podobny",
   "do"
  ],
+ "alacrity": [
+  "skwapliwie"
+ ],
  "alarm": [
   "przestrach",
   "trwoga",
@@ -1360,6 +1640,9 @@
  ],
  "alarming": [
   "zatrważający"
+ ],
+ "albeit": [
+  "choć"
  ],
  "album": [
   "album"
@@ -1389,6 +1672,10 @@
  ],
  "algorithm": [
   "algorytm"
+ ],
+ "alias": [
+  "pseudonim",
+  "czyli"
  ],
  "alien": [
   "obcy",
@@ -1687,6 +1974,9 @@
   "łączyć się",
   "z"
  ],
+ "amass": [
+  "zgromadzić"
+ ],
  "amateur": [
   "hobbista",
   "amator",
@@ -1788,6 +2078,9 @@
   "przyjacielski",
   "polubowny"
  ],
+ "amid": [
+  "pośród"
+ ],
  "ammonia": [
   "amoniak"
  ],
@@ -1802,6 +2095,13 @@
  ],
  "among": [
   "pomiędzy"
+ ],
+ "amoral": [
+  "amoralny"
+ ],
+ "amorous": [
+  "erotyczny",
+  "kochliwy"
  ],
  "amorphous": [
   "amorficzny",
@@ -1920,6 +2220,9 @@
   "zakotwiczać",
   "przymocowywać",
   "do"
+ ],
+ "anchovy": [
+  "sardela"
  ],
  "ancient": [
   "starożytny",
@@ -2119,6 +2422,9 @@
   "towards",
   "wrogi"
  ],
+ "antagonize": [
+  "zrażać sobie"
+ ],
  "antarctic": [
   "antarktyczny",
   "koło podbiegunowe południowe"
@@ -2260,6 +2566,9 @@
   "na osobę",
   "na sztukę"
  ],
+ "apolitical": [
+  "apolityczny"
+ ],
  "apologetic": [
   "przepraszający",
   "usprawiedliwiający",
@@ -2340,6 +2649,9 @@
   "żądza",
   "for sth",
   "czegoś"
+ ],
+ "appetizing": [
+  "apetyczny"
  ],
  "applaud": [
   "oklaskiwać"
@@ -2468,6 +2780,10 @@
   "dzięki",
   "od"
  ],
+ "approbation": [
+  "aprobata",
+  "zgoda"
+ ],
  "appropriate": [
   "stosowny",
   "do",
@@ -2573,6 +2889,9 @@
  ],
  "archer": [
   "łucznik"
+ ],
+ "archery": [
+  "łucznictwo"
  ],
  "archetype": [
   "archetyp",
@@ -2835,6 +3154,11 @@
  "artistry": [
   "sztuka"
  ],
+ "artless": [
+  "szczery",
+  "naturalny",
+  "naiwny"
+ ],
  "asbestos": [
   "azbest"
  ],
@@ -2875,6 +3199,9 @@
   "na brzeg",
   "do brzegu"
  ],
+ "ashtray": [
+  "popielniczka"
+ ],
  "asian": [
   "azjatycki",
   "Azjata"
@@ -2896,10 +3223,17 @@
   "kogoś, by coś zrobił",
   "zapraszać"
  ],
+ "askew": [
+  "skrzywiony"
+ ],
  "asleep": [
   "spać",
   "zasypiać",
   "mocno spać"
+ ],
+ "asparagus": [
+  "asparagus",
+  "szparag"
  ],
  "aspect": [
   "aspekt",
@@ -2909,6 +3243,9 @@
  ],
  "asphalt": [
   "asfalt"
+ ],
+ "aspirant": [
+  "aspirować do"
  ],
  "aspiration": [
   "aspiracja",
@@ -2925,9 +3262,17 @@
  "aspirin": [
   "aspiryna"
  ],
+ "ass": [
+  "osioł",
+  "dureń",
+  "dupa"
+ ],
  "assail": [
   "atakować",
   "osaczać"
+ ],
+ "assailant": [
+  "napastnik"
  ],
  "assassin": [
   "morderca"
@@ -3130,6 +3475,9 @@
   "u Mary",
   "w wieku szesnastu lat"
  ],
+ "atheism": [
+  "ateizm"
+ ],
  "athlete": [
   "lekkoatleta",
   "atleta"
@@ -3162,6 +3510,10 @@
  "atone": [
   "odpokutowywać",
   "za"
+ ],
+ "atrocious": [
+  "okropny",
+  "odrażający"
  ],
  "atrocity": [
   "bestialstwo"
@@ -3309,6 +3661,10 @@
   "wyprzedawać na licytacji",
   "wyprzedawać"
  ],
+ "audacious": [
+  "śmiały",
+  "zuchwały"
+ ],
  "audacity": [
   "czelność"
  ],
@@ -3354,6 +3710,9 @@
  ],
  "auntie": [
   "ciocia"
+ ],
+ "aura": [
+  "aura"
  ],
  "aural": [
   "dźwiękowy",
@@ -3427,6 +3786,9 @@
  ],
  "autobiography": [
   "autobiografia"
+ ],
+ "autocracy": [
+  "autokracja"
  ],
  "autograph": [
   "autograf",
@@ -4080,6 +4442,9 @@
   "siedziba",
   "mieć siedzibę w"
  ],
+ "baseless": [
+  "bezpodstawny"
+ ],
  "basement": [
   "suterena"
  ],
@@ -4091,6 +4456,10 @@
   "o",
   "walnięcie się",
   "spróbować czegoś"
+ ],
+ "bashful": [
+  "płochliwy",
+  "wstydliwy"
  ],
  "basic": [
   "podstawowy",
@@ -4180,6 +4549,13 @@
  "battalion": [
   "batalion"
  ],
+ "batter": [
+  "bić",
+  "maltretować",
+  "uderzać",
+  "rzadkie ciasto",
+  "wyłamywać"
+ ],
  "battery": [
   "bateria",
   "zestaw",
@@ -4247,6 +4623,10 @@
  "beard": [
   "broda"
  ],
+ "bearded": [
+  "brodaty",
+  "z brodą"
+ ],
  "bearer": [
   "tragarz",
   "doręczyciel",
@@ -4266,6 +4646,10 @@
  "beast": [
   "zwierzę",
   "bydlę"
+ ],
+ "beastly": [
+  "paskudny",
+  "być świnią"
  ],
  "beat": [
   "bić",
@@ -4334,6 +4718,9 @@
  "bedding": [
   "pościel"
  ],
+ "bedevil": [
+  "być gnębionym przez"
+ ],
  "bedridden": [
   "przykuty do łóżka"
  ],
@@ -4365,6 +4752,10 @@
  "beef": [
   "wołowina"
  ],
+ "beefy": [
+  "umięśniony",
+  "silny"
+ ],
  "beehive": [
   "ul"
  ],
@@ -4378,6 +4769,10 @@
  "beetle": [
   "żuk",
   "chrząszcz"
+ ],
+ "beetroot": [
+  "burak ćwikłowy",
+  "burak"
  ],
  "befall": [
   "przydarzyć się"
@@ -4413,6 +4808,9 @@
   "początek",
   "na początku",
   "od początku"
+ ],
+ "begrudge": [
+  "mieć za złe"
  ],
  "beguile": [
   "łudzić",
@@ -4604,6 +5002,10 @@
   "łóżko",
   "obchodzić kogoś z daleka"
  ],
+ "beseech": [
+  "upraszać",
+  "błagać"
+ ],
  "beset": [
   "osaczać",
   "czymś",
@@ -4624,6 +5026,9 @@
   "jak się potrafi",
   "wszystkiego najlepszego",
   "serdeczne pozdrowienia"
+ ],
+ "bestial": [
+  "bestialski"
  ],
  "bestow": [
   "obdarzyć",
@@ -4659,6 +5064,9 @@
   "of sth",
   "czegoś"
  ],
+ "bewildered": [
+  "oszołomiony"
+ ],
  "bewilderment": [
   "zaskoczenie"
  ],
@@ -4668,6 +5076,13 @@
  "bias": [
   "nastawienie",
   "stronniczość"
+ ],
+ "biased": [
+  "stronniczy",
+  "uprzedzony",
+  "nakierowany",
+  "towards",
+  "na"
  ],
  "bible": [
   "Biblia"
@@ -4728,6 +5143,9 @@
  "billboard": [
   "tablica na reklamy afisze",
   "tablica na reklamy"
+ ],
+ "billiards": [
+  "bilard"
  ],
  "billion": [
   "miliard",
@@ -4879,6 +5297,9 @@
   "tablica szkolna",
   "tablica"
  ],
+ "blackcurrant": [
+  "czarna porzeczka"
+ ],
  "blacken": [
   "czernić",
   "szargać",
@@ -4916,6 +5337,9 @@
   "potępienie",
   "wina"
  ],
+ "blameless": [
+  "bez zarzutu"
+ ],
  "bland": [
   "bez wyrazu"
  ],
@@ -4934,6 +5358,11 @@
   "pokryć",
   "bezwyjątkowy",
   "ogólny"
+ ],
+ "blare": [
+  "ryczeć",
+  "ryk",
+  "wywrzaskiwać"
  ],
  "blaspheme": [
   "bluźnić"
@@ -4981,6 +5410,11 @@
  "bleary": [
   "załzawiony"
  ],
+ "bleat": [
+  "beczeć",
+  "bek",
+  "piszczeć"
+ ],
  "bleed": [
   "krwawić"
  ],
@@ -4999,6 +5433,9 @@
   "stapiać się",
   "mieszanka",
   "stop"
+ ],
+ "blender": [
+  "mikser"
  ],
  "bless": [
   "błogosławić",
@@ -5064,6 +5501,10 @@
   "błogość",
   "szczęście"
  ],
+ "blissful": [
+  "błogi",
+  "radosny"
+ ],
  "blister": [
   "pęcherz",
   "pokrywać się pęcherzami"
@@ -5101,6 +5542,16 @@
   "mrozić krew w żyłach",
   "we krwi",
   "świeża krew"
+ ],
+ "bloodbath": [
+  "krwawa łaźnia"
+ ],
+ "bloodless": [
+  "bezkrwisty",
+  "bezkrwawy"
+ ],
+ "bloodshed": [
+  "rozlanie krwi"
  ],
  "bloodshot": [
   "nabiegły krwią"
@@ -5231,6 +5682,9 @@
   "przechwalać się",
   "przechwałki"
  ],
+ "boastful": [
+  "chełpliwy"
+ ],
  "boat": [
   "łódź",
   "łodzią",
@@ -5258,12 +5712,19 @@
   "kadłub",
   "karoseria"
  ],
+ "bodyguard": [
+  "ochrona",
+  "ochroniarz"
+ ],
  "bodywork": [
   "karoseria"
  ],
  "bog": [
   "bagno",
   "ugrzęznąć"
+ ],
+ "bogus": [
+  "podrabiany"
  ],
  "boil": [
   "gotować się",
@@ -5278,6 +5739,9 @@
  "boiler": [
   "kocioł centralnego ogrzewania",
   "kocioł"
+ ],
+ "boisterous": [
+  "żywiołowy"
  ],
  "bold": [
   "odważny",
@@ -5316,6 +5780,11 @@
  ],
  "bombshell": [
   "bomba"
+ ],
+ "bona fide": [
+  "prawdziwy",
+  "rzetelny",
+  "rzeczywiste intencje"
  ],
  "bonanza": [
   "złota żyła",
@@ -5364,6 +5833,10 @@
   "wytupywać",
   "gwizdy",
   "wrzaski"
+ ],
+ "boob": [
+  "cycek",
+  "idiotyczny błąd"
  ],
  "book": [
   "książka",
@@ -5694,6 +6167,9 @@
   "zaćmienie",
   "olśnienie"
  ],
+ "brainwash": [
+  "urabiać kogoś"
+ ],
  "brake": [
   "hamulec",
   "hamować"
@@ -5788,6 +6264,9 @@
   "z",
   "away"
  ],
+ "break-in": [
+  "włamanie"
+ ],
  "breakable": [
   "kruchy"
  ],
@@ -5876,6 +6355,10 @@
  "brethren": [
   "bracia"
  ],
+ "brevity": [
+  "krótkotrwałość",
+  "lapidarność"
+ ],
  "brew": [
   "parzyć",
   "warzyć",
@@ -5895,9 +6378,17 @@
   "dawać łapówkę",
   "przekupywać"
  ],
+ "bribery": [
+  "łapownictwo",
+  "przekupstwo"
+ ],
  "brick": [
   "cegła",
   "zamurowywać"
+ ],
+ "bridal": [
+  "ślubny",
+  "weselny"
  ],
  "bride": [
   "panna młoda"
@@ -6057,6 +6548,10 @@
   "broszura",
   "folder"
  ],
+ "broke": [
+  "goły",
+  "bankrutować"
+ ],
  "broken": [
   "rozbity",
   "złamany",
@@ -6080,6 +6575,9 @@
   "lęg",
   "stado",
   "dumać"
+ ],
+ "brook": [
+  "strumień"
  ],
  "broom": [
   "miotła"
@@ -6121,6 +6619,9 @@
   "siniak",
   "siniaczyć"
  ],
+ "brunette": [
+  "brunetka"
+ ],
  "brunt": [
   "brać ciężar"
  ],
@@ -6160,6 +6661,11 @@
   "kogoś coś ponosi",
   "guma balonowa do żucia",
   "guma balonowa"
+ ],
+ "bubbly": [
+  "z bąbelkami",
+  "szampan",
+  "żywe srebro"
  ],
  "buck": [
   "samiec",
@@ -6269,6 +6775,9 @@
  ],
  "built": [
   "zbudowany"
+ ],
+ "built-in": [
+  "wbudowany"
  ],
  "bulb": [
   "cebulka",
@@ -6396,6 +6905,10 @@
   "ożywiać",
   "podtrzymywać"
  ],
+ "buoyancy": [
+  "pływalność",
+  "beztroska"
+ ],
  "burden": [
   "ciężar",
   "obarczać"
@@ -6456,6 +6969,10 @@
  ],
  "burnish": [
   "polerować"
+ ],
+ "burp": [
+  "bekać",
+  "beknięcie"
  ],
  "burrow": [
   "nora",
@@ -6551,6 +7068,10 @@
   "zarżnąć",
   "sklep mięsny"
  ],
+ "butchery": [
+  "rzeź",
+  "mord"
+ ],
  "butler": [
   "lokaj",
   "ochmistrz",
@@ -6630,6 +7151,10 @@
   "objazd",
   "obwodnica miejska"
  ],
+ "bystander": [
+  "przechodzień",
+  "widz"
+ ],
  "byte": [
   "bajt"
  ],
@@ -6697,6 +7222,9 @@
  "caffeine": [
   "kofeina"
  ],
+ "café": [
+  "kawiarnia"
+ ],
  "cage": [
   "klatka",
   "zamykać w klatce"
@@ -6760,6 +7288,9 @@
  "calling": [
   "powołanie"
  ],
+ "callous": [
+  "gruboskórny"
+ ],
  "calm": [
   "spokojny",
   "spokój",
@@ -6784,6 +7315,9 @@
   "aparat fotograficzny",
   "aparat",
   "kamera"
+ ],
+ "camomile": [
+  "rumianek"
  ],
  "camouflage": [
   "kamuflaż",
@@ -6850,11 +7384,18 @@
  "candidate": [
   "kandydat"
  ],
+ "candied": [
+  "kandyzowany"
+ ],
  "candle": [
   "świeca"
  ],
  "candlestick": [
   "świecznik"
+ ],
+ "candour": [
+  "otwartość",
+  "szczerość"
  ],
  "candy": [
   "cukierek",
@@ -6919,6 +7460,11 @@
   "obraz",
   "w namiocie"
  ],
+ "canvass": [
+  "zabiegać",
+  "o",
+  "badać"
+ ],
  "canyon": [
   "kanion"
  ],
@@ -6940,6 +7486,9 @@
   "zdolny",
   "do",
   "uzdolniony"
+ ],
+ "capacious": [
+  "pojemny"
  ],
  "capacity": [
   "pojemność",
@@ -6990,6 +7539,9 @@
   "przystać",
   "na"
  ],
+ "caprice": [
+  "kaprys"
+ ],
  "capsule": [
   "kapsułka",
   "kapsuła",
@@ -7029,6 +7581,9 @@
   "przyczepa kempingowa",
   "karawana",
   "spędzać wakacje na karawaningu"
+ ],
+ "caraway": [
+  "kminek"
  ],
  "carbohydrate": [
   "węglowodan"
@@ -7087,6 +7642,11 @@
   "nieostrożny",
   "beztroski"
  ],
+ "caress": [
+  "pieścić",
+  "gładzić",
+  "pieszczota"
+ ],
  "cargo": [
   "ładunek"
  ],
@@ -7113,6 +7673,9 @@
  ],
  "carnivore": [
   "zwierzę mięsożerne"
+ ],
+ "carnivorous": [
+  "mięsożerny"
  ],
  "carp": [
   "karp",
@@ -7338,6 +7901,9 @@
   "czyjeś",
   "to sb"
  ],
+ "caterer": [
+  "dostawca"
+ ],
  "catering": [
   "dostawa żywności",
   "dostarczać żywność"
@@ -7357,6 +7923,12 @@
  ],
  "cattle": [
   "bydło"
+ ],
+ "caucus": [
+  "gremium",
+  "zebranie",
+  "koteria",
+  "klika"
  ],
  "cauliflower": [
   "kalafior"
@@ -7414,11 +7986,17 @@
   "dziura",
   "ubytek"
  ],
+ "caw": [
+  "krakać"
+ ],
  "cease": [
   "kończyć się",
   "ustawać",
   "przestawać",
   "zaprzestawać"
+ ],
+ "ceaseless": [
+  "bezustanny"
  ],
  "cedar": [
   "cedr"
@@ -7695,6 +8273,9 @@
  "chandelier": [
   "kandelabr"
  ],
+ "changeable": [
+  "zmienny"
+ ],
  "channel": [
   "kanał",
   "droga",
@@ -7857,9 +8438,16 @@
   "szczękanie",
   "szczebiot"
  ],
+ "chatterbox": [
+  "gaduła",
+  "trajkotka"
+ ],
  "chauffeur": [
   "kierowca",
   "wozić"
+ ],
+ "chauvinism": [
+  "szowinizm"
  ],
  "cheap": [
   "tani",
@@ -7875,6 +8463,9 @@
   "out of sth",
   "wyłudzacz",
   "oszust"
+ ],
+ "check-up": [
+  "kontrola"
  ],
  "checkout": [
   "kasa"
@@ -7902,6 +8493,12 @@
   "radosny",
   "pogodny",
   "beztroski"
+ ],
+ "cheerless": [
+  "ponury"
+ ],
+ "cheery": [
+  "radosny"
  ],
  "cheese": [
   "ser"
@@ -8072,6 +8669,9 @@
   "dłutować",
   "wycinać"
  ],
+ "chivalrous": [
+  "rycerski"
+ ],
  "chivalry": [
   "rycerskość"
  ],
@@ -8119,6 +8719,10 @@
   "być spisanym na straty",
   "miotać się"
  ],
+ "chopper": [
+  "siekiera",
+  "helikopter"
+ ],
  "choral": [
   "chóralny"
  ],
@@ -8137,6 +8741,9 @@
   "zespół",
   "mówić",
   "śpiewać chórem"
+ ],
+ "christening": [
+  "chrzciny"
  ],
  "christian": [
   "chrześcijanin",
@@ -8179,6 +8786,9 @@
  "church": [
   "kościół"
  ],
+ "churchyard": [
+  "cmentarz"
+ ],
  "churn": [
   "maślnica",
   "maselnica",
@@ -8212,6 +8822,9 @@
  ],
  "cinnamon": [
   "cynamon"
+ ],
+ "cipher": [
+  "szyfr"
  ],
  "circle": [
   "okrąg",
@@ -8265,6 +8878,10 @@
   "w tych warunkach",
   "w warunkach",
   "pod żadnym pozorem"
+ ],
+ "circumstantial": [
+  "poszlakowy",
+  "poszlaki"
  ],
  "circus": [
   "cyrk"
@@ -8346,6 +8963,10 @@
   "domagać się",
   "zabierać",
   "twierdzenie"
+ ],
+ "clairvoyant": [
+  "jasnowidzący",
+  "jasnowidz"
  ],
  "clam": [
   "małż",
@@ -8467,6 +9088,10 @@
   "klasa",
   "sala szkolna"
  ],
+ "classy": [
+  "z klasą",
+  "na poziomie"
+ ],
  "clatter": [
   "brzęk",
   "stukot",
@@ -8533,6 +9158,10 @@
   "pomiędzy",
   "w"
  ],
+ "clemency": [
+  "łaskawość",
+  "wyrozumiałość"
+ ],
  "clench": [
   "zaciskać"
  ],
@@ -8559,6 +9188,9 @@
   "zdolny",
   "zmyślny",
   "pomysłowy"
+ ],
+ "cliché": [
+  "komunał"
  ],
  "click": [
   "pstrykać",
@@ -8667,6 +9299,10 @@
   "24 godziny na dobę",
   "cofać wskazówki zegara",
   "podbijać kartę zegarową"
+ ],
+ "clod": [
+  "bryła",
+  "gruda"
  ],
  "clog": [
   "zatykać",
@@ -8800,6 +9436,9 @@
   "sth up",
   "coś"
  ],
+ "co-opt": [
+  "dokooptowywać"
+ ],
  "coach": [
   "autobus dalekobieżny",
   "autobus",
@@ -8887,6 +9526,9 @@
   "koktail alkoholowy",
   "koktail",
   "mieszanka"
+ ],
+ "cocky": [
+  "zarozumiały"
  ],
  "cocoa": [
   "kakao"
@@ -8995,6 +9637,10 @@
   "coca-cola",
   "kokaina"
  ],
+ "colander": [
+  "cedzak",
+  "durszlak"
+ ],
  "cold-blooded": [
   "zimnokrwisty"
  ],
@@ -9076,6 +9722,13 @@
  "collision": [
   "zderzenie",
   "kolizja"
+ ],
+ "colloquial": [
+  "kolokwialny",
+  "potoczny"
+ ],
+ "collusion": [
+  "zmowa"
  ],
  "cologne": [
   "woda kolońska"
@@ -9161,11 +9814,17 @@
   "zapłon",
   "spalanie"
  ],
+ "comeback": [
+  "powracać"
+ ],
  "comedian": [
   "komik"
  ],
  "comedy": [
   "komedia"
+ ],
+ "comely": [
+  "nadobny"
  ],
  "comet": [
   "kometa"
@@ -9214,6 +9873,10 @@
  ],
  "commandant": [
   "dowódca"
+ ],
+ "commandeer": [
+  "rekwirować",
+  "przejmować"
  ],
  "commander": [
   "wódz",
@@ -9287,6 +9950,11 @@
   "komercyjny",
   "na dużą skalę",
   "reklama"
+ ],
+ "commiserate": [
+  "współczuć",
+  "with sb",
+  "komuś"
  ],
  "commission": [
   "zlecać",
@@ -9781,6 +10449,9 @@
  "conceit": [
   "zarozumiałość"
  ],
+ "conceited": [
+  "zarozumiały"
+ ],
  "conceivable": [
   "wyobrażalny",
   "do wyobrażenia"
@@ -9933,6 +10604,9 @@
   "współwystępujący",
   "z"
  ],
+ "concussion": [
+  "wstrząs mózgu"
+ ],
  "condemn": [
   "potępiać",
   "ganić",
@@ -9984,6 +10658,9 @@
   "odżywka",
   "płyn zmiękczający"
  ],
+ "condolences": [
+  "kondolencje"
+ ],
  "condom": [
   "kondom",
   "prezerwatywa"
@@ -10020,6 +10697,10 @@
   "stożek",
   "szyszka",
   "rożek"
+ ],
+ "confectionery": [
+  "cukierniczy",
+  "wyroby cukiernicze"
  ],
  "confederation": [
   "konfederacja",
@@ -10124,6 +10805,9 @@
   "sth from sb",
   "coś od kogoś"
  ],
+ "confiscation": [
+  "konfiskata"
+ ],
  "conflict": [
   "konflikt",
   "sprzeczność",
@@ -10207,6 +10891,10 @@
   "mieć satysfakcję",
   "on sth",
   "z czegoś"
+ ],
+ "congratulations": [
+  "gratulacje",
+  "życzenia"
  ],
  "congregate": [
   "zbierać się"
@@ -10702,6 +11390,12 @@
   "debata",
   "współzawodniczyć o zrobienie czegoś"
  ],
+ "contentious": [
+  "sporny"
+ ],
+ "contentment": [
+  "zadowolenie"
+ ],
  "contest": [
   "zawody",
   "konkurs",
@@ -10780,6 +11474,10 @@
   "kontur",
   "poziomica",
   "warstwica"
+ ],
+ "contraband": [
+  "kontrabanda",
+  "przemyt"
  ],
  "contraception": [
   "antykoncepcja"
@@ -10872,6 +11570,12 @@
  ],
  "contrite": [
   "skruszony"
+ ],
+ "contrivance": [
+  "urządzenie",
+  "dings",
+  "pomysł",
+  "sztuczka"
  ],
  "contrive": [
   "zdołać",
@@ -11014,6 +11718,10 @@
  ],
  "cooker": [
   "kuchenka"
+ ],
+ "cookery": [
+  "sztuka kucharska",
+  "książka kucharska"
  ],
  "cookie": [
   "herbatnik",
@@ -11168,6 +11876,9 @@
   "mlecz",
   "mniszek"
  ],
+ "dandy": [
+  "elegant"
+ ],
  "danger": [
   "niebezpieczeństwo",
   "groźba",
@@ -11263,6 +11974,12 @@
  ],
  "dated": [
   "przestarzały"
+ ],
+ "daub": [
+  "rozmazywać",
+  "zamazywać",
+  "with sth",
+  "czymś"
  ],
  "daughter": [
   "córka"
@@ -11364,6 +12081,9 @@
   "business",
   "interesy"
  ],
+ "dean": [
+  "dziekan"
+ ],
  "dear": [
   "drogi",
   "kochany",
@@ -11394,6 +12114,9 @@
  ],
  "debase": [
   "obniżać"
+ ],
+ "debatable": [
+  "dyskusyjny"
  ],
  "debilitate": [
   "osłabiać",
@@ -11642,6 +12365,10 @@
  "deer": [
   "jeleń"
  ],
+ "deface": [
+  "szpecić",
+  "zamazywać"
+ ],
  "defeat": [
   "zwyciężać",
   "pokonywać",
@@ -11761,6 +12488,11 @@
   "zniekształcenie",
   "ułomność"
  ],
+ "defrost": [
+  "odmrażać się",
+  "odmrażać",
+  "rozmrażać"
+ ],
  "deft": [
   "zgrabny",
   "sprawny"
@@ -11803,6 +12535,9 @@
  ],
  "deity": [
   "bóstwo"
+ ],
+ "dejection": [
+  "przygnębienie"
  ],
  "delay": [
   "opóźniać",
@@ -11875,6 +12610,11 @@
   "młodociany przestępca",
   "przestępca"
  ],
+ "delirious": [
+  "majaczący",
+  "w gorączce",
+  "podekscytowany"
+ ],
  "delirium": [
   "majaczenie"
  ],
@@ -11925,6 +12665,13 @@
   "poniżać się",
   "poniżać"
  ],
+ "demeanour": [
+  "zachowanie się",
+  "postawa"
+ ],
+ "demented": [
+  "szalony"
+ ],
  "demise": [
   "zgon"
  ],
@@ -11948,6 +12695,10 @@
  ],
  "demon": [
   "demon"
+ ],
+ "demonic": [
+  "demoniczny",
+  "złowrogi"
  ],
  "demonstrate": [
   "wykazywać",
@@ -12084,6 +12835,9 @@
  "deplete": [
   "wyczerpywać"
  ],
+ "deplorable": [
+  "żałosny"
+ ],
  "deplore": [
   "potępiać"
  ],
@@ -12166,6 +12920,10 @@
  "deride": [
   "wyśmiewać"
  ],
+ "derision": [
+  "szyderstwo",
+  "wyśmiewanie się"
+ ],
  "derivation": [
   "pochodzenie"
  ],
@@ -12247,6 +13005,11 @@
  ],
  "desirous": [
   "pragnący"
+ ],
+ "desist": [
+  "zaniechać",
+  "from sth",
+  "czegoś"
  ],
  "desk": [
   "biurko"
@@ -12415,6 +13178,9 @@
  "detest": [
   "nie cierpieć"
  ],
+ "detestable": [
+  "nienawistny"
+ ],
  "detonate": [
   "detonować"
  ],
@@ -12492,6 +13258,11 @@
   "co u diabła",
   "u diabła"
  ],
+ "devious": [
+  "pokrętny",
+  "kręty",
+  "okrężny"
+ ],
  "devise": [
   "obmyślać",
   "wynajdować"
@@ -12500,6 +13271,9 @@
   "pozbawiony",
   "of sth",
   "czegoś"
+ ],
+ "devolution": [
+  "przekazanie uprawnień"
  ],
  "devolve": [
   "przechodzić",
@@ -12534,6 +13308,9 @@
  ],
  "devout": [
   "pobożny"
+ ],
+ "dew": [
+  "rosa"
  ],
  "diabetes": [
   "cukrzyca"
@@ -12616,6 +13393,10 @@
   "nakaz",
   "dyktat"
  ],
+ "dictation": [
+  "dyktowanie",
+  "dyktando"
+ ],
  "dictator": [
   "dyktator"
  ],
@@ -12674,6 +13455,10 @@
   "w przypadku trudności",
   "w przypadku kłopotów"
  ],
+ "diffident": [
+  "płochliwy",
+  "nieśmiały"
+ ],
  "diffuse": [
   "rozpraszać się",
   "rozchodzić się",
@@ -12720,6 +13505,9 @@
  "dignity": [
   "dostojeństwo",
   "godność"
+ ],
+ "digress": [
+  "robić dygresję"
  ],
  "dilapidated": [
   "zniszczony",
@@ -13168,6 +13956,12 @@
   "odłączać",
   "z"
  ],
+ "disentangle": [
+  "rozplątywać",
+  "odplątywać",
+  "sth from sth",
+  "coś z czegoś"
+ ],
  "disfigure": [
   "zniekształcać"
  ],
@@ -13180,6 +13974,9 @@
   "się",
   "przynosić komuś wstyd",
   "w niełasce"
+ ],
+ "disgraceful": [
+  "haniebny"
  ],
  "disguise": [
   "przebranie",
@@ -13198,6 +13995,9 @@
  ],
  "disgusting": [
   "obrzydliwy"
+ ],
+ "disheartened": [
+  "zniechęcony"
  ],
  "dishonest": [
   "nieuczciwy"
@@ -13408,6 +14208,9 @@
   "niezwracanie uwagi",
   "na"
  ],
+ "disreputable": [
+  "o złej reputacji"
+ ],
  "disrespect": [
   "brak szacunku",
   "brak poważania",
@@ -13481,6 +14284,10 @@
  "distaste": [
   "niesmak"
  ],
+ "distasteful": [
+  "odstręczający",
+  "dla"
+ ],
  "distil": [
   "destylować",
   "wyselekcjonowywać",
@@ -13529,6 +14336,9 @@
   "rozpraszać",
   "rozrywać"
  ],
+ "distracted": [
+  "rozproszony"
+ ],
  "distraction": [
   "roztargnienie",
   "rozproszenie uwagi",
@@ -13563,6 +14373,12 @@
   "nie mieć zaufania do kogoś",
   "nie mieć zaufania",
   "brak zaufania"
+ ],
+ "distrustful": [
+  "nieufny",
+  "niedowierzający",
+  "of sth",
+  "czemuś"
  ],
  "disturb": [
   "przeszkadzać",
@@ -13734,6 +14550,9 @@
   "omijać",
   "pozostawiać z boku"
  ],
+ "dodgy": [
+  "dziurawy"
+ ],
  "doe": [
   "samica"
  ],
@@ -13742,6 +14561,10 @@
   "chodzić ślad w ślad",
   "za kimś",
   "prześladować"
+ ],
+ "dog-collar": [
+  "obroża",
+  "koloratka"
  ],
  "dogma": [
   "dogmat"
@@ -13756,6 +14579,10 @@
  "dole": [
   "zasiłek",
   "wydzielać"
+ ],
+ "doleful": [
+  "żałosny",
+  "posępny"
  ],
  "doll": [
   "lalka"
@@ -13784,6 +14611,10 @@
  "domesticate": [
   "oswajać",
   "udomawiać"
+ ],
+ "domicile": [
+  "miejsce stałego zamieszkania",
+  "miejsce zamieszkania"
  ],
  "dominance": [
   "dominacja",
@@ -13824,10 +14655,21 @@
   "dawca",
   "ofiarodawca"
  ],
+ "doodle": [
+  "mazać",
+  "smarować"
+ ],
  "doom": [
   "zguba",
   "zły los",
   "los"
+ ],
+ "doomed": [
+  "skazany na zgubę",
+  "zgubiony",
+  "komuś przeznaczone jest",
+  "aby",
+  "że"
  ],
  "door": [
   "drzwi",
@@ -13869,6 +14711,10 @@
   "dawka",
   "dawkować",
   "podawać lekarstwa"
+ ],
+ "dossier": [
+  "dossier",
+  "akta"
  ],
  "dot": [
   "kropka",
@@ -14121,6 +14967,9 @@
  "dredge": [
   "pogłębiać"
  ],
+ "drenched": [
+  "przemoczony"
+ ],
  "dress": [
   "sukienka",
   "suknia",
@@ -14269,6 +15118,10 @@
   "koń w kieracie",
   "harować"
  ],
+ "drudgery": [
+  "harówka",
+  "kierat"
+ ],
  "drug": [
   "lekarstwo",
   "narkotyk",
@@ -14288,8 +15141,15 @@
   "wydębiać",
   "wybębniać"
  ],
+ "drummer": [
+  "perkusista",
+  "dobosz"
+ ],
  "drunk": [
   "pijany",
+  "pijak"
+ ],
+ "drunkard": [
   "pijak"
  ],
  "drunken": [
@@ -14322,6 +15182,9 @@
   "podejrzany",
   "wątpliwy"
  ],
+ "duchess": [
+  "księżna"
+ ],
  "duck": [
   "kaczka",
   "uchylać się",
@@ -14342,6 +15205,9 @@
  ],
  "duet": [
   "duet"
+ ],
+ "duke": [
+  "książę"
  ],
  "dull": [
   "nudny",
@@ -14380,6 +15246,10 @@
   "dziura",
   "w dołku"
  ],
+ "dumpling": [
+  "kluska",
+  "knedel"
+ ],
  "dune": [
   "wydma"
  ],
@@ -14389,6 +15259,11 @@
  "dungeon": [
   "loch",
   "więzienie"
+ ],
+ "dunk": [
+  "maczać",
+  "in sth",
+  "w czymś"
  ],
  "dupe": [
   "wrobić kogoś",
@@ -14501,8 +15376,15 @@
  "dynasty": [
   "dynastia"
  ],
+ "dysentery": [
+  "dyzenteria"
+ ],
  "e-mail": [
   "poczta elektroniczna"
+ ],
+ "e.g.": [
+  "np.",
+  "na przykład"
  ],
  "each": [
   "każdy",
@@ -14541,6 +15423,9 @@
  "earlier": [
   "wcześniej"
  ],
+ "earlobe": [
+  "płatek ucha"
+ ],
  "earn": [
   "zarabiać na",
   "zarabiać",
@@ -14573,6 +15458,11 @@
  ],
  "earthquake": [
   "trzęsienie ziemi"
+ ],
+ "earthy": [
+  "bezwstydny",
+  "rubaszny",
+  "ziemisty"
  ],
  "ease": [
   "łatwość",
@@ -14623,6 +15513,9 @@
   "wyjadać do końca",
   "wyjadać"
  ],
+ "eatable": [
+  "jadalny"
+ ],
  "eater": [
   "ktoś",
   "kto wolno je",
@@ -14638,6 +15531,10 @@
   "opadanie",
   "w dołku",
   "przypływy i odpływy czegoś"
+ ],
+ "ebony": [
+  "heban",
+  "hebanowy"
  ],
  "eccentric": [
   "ekscentryczny",
@@ -14771,6 +15668,10 @@
   "niesamowity",
   "dziwny"
  ],
+ "efface": [
+  "wymazywać",
+  "ścierać"
+ ],
  "effect": [
   "skutek",
   "rezultat",
@@ -14787,6 +15688,9 @@
   "rzeczywisty",
   "obowiązujący",
   "ważny"
+ ],
+ "effeminate": [
+  "zniewieściały"
  ],
  "efficient": [
   "wydajny",
@@ -14807,6 +15711,9 @@
   "podejmować wysiłek zrobienia czegoś",
   "coś jest warte zachodu"
  ],
+ "effortless": [
+  "bez wysiłku"
+ ],
  "egalitarian": [
   "egalitarny"
  ],
@@ -14818,6 +15725,12 @@
  "egyptian": [
   "egipski",
   "Egipcjanin"
+ ],
+ "eh": [
+  "co?",
+  "nie?",
+  "e?",
+  "jak?"
  ],
  "eight": [
   "osiem"
@@ -14866,6 +15779,9 @@
  "elastic": [
   "guma",
   "elastyczny"
+ ],
+ "elated": [
+  "podniecony"
  ],
  "elation": [
   "podniecenie",
@@ -15144,6 +16060,9 @@
   "sprzeniewierzać",
   "przywłaszczać"
  ],
+ "embitter": [
+  "gorzknieć"
+ ],
  "emblem": [
   "godło",
   "oznaka"
@@ -15330,6 +16249,10 @@
   "zamykać",
   "w"
  ],
+ "encircle": [
+  "otaczać",
+  "okrążać"
+ ],
  "enclave": [
   "enklawa"
  ],
@@ -15384,6 +16307,10 @@
  "encumber": [
   "obarczać",
   "krępować"
+ ],
+ "encumbrance": [
+  "obciążenie",
+  "skrępowanie"
  ],
  "encyclopedia": [
   "encyklopedia"
@@ -15447,6 +16374,11 @@
  ],
  "energy": [
   "energia"
+ ],
+ "enfold": [
+  "otaczać",
+  "in sth",
+  "czymś"
  ],
  "enforce": [
   "wprowadzać w życie",
@@ -15566,12 +16498,20 @@
   "to dziwne",
   "już dość"
  ],
+ "enrage": [
+  "rozwścieczać"
+ ],
  "enrich": [
   "wzbogacać"
  ],
  "enrol": [
   "zapisywać się",
   "zapisywać"
+ ],
+ "ensign": [
+  "flaga",
+  "bandera",
+  "chorąży"
  ],
  "enslave": [
   "czynić niewolnikiem",
@@ -15586,6 +16526,11 @@
  ],
  "entail": [
   "pociągać za sobą"
+ ],
+ "entangle": [
+  "zaplątywać się",
+  "w",
+  "wplątywać się"
  ],
  "enter": [
   "wchodzić",
@@ -15672,6 +16617,9 @@
  "entourage": [
   "świta"
  ],
+ "entrails": [
+  "wnętrzności"
+ ],
  "entrance": [
   "wejście",
   "prawo wejścia",
@@ -15714,8 +16662,15 @@
   "starannie wymawiać",
   "wyłuszczać"
  ],
+ "envelop": [
+  "otulać",
+  "spowijać"
+ ],
  "envelope": [
   "koperta"
+ ],
+ "enviable": [
+  "godny zazdrości"
  ],
  "envious": [
   "zazdrosny"
@@ -15806,6 +16761,10 @@
   "równie",
   "w tym samym stopniu"
  ],
+ "equanimity": [
+  "pogoda ducha",
+  "opanowanie"
+ ],
  "equate": [
   "zrównywać",
   "z"
@@ -15876,6 +16835,10 @@
  "erase": [
   "usuwać",
   "wymazywać"
+ ],
+ "eraser": [
+  "gumka do wymazywania",
+  "gumka"
  ],
  "erect": [
   "wznosić",
@@ -16022,6 +16985,10 @@
  "estuary": [
   "ujście"
  ],
+ "etc.": [
+  "itd.",
+  "itp."
+ ],
  "etch": [
   "grawerować",
   "wytrawiać"
@@ -16149,6 +17116,10 @@
   "w każdym razie",
   "w końcowym rozrachunku"
  ],
+ "eventful": [
+  "pełen wydarzeń",
+  "doniosły"
+ ],
  "eventual": [
   "ostateczny"
  ],
@@ -16161,6 +17132,9 @@
   "-ż",
   "czemuż",
   "któż"
+ ],
+ "evergreen": [
+  "roślina wiecznie zielona"
  ],
  "everlasting": [
   "wieczny",
@@ -16194,6 +17168,9 @@
  ],
  "evict": [
   "eksmitować"
+ ],
+ "eviction": [
+  "eksmisja"
  ],
  "evidence": [
   "dowód",
@@ -16447,6 +17424,9 @@
   "egzekucja",
   "wykonywanie"
  ],
+ "executioner": [
+  "kat"
+ ],
  "executive": [
   "wyższy urzędnik",
   "menadżer",
@@ -16597,6 +17577,10 @@
   "oczekiwanie",
   "wyczekiwanie",
   "spodziewanie się"
+ ],
+ "expediency": [
+  "korzyść",
+  "to, co korzystne"
  ],
  "expedient": [
   "środek",
@@ -16988,6 +17972,9 @@
   "wypłakiwać oczy",
   "przyglądać się komuś"
  ],
+ "eyeball": [
+  "gałka oczna"
+ ],
  "eyebrow": [
   "brew",
   "krzywić się na coś",
@@ -17047,6 +18034,12 @@
  "facial": [
   "dotyczący twarzy",
   "twarzy"
+ ],
+ "facile": [
+  "łatwy",
+  "lekki",
+  "płytki",
+  "powierzchowny"
  ],
  "facilitate": [
   "ułatwiać"
@@ -17207,6 +18200,9 @@
   "sztuczny",
   "falstart"
  ],
+ "falsify": [
+  "fałszować"
+ ],
  "falter": [
   "krztusić się",
   "chwiać się",
@@ -17266,6 +18262,10 @@
  "fantasy": [
   "fantazjowanie",
   "fantazja"
+ ],
+ "far-fetched": [
+  "przesadny",
+  "naciągnięty"
  ],
  "far-off": [
   "odległy"
@@ -17346,6 +18346,10 @@
   "pościć",
   "post"
  ],
+ "fastidious": [
+  "wybredny",
+  "grymaśny"
+ ],
  "fat": [
   "tłuszcz",
   "tłusty",
@@ -17418,6 +18422,10 @@
   "zarzucać",
   "coś",
   "on sth"
+ ],
+ "faultless": [
+  "bezbłędny",
+  "bez zarzutu"
  ],
  "faulty": [
   "wadliwy"
@@ -17553,6 +18561,10 @@
  "feign": [
   "udawać"
  ],
+ "feint": [
+  "fingowany cios",
+  "fingować"
+ ],
  "feline": [
   "kotowaty",
   "koci"
@@ -17612,6 +18624,9 @@
  "ferment": [
   "ferment",
   "fermentować"
+ ],
+ "fern": [
+  "paproć"
  ],
  "ferocious": [
   "zażarty",
@@ -17674,6 +18689,9 @@
   "przynosić",
   "lądować"
  ],
+ "fetid": [
+  "cuchnący"
+ ],
  "fetish": [
   "fetysz"
  ],
@@ -17689,6 +18707,9 @@
  "feudal": [
   "feudalny"
  ],
+ "feudalism": [
+  "feudalizm"
+ ],
  "fever": [
   "gorączka",
   "febra",
@@ -17699,9 +18720,19 @@
   "podniecony",
   "gorączkujący"
  ],
+ "fiancé": [
+  "narzeczony"
+ ],
+ "fiancée": [
+  "narzeczona"
+ ],
  "fiasco": [
   "fiasko",
   "niepowodzenie"
+ ],
+ "fib": [
+  "łgarstwo",
+  "łgać"
  ],
  "fibre": [
   "włókno",
@@ -17725,6 +18756,11 @@
  ],
  "fictitious": [
   "fikcyjny"
+ ],
+ "fidelity": [
+  "wierność",
+  "to sb",
+  "komuś"
  ],
  "fidget": [
   "kręcić się",
@@ -17904,6 +18940,12 @@
  "financial": [
   "finansowy"
  ],
+ "finch": [
+  "zięba",
+  "szczygieł",
+  "gil",
+  "czyżyk"
+ ],
  "find": [
   "znajdować",
   "zauważać",
@@ -18031,6 +19073,10 @@
   "wędkarstwo",
   "wędka"
  ],
+ "fishy": [
+  "rybi",
+  "naciągany"
+ ],
  "fission": [
   "rozszczepienie",
   "rozbicie atomu",
@@ -18080,6 +19126,10 @@
   "sztywny",
   "utrwalony"
  ],
+ "fixedly": [
+  "z uporem",
+  "bez przerwy"
+ ],
  "fixture": [
   "sprzęt",
   "wyposażenie",
@@ -18093,6 +19143,10 @@
  ],
  "fizzy": [
   "musujący"
+ ],
+ "flabby": [
+  "sflaczały",
+  "obwisły"
  ],
  "flag": [
   "flaga",
@@ -18207,6 +19261,9 @@
   "pochlebiać sobie",
   "pochlebia mi",
   "że"
+ ],
+ "flattery": [
+  "pochlebstwo"
  ],
  "flaunt": [
   "obnosić się",
@@ -18327,6 +19384,10 @@
   "wrzucać",
   "otworzyć coś"
  ],
+ "flippant": [
+  "niepoważny",
+  "kpiący"
+ ],
  "flirt": [
   "flirtować",
   "kokietować",
@@ -18338,6 +19399,9 @@
  ],
  "flirtation": [
   "flirt"
+ ],
+ "flirtatious": [
+  "kokieteryjny"
  ],
  "flit": [
   "przemykać"
@@ -18475,6 +19539,9 @@
   "napuszać",
   "chrzanić"
  ],
+ "fluffy": [
+  "puchaty"
+ ],
  "fluid": [
   "ciecz",
   "płyn",
@@ -18536,6 +19603,9 @@
   "na",
   "mucha"
  ],
+ "flyer": [
+  "lotnik"
+ ],
  "flying": [
   "latający",
   "z rozbiegiem",
@@ -18567,6 +19637,9 @@
  ],
  "foe": [
   "wróg"
+ ],
+ "foetus": [
+  "płód"
  ],
  "fog": [
   "mgła"
@@ -18658,6 +19731,10 @@
   "głupi",
   "niemądry",
   "głupkowaty"
+ ],
+ "foolproof": [
+  "niezawodny",
+  "nie do zepsucia"
  ],
  "foot": [
   "stopa",
@@ -18762,6 +19839,9 @@
   "prognozować",
   "prognoza"
  ],
+ "forefather": [
+  "przodek"
+ ],
  "forefinger": [
   "palec wskazujący"
  ],
@@ -18829,6 +19909,9 @@
   "leśnictwo",
   "gospodarka leśna"
  ],
+ "foretaste": [
+  "przedsmak"
+ ],
  "foreword": [
   "przedmowa"
  ],
@@ -18893,6 +19976,11 @@
   "uroczysty",
   "odświętny",
   "regularny"
+ ],
+ "formality": [
+  "formalność",
+  "oficjalność",
+  "ceremonialność"
  ],
  "format": [
   "format",
@@ -19272,6 +20360,11 @@
   "rześki",
   "prosto z"
  ],
+ "freshen": [
+  "odświeżać się",
+  "odświeżać",
+  "wzmagać się"
+ ],
  "freshly": [
   "świeżo"
  ],
@@ -19344,6 +20437,9 @@
   "wystraszony",
   "bać się coś zrobić"
  ],
+ "frightful": [
+  "okropny"
+ ],
  "frigid": [
   "oziębły"
  ],
@@ -19357,6 +20453,12 @@
   "peryferie",
   "kraniec",
   "ubocze"
+ ],
+ "frisk": [
+  "przeszukiwać",
+  "przetrzepywać",
+  "brykać",
+  "hasać"
  ],
  "frivolous": [
   "płochy",
@@ -19380,6 +20482,9 @@
  "frond": [
   "liść"
  ],
+ "frontage": [
+  "fasada"
+ ],
  "frontal": [
   "frontalny",
   "przedni",
@@ -19391,6 +20496,9 @@
  "frost": [
   "mróz",
   "szron"
+ ],
+ "frosty": [
+  "mroźny"
  ],
  "froth": [
   "piana",
@@ -19416,6 +20524,9 @@
  ],
  "fruition": [
   "spełniać się"
+ ],
+ "fruitless": [
+  "bezowocny"
  ],
  "frustrate": [
   "frustrować",
@@ -19584,6 +20695,10 @@
   "marszczyć się",
   "marszczyć"
  ],
+ "furry": [
+  "kosmaty",
+  "futrzany"
+ ],
  "furtherance": [
   "poparcie",
   "wsparcie"
@@ -19642,6 +20757,12 @@
   "nieostry",
   "rozmazany"
  ],
+ "gabble": [
+  "gęgać",
+  "trajkotać",
+  "mleć językiem",
+  "paplanina"
+ ],
  "gable": [
   "szczyt"
  ],
@@ -19656,6 +20777,10 @@
  ],
  "gaiety": [
   "wesołość"
+ ],
+ "gaily": [
+  "radośnie",
+  "barwnie"
  ],
  "gain": [
   "zyskiwać",
@@ -19677,6 +20802,10 @@
  ],
  "galaxy": [
   "galaktyka"
+ ],
+ "gale": [
+  "wicher",
+  "wichura"
  ],
  "gall": [
   "żółć",
@@ -19707,6 +20836,10 @@
   "galwanizować",
   "pobudzać",
   "do"
+ ],
+ "gambit": [
+  "gambit",
+  "wejście"
  ],
  "gamble": [
   "uprawiać hazard",
@@ -19795,8 +20928,16 @@
  "gardener": [
   "ogrodnik"
  ],
+ "gargle": [
+  "gulgotać",
+  "płukać gardło",
+  "płukać"
+ ],
  "garish": [
   "jaskrawy"
+ ],
+ "garland": [
+  "girlanda"
  ],
  "garlic": [
   "czosnek"
@@ -19921,6 +21062,9 @@
   "zastygać",
   "przybierać kształtów",
   "żel"
+ ],
+ "gelatine": [
+  "żelatyna"
  ],
  "gem": [
   "kamień szlachetny",
@@ -20113,6 +21257,9 @@
  "gild": [
   "złocić"
  ],
+ "gill": [
+  "skrzele"
+ ],
  "gilt": [
   "złocony",
   "złocenie"
@@ -20138,6 +21285,11 @@
  ],
  "giraffe": [
   "żyrafa"
+ ],
+ "girdle": [
+  "pas elastyczny",
+  "pas",
+  "opasywać"
  ],
  "girl": [
   "dziewczynka",
@@ -20237,6 +21389,9 @@
  "glee": [
   "zadowolenie",
   "radość"
+ ],
+ "gleeful": [
+  "rozradowany"
  ],
  "glide": [
   "przemykać się",
@@ -20363,6 +21518,17 @@
   "przepełnić",
   "przesyt"
  ],
+ "glutton": [
+  "żarłok",
+  "uwielbiać",
+  "coś"
+ ],
+ "gluttony": [
+  "żarłoczność"
+ ],
+ "gnat": [
+  "komar"
+ ],
  "gnaw": [
   "gryźć",
   "przegryzać",
@@ -20372,6 +21538,9 @@
   "dręczyć",
   "at sb",
   "kogoś"
+ ],
+ "go-between": [
+  "pośrednik"
  ],
  "goad": [
   "bodziec",
@@ -20408,6 +21577,13 @@
  "godfather": [
   "ojciec chrzestny"
  ],
+ "godforsaken": [
+  "zakazany",
+  "zapomniany"
+ ],
+ "godless": [
+  "bezbożny"
+ ],
  "godly": [
   "pobożny"
  ],
@@ -20428,6 +21604,9 @@
   "złoty",
   "złocisty",
   "wyjątkowy"
+ ],
+ "goldfish": [
+  "złota rybka"
  ],
  "golf": [
   "golf",
@@ -20469,8 +21648,17 @@
   "dobry Boże",
   ",,Na litość boską!''"
  ],
+ "goodnight": [
+  "dobranoc"
+ ],
  "goodwill": [
   "życzliwość"
+ ],
+ "goody": [
+  "fajnie",
+  "pysznie",
+  "coś pysznego",
+  "pozytywny charakter"
  ],
  "goof": [
   "skrewić"
@@ -20510,6 +21698,9 @@
   "kierować",
   "kontrolować"
  ],
+ "governess": [
+  "guwernantka"
+ ],
  "government": [
   "rząd",
   "rządzenie",
@@ -20539,6 +21730,10 @@
   "przyjemny",
   "szarmancki",
   "elegancki"
+ ],
+ "graceless": [
+  "nieatrakcyjny",
+  "niewychowany"
  ],
  "gracious": [
   "łaskawy",
@@ -20610,6 +21805,9 @@
  "grammatical": [
   "gramatyczny"
  ],
+ "granary": [
+  "spichlerz"
+ ],
  "grand": [
   "imponujący",
   "rewelacyjny",
@@ -20676,6 +21874,9 @@
   "uznawać czyjeś działanie za oczywiste",
   "uznawać czyjeś działanie za należne",
   "zakładając, że"
+ ],
+ "granulated": [
+  "granulowany"
  ],
  "granule": [
   "ziarno",
@@ -20989,6 +22190,9 @@
  "grotto": [
   "grota"
  ],
+ "groundless": [
+  "bezpodstawny"
+ ],
  "group": [
   "grupa",
   "grupować",
@@ -21038,6 +22242,10 @@
   "wobec",
   "żałować",
   "skąpić"
+ ],
+ "gruel": [
+  "wodzianka",
+  "kasza na wodzie"
  ],
  "gruelling": [
   "wyczerpujący",
@@ -21142,6 +22350,10 @@
  "guild": [
   "cech",
   "gildia"
+ ],
+ "guile": [
+  "chytrość",
+  "przebiegłość"
  ],
  "guillotine": [
   "gilotyna",
@@ -21276,6 +22488,14 @@
  "gypsy": [
   "Cygan"
  ],
+ "ha": [
+  "ha",
+  "hektar"
+ ],
+ "haberdashery": [
+  "artykuły pasmanteryjne",
+  "męskie ubrania"
+ ],
  "habit": [
   "przyzwyczajenie",
   "zwyczaj",
@@ -21309,6 +22529,13 @@
   "krwotok",
   "wykrwawiać się",
   "dostawać krowotoku"
+ ],
+ "hag": [
+  "jędza"
+ ],
+ "haggard": [
+  "wynędzniały",
+  "wymęczony"
  ],
  "haggle": [
   "targować się",
@@ -21374,6 +22601,9 @@
   "na pół Polak",
   "wpół",
   "wpół do szóstej"
+ ],
+ "half-baked": [
+  "niedowarzony"
  ],
  "half-hearted": [
   "połowiczny",
@@ -21591,6 +22821,10 @@
   "wszystkiego najlepszego z okazji",
   "dobry"
  ],
+ "harass": [
+  "nękać",
+  "prześladować"
+ ],
  "harassment": [
   "prześladowanie",
   "znęcanie się"
@@ -21600,6 +22834,10 @@
   "port",
   "ukrywać",
   "żywić"
+ ],
+ "hard-boiled": [
+  "gotowany na twardo",
+  "na twardo"
  ],
  "harden": [
   "twardnieć",
@@ -21711,6 +22949,10 @@
   "otwór",
   "z jaj wykluwają się młode"
  ],
+ "hatchet": [
+  "toporek",
+  "zakopywać topór wojenny"
+ ],
  "hate": [
   "nienawidzić",
   "nienawiść",
@@ -21735,6 +22977,10 @@
   "długa droga",
   "zaciągać",
   "przed sąd"
+ ],
+ "haunch": [
+  "pośladek",
+  "biodro"
  ],
  "haunt": [
   "nawiedzać",
@@ -21788,6 +23034,10 @@
   "niejasny",
   "niepewny",
   "co do"
+ ],
+ "he": [
+  "samiec",
+  "pies samiec"
  ],
  "head": [
   "głowa",
@@ -21909,11 +23159,18 @@
  "heartbeat": [
   "bicie serca"
  ],
+ "heartbreak": [
+  "zgryzota",
+  "smutek"
+ ],
  "heartbreaking": [
   "rozdzierający serce"
  ],
  "heartbroken": [
   "ktoś ma złamane serce"
+ ],
+ "heartburn": [
+  "zgaga"
  ],
  "hearth": [
   "palenisko"
@@ -22010,6 +23267,11 @@
   "mieć wzgląd na coś",
   "mieć wzgląd"
  ],
+ "heedless": [
+  "nie zważający",
+  "na",
+  "nieuważny"
+ ],
  "heel": [
   "pięta",
   "obcas",
@@ -22041,6 +23303,10 @@
  "heir": [
   "dziedzic",
   "spadkobierca"
+ ],
+ "heiress": [
+  "dziedziczka",
+  "spadkobierczyni"
  ],
  "heirloom": [
   "rodzinna pamiątka"
@@ -22101,6 +23367,11 @@
  "hen": [
   "kwoka",
   "kura"
+ ],
+ "hence": [
+  "stąd",
+  "dlatego",
+  "od dzisiaj"
  ],
  "henceforth": [
   "odtąd"
@@ -22187,6 +23458,15 @@
  "herring": [
   "śledź"
  ],
+ "hers": [
+  "jej"
+ ],
+ "herself": [
+  "się",
+  "siebie",
+  "sobie",
+  "sama"
+ ],
  "hesitant": [
   "niepewny",
   "wahający się"
@@ -22214,9 +23494,17 @@
  "hexagon": [
   "sześciokąt"
  ],
+ "hey": [
+  "hej"
+ ],
  "heyday": [
   "pełnia",
   "okres rozkwitu"
+ ],
+ "hi": [
+  "cześć",
+  "siemasz",
+  "hej"
  ],
  "hibernate": [
   "zapadać w sen zimowy"
@@ -22309,6 +23597,12 @@
   "rękojeść",
   "na całego"
  ],
+ "himself": [
+  "się",
+  "siebie",
+  "sobie",
+  "sam"
+ ],
  "hind": [
   "tylny",
   "zadni"
@@ -22318,6 +23612,10 @@
  ],
  "hindrance": [
   "przeszkoda"
+ ],
+ "hindsight": [
+  "wiedza po fakcie",
+  "doświadczenie"
  ],
  "hint": [
   "aluzja",
@@ -22344,6 +23642,14 @@
   "do wynajęcia",
   "wypożyczać",
   "kupno na raty"
+ ],
+ "his": [
+  "jego"
+ ],
+ "hiss": [
+  "syczeć",
+  "wygwizdywać",
+  "syk"
  ],
  "historian": [
   "historyk"
@@ -22665,6 +23971,15 @@
  "hornet": [
   "szerszeń"
  ],
+ "horny": [
+  "rogowy",
+  "z rogu",
+  "stwardniały",
+  "zrogowaciały"
+ ],
+ "horoscope": [
+  "horoskop"
+ ],
  "horrible": [
   "okropny",
   "straszliwy"
@@ -22713,6 +24028,9 @@
   "zlać wodą",
   "zlać",
   "zmyć"
+ ],
+ "hosiery": [
+  "wyroby pończosznicze"
  ],
  "hospitable": [
   "gościnny"
@@ -22864,6 +24182,11 @@
   "może by",
   "może byśmy poszli do kina"
  ],
+ "however": [
+  "jednak",
+  "jakkolwiek",
+  "czy ile tam"
+ ],
  "howl": [
   "wyć",
   "wycie",
@@ -22894,6 +24217,10 @@
  ],
  "huge": [
   "ogromny"
+ ],
+ "huh": [
+  "he",
+  "co"
  ],
  "hulk": [
   "kolos",
@@ -23137,6 +24464,10 @@
  "hysterical": [
   "histeryczny"
  ],
+ "i.e.": [
+  "tj.",
+  "to jest"
+ ],
  "ice": [
   "lód",
   "lody",
@@ -23148,6 +24479,9 @@
  ],
  "icelandic": [
   "islandzki"
+ ],
+ "icicle": [
+  "sopel"
  ],
  "icon": [
   "ikona",
@@ -23215,6 +24549,10 @@
  "idiot": [
   "idiota"
  ],
+ "idiotic": [
+  "idiotyczny",
+  "kretyński"
+ ],
  "idle": [
   "bezczynny",
   "bezrobotny",
@@ -23236,6 +24574,9 @@
  ],
  "ignition": [
   "zapłon"
+ ],
+ "ignoble": [
+  "niegodny"
  ],
  "ignorance": [
   "nieświadomość",
@@ -23265,6 +24606,9 @@
   "nielegalny",
   "bezprawny"
  ],
+ "illegible": [
+  "nieczytelny"
+ ],
  "illegitimate": [
   "nieślubny",
   "bezprawny",
@@ -23273,8 +24617,15 @@
  "illicit": [
   "nielegalny"
  ],
+ "illiterate": [
+  "niepiśmienny",
+  "analfabeta"
+ ],
  "illness": [
   "choroba"
+ ],
+ "illogical": [
+  "nielogiczny"
  ],
  "illuminate": [
   "oświetlać",
@@ -23413,6 +24764,12 @@
  "immortal": [
   "nieśmiertelny"
  ],
+ "immovable": [
+  "nieprzenośny",
+  "nieruchomy",
+  "niewzruszony",
+  "nieugięty"
+ ],
  "immune": [
   "odporny",
   "na"
@@ -23445,6 +24802,10 @@
  ],
  "impartial": [
   "obiektywny"
+ ],
+ "impassable": [
+  "nieprzejezdny",
+  "nie do przebycia"
  ],
  "impasse": [
   "impas",
@@ -23521,6 +24882,15 @@
   "udawać",
   "imitować"
  ],
+ "impertinent": [
+  "impertynencki"
+ ],
+ "imperturbable": [
+  "niewzruszony"
+ ],
+ "impetuous": [
+  "porywczy"
+ ],
  "impetus": [
   "impet",
   "impuls"
@@ -23587,6 +24957,9 @@
  "impolite": [
   "niegrzeczny"
  ],
+ "impolitic": [
+  "niedyplomatyczny"
+ ],
  "import": [
   "importować",
   "import",
@@ -23614,6 +24987,9 @@
   "narzucać się",
   "on sb"
  ],
+ "imposing": [
+  "imponujący"
+ ],
  "imposition": [
   "narzucenie",
   "narzucanie się",
@@ -23626,6 +25002,11 @@
  "impotence": [
   "impotencja"
  ],
+ "impound": [
+  "rekwirować",
+  "konfiskować",
+  "zajmować"
+ ],
  "impoverish": [
   "zubażać"
  ],
@@ -23637,6 +25018,11 @@
  ],
  "imprecise": [
   "niedokładny"
+ ],
+ "impregnable": [
+  "nie do zdobycia",
+  "nieprzenikniony",
+  "na"
  ],
  "impregnate": [
   "impregnować",
@@ -23712,6 +25098,9 @@
   "bezkarność",
   "bezkarnie"
  ],
+ "impure": [
+  "nieczysty"
+ ],
  "impurity": [
   "zanieczyszczenie"
  ],
@@ -23724,6 +25113,9 @@
  "inaccurate": [
   "niedokładny",
   "nieścisły"
+ ],
+ "inaction": [
+  "bezczynność"
  ],
  "inactive": [
   "bezczynny"
@@ -23743,6 +25135,9 @@
  "inadvertently": [
   "niechcący"
  ],
+ "inalienable": [
+  "niezbywalny"
+ ],
  "inane": [
   "niemądry",
   "bezmyślny"
@@ -23752,6 +25147,12 @@
  ],
  "inappropriate": [
   "nieodpowiedni"
+ ],
+ "inattentive": [
+  "nieuważny"
+ ],
+ "inaudible": [
+  "niesłyszalny"
  ],
  "inaugural": [
   "inauguracyjny"
@@ -23880,6 +25281,9 @@
   "następujący",
   "przypływ"
  ],
+ "incomparable": [
+  "niezrównany"
+ ],
  "incompatible": [
   "niezgodny",
   "niekompatybilny"
@@ -23989,6 +25393,11 @@
   "zadłużony",
   "w"
  ],
+ "indecent": [
+  "nieprzywoity",
+  "niegodny",
+  "uwłaczający"
+ ],
  "indecision": [
   "niezdecydowanie",
   "niepewność"
@@ -24074,6 +25483,9 @@
   "w",
   "miejscowy"
  ],
+ "indigestion": [
+  "niestrawność"
+ ],
  "indignant": [
   "oburzony",
   "wzburzony",
@@ -24093,6 +25505,9 @@
   "nie bezpośredni",
   "dopełnienie dalsze"
  ],
+ "indiscreet": [
+  "niedyskretny"
+ ],
  "indispensable": [
   "nieodzowny",
   "dla",
@@ -24100,6 +25515,9 @@
  ],
  "indisputable": [
   "niezaprzeczalny"
+ ],
+ "indistinct": [
+  "niewyraźny"
  ],
  "indistinguishable": [
   "nieodróżnialny",
@@ -24119,6 +25537,9 @@
  "individually": [
   "indywidualnie",
   "pojedynczo"
+ ],
+ "indivisible": [
+  "niepodzielny"
  ],
  "indoctrinate": [
   "indoktrynować"
@@ -24179,6 +25600,9 @@
   "przemysł",
   "pracowitość"
  ],
+ "inedible": [
+  "niejadalny"
+ ],
  "ineffective": [
   "nieskuteczny"
  ],
@@ -24216,9 +25640,15 @@
  "inescapable": [
   "nieunikniony"
  ],
+ "inestimable": [
+  "nieoszacowany"
+ ],
  "inevitable": [
   "nieuchronny",
   "nie do uniknięcia"
+ ],
+ "inexhaustible": [
+  "niewyczerpany"
  ],
  "inexorable": [
   "nieubłagany"
@@ -24229,8 +25659,14 @@
  "inexperienced": [
   "niedoświadczony"
  ],
+ "inexplicable": [
+  "niewytłumaczalny"
+ ],
  "inextricable": [
   "nierozerwalny"
+ ],
+ "infallible": [
+  "nieomylny"
  ],
  "infamous": [
   "niesławny",
@@ -24247,6 +25683,10 @@
  ],
  "infantry": [
   "piechota"
+ ],
+ "infatuated": [
+  "zadurzony",
+  "w"
  ],
  "infect": [
   "infekować",
@@ -24282,6 +25722,11 @@
   "piekło",
   "morze ognia"
  ],
+ "infertile": [
+  "niepłodny",
+  "bezpłodny",
+  "nieurodzajny"
+ ],
  "infiltrate": [
   "przenikać",
   "do"
@@ -24305,6 +25750,9 @@
  "inflame": [
   "rozjuszać",
   "rozogniać"
+ ],
+ "inflammable": [
+  "łatwopalny"
  ],
  "inflammation": [
   "zapalenie"
@@ -24402,6 +25850,9 @@
  ],
  "ingenuity": [
   "pomysłowość"
+ ],
+ "ingratitude": [
+  "niewdzięczność"
  ],
  "ingredient": [
   "składnik"
@@ -24539,6 +25990,9 @@
   "with sth against",
   "czymś przeciwko"
  ],
+ "inopportune": [
+  "niestosowny"
+ ],
  "inordinate": [
   "nieumiarkowany",
   "nadmierny"
@@ -24602,6 +26056,9 @@
  ],
  "insecure": [
   "niepewny"
+ ],
+ "insecurity": [
+  "niepewność"
  ],
  "insensitive": [
   "niewrażliwy"
@@ -25408,6 +26865,10 @@
   "stosunki",
   "do"
  ],
+ "invulnerable": [
+  "niezniszczalny",
+  "nie do zranienia"
+ ],
  "inward": [
   "wewnętrzny",
   "do środka",
@@ -25439,6 +26900,10 @@
  "irish": [
   "irlandzki",
   "Irlandczycy"
+ ],
+ "irksome": [
+  "dokuczliwy",
+  "uciążliwy"
  ],
  "iron": [
   "żelazo",
@@ -25478,6 +26943,18 @@
   "bez związku",
   "co do",
   "zbyteczny"
+ ],
+ "irreparable": [
+  "nieodwracalny",
+  "niepowetowany",
+  "nie do naprawienia"
+ ],
+ "irreplaceable": [
+  "niezastąpiony"
+ ],
+ "irreproachable": [
+  "nienaganny",
+  "bez zarzutu"
  ],
  "irresistible": [
   "nieodparty",
@@ -25558,6 +27035,15 @@
   "coś komuś",
   "sb with sth"
  ],
+ "it": [
+  "ona",
+  "ono",
+  "pada",
+  "jest",
+  "ciepło jest dzisiaj",
+  "ciepło",
+  "to ja"
+ ],
  "italian": [
   "włoski",
   "Włoch"
@@ -25570,6 +27056,9 @@
   "swędzenie",
   "chrapka",
   "wielka ochota"
+ ],
+ "itchy": [
+  "swędzący"
  ],
  "item": [
   "pozycja",
@@ -25584,8 +27073,24 @@
   "plan podróży",
   "marszruta"
  ],
+ "its": [
+  "jego",
+  "jej",
+  "ich",
+  "swój"
+ ],
+ "itself": [
+  "się",
+  "siebie",
+  "sam",
+  "sama rama",
+  "sam w sobie"
+ ],
  "ivory": [
   "kość słoniowa"
+ ],
+ "ivy": [
+  "bluszcz"
  ],
  "jab": [
   "wbijać",
@@ -25655,6 +27160,13 @@
  "jaunt": [
   "wycieczka"
  ],
+ "jaunty": [
+  "beztroski",
+  "swobodny"
+ ],
+ "javelin": [
+  "oszczep"
+ ],
  "jaw": [
   "szczęka",
   "żuchwa",
@@ -25685,6 +27197,9 @@
  ],
  "jellyfish": [
   "meduza"
+ ],
+ "jeopardize": [
+  "narażać na niebezpieczeństwo"
  ],
  "jeopardy": [
   "niebezpieczeństwo"
@@ -25739,6 +27254,12 @@
   "hasło",
   "powiedzonko"
  ],
+ "jinx": [
+  "przynosić komuś pecha"
+ ],
+ "jobless": [
+  "bezrobotny"
+ ],
  "jockey": [
   "dżokej",
   "walczyć o lepsze miejsce"
@@ -25778,6 +27299,11 @@
   "żartować",
   "o",
   "przedmiot żartów"
+ ],
+ "joker": [
+  "dowcipniś",
+  "żartowniś",
+  "dżoker"
  ],
  "jolly": [
   "wesoły",
@@ -25921,6 +27447,10 @@
   "pulower",
   "kombinezon"
  ],
+ "jumpy": [
+  "nerwowy",
+  "niespokojny"
+ ],
  "junction": [
   "połączenie",
   "krzyżówka",
@@ -26035,6 +27565,9 @@
   "schronisko",
   "hodowla psów"
  ],
+ "kerb": [
+  "krawężnik"
+ ],
  "kernel": [
   "jądro"
  ],
@@ -26058,6 +27591,10 @@
  ],
  "keyhole": [
   "dziurka od klucza"
+ ],
+ "keynote": [
+  "program",
+  "hasło"
  ],
  "khaki": [
   "khaki"
@@ -26114,6 +27651,9 @@
  "kilt": [
   "kilt"
  ],
+ "kin": [
+  "krewni"
+ ],
  "kind": [
   "rodzaj",
   "miły",
@@ -26160,6 +27700,9 @@
   "skręt",
   "zwój"
  ],
+ "kinky": [
+  "perwersyjny"
+ ],
  "kiosk": [
   "kiosk",
   "budka"
@@ -26182,6 +27725,10 @@
  ],
  "kitten": [
   "kociak"
+ ],
+ "kitty": [
+  "pula",
+  "wspólne pieniądze"
  ],
  "kiwi": [
   "kiwi"
@@ -26237,6 +27784,9 @@
   "A from B",
   "A od B",
   "dać komuś znać"
+ ],
+ "know-how": [
+  "wiedza"
  ],
  "knowingly": [
   "z premedytacją",
@@ -26302,6 +27852,10 @@
   "podprawiać",
   "zaprawiać",
   "sznurować"
+ ],
+ "lacerate": [
+  "przecinać",
+  "kaleczyć"
  ],
  "lack": [
   "brak",
@@ -26370,6 +27924,9 @@
   "opłakiwać",
   "biadać",
   "biadanie"
+ ],
+ "lamentable": [
+  "opłakany"
  ],
  "lamp": [
   "lampa"
@@ -26458,6 +28015,9 @@
  "larceny": [
   "kradzież"
  ],
+ "lard": [
+  "smalec"
+ ],
  "large-scale": [
   "na dużą skalę",
   "o dużej skali"
@@ -26475,9 +28035,15 @@
  "larva": [
   "larwa"
  ],
+ "lascivious": [
+  "pożądliwy"
+ ],
  "laser": [
   "laser",
   "laserowy"
+ ],
+ "lass": [
+  "dziewczyna"
  ],
  "last-minute": [
   "w ostatniej chwili"
@@ -26515,6 +28081,10 @@
  ],
  "lateral": [
   "boczny"
+ ],
+ "lathe": [
+  "tokarka",
+  "toczyć"
  ],
  "lather": [
   "piana",
@@ -26565,6 +28135,10 @@
   "pranie",
   "pralnia"
  ],
+ "laurel": [
+  "laur",
+  "wawrzyn"
+ ],
  "lava": [
   "lawa"
  ],
@@ -26593,6 +28167,9 @@
   "osoba naruszająca prawo",
   "sąd"
  ],
+ "law-abiding": [
+  "praworządny"
+ ],
  "lawful": [
   "legalny"
  ],
@@ -26610,6 +28187,9 @@
  "lax": [
   "luźny",
   "nieścisły"
+ ],
+ "laxative": [
+  "środek przeczyszczający"
  ],
  "lay": [
   "kłaść",
@@ -26648,6 +28228,11 @@
   "prowadzenie",
   "dobry przykład",
   "przykład"
+ ],
+ "leaden": [
+  "ołowiany",
+  "ciężki jak z ołowiu",
+  "ciężki"
  ],
  "leader": [
   "lider",
@@ -26767,6 +28352,9 @@
  "ledger": [
   "księga główna",
   "księga rachunkowa"
+ ],
+ "leech": [
+  "pijawka"
  ],
  "leek": [
   "por"
@@ -26915,6 +28503,10 @@
   "zmniejszać się",
   "zmniejszać"
  ],
+ "lesser": [
+  "mniejszy",
+  "pomniejszy"
+ ],
  "lesson": [
   "lekcja",
   "nauka",
@@ -26948,6 +28540,10 @@
   "nacisk",
   "siła dźwigni"
  ],
+ "levity": [
+  "lekkomyślność",
+  "płochość"
+ ],
  "levy": [
   "pobranie",
   "pobierać",
@@ -26980,6 +28576,9 @@
  "libel": [
   "oszczerstwo",
   "zniesławienie"
+ ],
+ "libellous": [
+  "oszczerczy"
  ],
  "liberal": [
   "liberalny",
@@ -27199,6 +28798,9 @@
   "ograniczony",
   "o ograniczonej odpowiedzialności"
  ],
+ "limitless": [
+  "nieograniczony"
+ ],
  "limousine": [
   "limuzyna"
  ],
@@ -27232,6 +28834,9 @@
   "bawić gdzieś",
   "bawić"
  ],
+ "lingerie": [
+  "bielizna damska"
+ ],
  "linguistic": [
   "językoznawczy"
  ],
@@ -27258,6 +28863,9 @@
  "lion": [
   "lew"
  ],
+ "lioness": [
+  "lwica"
+ ],
  "lip": [
   "warga"
  ],
@@ -27279,6 +28887,10 @@
   "alkohol",
   "trunek"
  ],
+ "lisp": [
+  "seplenić",
+  "seplenienie"
+ ],
  "list": [
   "lista",
   "spis",
@@ -27298,6 +28910,9 @@
  ],
  "listener": [
   "słuchacz"
+ ],
+ "listless": [
+  "osowiały"
  ],
  "litany": [
   "litania"
@@ -27445,6 +29060,9 @@
   "schowek na bagaż",
   "schowek"
  ],
+ "locket": [
+  "medalion"
+ ],
  "locomotive": [
   "lokomotywa"
  ],
@@ -27492,6 +29110,9 @@
   "wywieszać się",
   "wywieszać"
  ],
+ "lollipop": [
+  "lizak"
+ ],
  "london": [
   "Londyn",
   "londyński"
@@ -27502,6 +29123,12 @@
  ],
  "lonely": [
   "samotny",
+  "osamotniony"
+ ],
+ "loner": [
+  "samotnik"
+ ],
+ "lonesome": [
   "osamotniony"
  ],
  "long-distance": [
@@ -27559,6 +29186,13 @@
   "oswobadzać",
   "oswobadzać się",
   "nie mieć co ze sobą zrobić"
+ ],
+ "loosen": [
+  "rozluźniać się",
+  "rozluźniać",
+  "poluźniać się",
+  "poluźniać",
+  "poluzowywać"
  ],
  "loot": [
   "łupić",
@@ -27667,6 +29301,10 @@
   "wierność",
   "przywiązanie"
  ],
+ "lozenge": [
+  "tabletka do ssania",
+  "tabletka"
+ ],
  "lubricate": [
   "smarować"
  ],
@@ -27693,6 +29331,10 @@
  "lucrative": [
   "lukratywny"
  ],
+ "ludicrous": [
+  "groteskowy",
+  "śmieszny"
+ ],
  "lug": [
   "taskać",
   "tachać"
@@ -27712,6 +29354,9 @@
   "do",
   "uśpić",
   "kogoś"
+ ],
+ "lullaby": [
+  "kołysanka"
  ],
  "lumber": [
   "drewno ścięte",
@@ -27785,6 +29430,10 @@
  "lurk": [
   "czaić się"
  ],
+ "luscious": [
+  "smakowity",
+  "rewelacyjny"
+ ],
  "lush": [
   "bujny",
   "wybujały",
@@ -27793,6 +29442,10 @@
  "lustre": [
   "połysk",
   "blask"
+ ],
+ "luxuriant": [
+  "wybujały",
+  "bujny"
  ],
  "luxurious": [
   "luksusowy",
@@ -27812,6 +29465,9 @@
  "lyric": [
   "liryczny"
  ],
+ "lyrical": [
+  "liryczny"
+ ],
  "lyrics": [
   "słowa pieśni",
   "słowa"
@@ -27821,6 +29477,9 @@
  ],
  "macabre": [
   "makabryczny"
+ ],
+ "macaroni": [
+  "makaron rurki"
  ],
  "machine": [
   "maszyna",
@@ -27919,6 +29578,9 @@
   "duży rozmiar",
   "rozmiar"
  ],
+ "magpie": [
+  "sroka"
+ ],
  "mahogany": [
   "mahoń"
  ],
@@ -27941,6 +29603,9 @@
  ],
  "mailbox": [
   "skrzynka pocztowa"
+ ],
+ "mailman": [
+  "listonosz"
  ],
  "maim": [
   "okaleczać"
@@ -28173,6 +29838,9 @@
  "mankind": [
   "ludzkość"
  ],
+ "manly": [
+  "męski"
+ ],
  "manner": [
   "sposób",
   "usposobienie",
@@ -28369,6 +30037,16 @@
  "marsh": [
   "bagno"
  ],
+ "marshal": [
+  "zbierać razem",
+  "marszałek",
+  "dowódca okręgowej policji",
+  "dowódca",
+  "mistrz ceremonii"
+ ],
+ "marshy": [
+  "bagnisty"
+ ],
  "martial": [
   "wojskowy",
   "militarny",
@@ -28442,6 +30120,12 @@
  ],
  "masterful": [
   "władczy"
+ ],
+ "mastermind": [
+  "planować",
+  "przeprowadzać",
+  "dusza",
+  "główny organizator"
  ],
  "masterpiece": [
   "arcydzieło"
@@ -28599,6 +30283,12 @@
   "labirynt",
   "gmatwanina"
  ],
+ "me": [
+  "mnie",
+  "mi",
+  "ja",
+  "Kto tam? -- Ja."
+ ],
  "meadow": [
   "łąka"
  ],
@@ -28655,6 +30345,9 @@
  ],
  "meanwhile": [
   "tymczasem"
+ ],
+ "measles": [
+  "odra"
  ],
  "measurable": [
   "dostrzegalny"
@@ -28914,6 +30607,11 @@
   "handlowy",
   "bank komercyjny"
  ],
+ "merciful": [
+  "litościwy",
+  "miłosierny",
+  "zbawczy"
+ ],
  "mercury": [
   "rtęć"
  ],
@@ -28958,6 +30656,9 @@
  "mermaid": [
   "syrena"
  ],
+ "merriment": [
+  "wesołość"
+ ],
  "merry": [
   "radosny",
   "zawiany",
@@ -28969,6 +30670,10 @@
   "siatka",
   "sczepiać się",
   "z"
+ ],
+ "mesmerize": [
+  "hipnotyzować",
+  "oczarowywać"
  ],
  "message": [
   "wiadomość",
@@ -29102,6 +30807,9 @@
  "middleman": [
   "pośrednik"
  ],
+ "midget": [
+  "karzeł"
+ ],
  "midnight": [
   "północ",
   "nocny",
@@ -29111,6 +30819,10 @@
  "midst": [
   "w środku",
   "w trakcie"
+ ],
+ "midsummer": [
+  "środek lata",
+  "kanikuła"
  ],
  "midway": [
   "pomiędzy",
@@ -29147,6 +30859,9 @@
  ],
  "mileage": [
   "dystans"
+ ],
+ "milestone": [
+  "kamień milowy"
  ],
  "milieu": [
   "otoczenie"
@@ -29231,6 +30946,10 @@
   "zważać",
   "na coś"
  ],
+ "mindless": [
+  "bezsensowny",
+  "bezmyślny"
+ ],
  "mine": [
   "mój",
   "kopalnia",
@@ -29240,6 +30959,9 @@
   "for sth",
   "coś",
   "zaminowywać"
+ ],
+ "minefield": [
+  "pole minowe"
  ],
  "miner": [
   "górnik"
@@ -29345,6 +31067,13 @@
   "radość",
   "wesołość"
  ],
+ "miscalculate": [
+  "przeliczyć się",
+  "przeliczyć"
+ ],
+ "miscarriage": [
+  "poronienie"
+ ],
  "miscarry": [
   "poronić",
   "upadać",
@@ -29360,6 +31089,11 @@
   "psota",
   "szkoda"
  ],
+ "mischievous": [
+  "psotliwy",
+  "złośliwy",
+  "dokuczliwy"
+ ],
  "misconception": [
   "nieporozumienie",
   "błędne zrozumienie"
@@ -29367,6 +31101,13 @@
  "misconduct": [
   "wykroczenie",
   "niewłaściwe postępowanie"
+ ],
+ "misdemeanour": [
+  "wykroczenie",
+  "występek"
+ ],
+ "miser": [
+  "skąpiec"
  ],
  "miserable": [
   "nieszczęśliwy",
@@ -29378,8 +31119,19 @@
   "nędza",
   "unieszczęśliwiać kogoś"
  ],
+ "misfire": [
+  "nie wypalać"
+ ],
  "misfortune": [
   "nieszczęście"
+ ],
+ "misguided": [
+  "błędny",
+  "fałszywy"
+ ],
+ "mishandle": [
+  "zaniedbywać",
+  "zaprzepaszczać"
  ],
  "mishap": [
   "zły przypadek",
@@ -29391,6 +31143,10 @@
  ],
  "misinformation": [
   "błędna informacja"
+ ],
+ "misjudge": [
+  "mylnie osądzać",
+  "mylnie oceniać"
  ],
  "mislead": [
   "mylić",
@@ -29427,6 +31183,9 @@
  "missionary": [
   "misjonarz",
   "misyjny"
+ ],
+ "misspell": [
+  "zrobić błąd ortograficzny"
  ],
  "mist": [
   "mgła",
@@ -29480,6 +31239,10 @@
  "mitigate": [
   "łagodzić",
   "mitygować"
+ ],
+ "mitten": [
+  "rękawica z jednym palcem",
+  "mitenka"
  ],
  "mix": [
   "zmieszać",
@@ -29686,6 +31449,9 @@
   "monogamia",
   "jednożeństwo"
  ],
+ "monolithic": [
+  "monolityczny"
+ ],
  "monologue": [
   "monolog"
  ],
@@ -29694,6 +31460,10 @@
   "on sth",
   "na coś",
   "of sth"
+ ],
+ "monotonous": [
+  "monotonny",
+  "jednostajny"
  ],
  "monsoon": [
   "monsun"
@@ -29767,6 +31537,9 @@
   "wycierać",
   "zbierać"
  ],
+ "mope": [
+  "upadać na duchu"
+ ],
  "moped": [
   "motorower"
  ],
@@ -29782,8 +31555,14 @@
  "morality": [
   "moralność"
  ],
+ "moralize": [
+  "moralizować"
+ ],
  "morally": [
   "moralnie"
+ ],
+ "morass": [
+  "bagno"
  ],
  "moratorium": [
   "moratorium",
@@ -29792,6 +31571,9 @@
  ],
  "morbid": [
   "chorobliwy"
+ ],
+ "moreover": [
+  "co więcej"
  ],
  "morgue": [
   "kostnica"
@@ -30085,6 +31867,9 @@
  "muesli": [
   "muzli"
  ],
+ "muffin": [
+  "bułka"
+ ],
  "muffle": [
   "zagłuszać"
  ],
@@ -30211,6 +31996,11 @@
   "wyłaniać się",
   "mnożyć się"
  ],
+ "mushy": [
+  "rozgnieciony",
+  "przejrzały",
+  "ckliwy"
+ ],
  "music": [
   "muzyka",
   "nuty"
@@ -30233,6 +32023,11 @@
  ],
  "mussel": [
   "małż"
+ ],
+ "must": [
+  "musieć",
+  "coś nieodzownego",
+  "nie wolno"
  ],
  "mustard": [
   "musztarda",
@@ -30258,6 +32053,10 @@
  "mutilate": [
   "okaleczać",
   "psuć"
+ ],
+ "mutinous": [
+  "buntowniczy",
+  "rebeliancki"
  ],
  "mutiny": [
   "bunt",
@@ -30287,9 +32086,22 @@
   "wylot",
   "nakładać kaganiec"
  ],
+ "my": [
+  "mój"
+ ],
+ "myopic": [
+  "krótkowzroczny"
+ ],
  "myriad": [
   "mnóstwo",
   "niezliczony"
+ ],
+ "myself": [
+  "się",
+  "siebie",
+  "sobie",
+  "ja sam",
+  "sam"
  ],
  "mysterious": [
   "tajemniczy"
@@ -30447,6 +32259,10 @@
  "nationality": [
   "narodowość"
  ],
+ "nationalize": [
+  "nacjonalizować",
+  "upaństwawiać"
+ ],
  "nationwide": [
   "ogólnokrajowy",
   "w całym kraju"
@@ -30540,6 +32356,9 @@
   "elegancki",
   "porządny",
   "nierozcieńczony"
+ ],
+ "nebulous": [
+  "mglisty"
  ],
  "necessarily": [
   "nieod",
@@ -30640,6 +32459,9 @@
   "Murzyn",
   "czarnuch"
  ],
+ "neigh": [
+  "rżeć"
+ ],
  "neighbour": [
   "sąsiad",
   "bliźni"
@@ -30713,6 +32535,9 @@
   "dla",
   "końcowy",
   "łapać w sieć"
+ ],
+ "nettle": [
+  "pokrzywa"
  ],
  "network": [
   "sieć",
@@ -30820,6 +32645,12 @@
  ],
  "nightfall": [
   "zmierzch"
+ ],
+ "nightgown": [
+  "koszula nocna"
+ ],
+ "nightingale": [
+  "słowik"
  ],
  "nightlife": [
   "życie nocne"
@@ -30950,6 +32781,13 @@
  "nonchalant": [
   "nonszalancki"
  ],
+ "noncommittal": [
+  "wymijający",
+  "pełen rezerwy"
+ ],
+ "nondescript": [
+  "nieokreślonego rodzaju"
+ ],
  "none": [
   "żaden",
   "ani jeden",
@@ -30978,6 +32816,12 @@
  ],
  "noose": [
   "pętla"
+ ],
+ "nor": [
+  "też nie",
+  "nie podoba mi się to -- mnie też nie",
+  "ani ..., ani ...",
+  "ani on, ani ona"
  ],
  "norm": [
   "norma"
@@ -31019,6 +32863,9 @@
   "norweski",
   "Norweg"
  ],
+ "nosebleed": [
+  "krwotok z nosa"
+ ],
  "nostalgia": [
   "nostalgia",
   "za"
@@ -31039,6 +32886,9 @@
  "notably": [
   "szczególnie",
   "w widoczny sposób"
+ ],
+ "notary": [
+  "notariusz"
  ],
  "notation": [
   "zapis"
@@ -31112,6 +32962,11 @@
   "być znanym z czegoś godnego nagany",
   "być znanym z czegoś"
  ],
+ "notwithstanding": [
+  "pomimo",
+  "mimo to",
+  "jednakże"
+ ],
  "nought": [
   "zero"
  ],
@@ -31153,6 +33008,10 @@
   "znikąd",
   "coś prowadzi kogoś donikąd",
   "coś prowadzi donikąd"
+ ],
+ "noxious": [
+  "szkodliwy",
+  "trujący"
  ],
  "nozzle": [
   "ssawka",
@@ -31219,6 +33078,10 @@
   "numerować",
   "zaliczać się",
   "among"
+ ],
+ "numeral": [
+  "liczbowy",
+  "liczebnik"
  ],
  "numerical": [
   "liczbowy"
@@ -31289,9 +33152,16 @@
  "oar": [
   "wiosło"
  ],
+ "oasis": [
+  "oaza"
+ ],
  "oath": [
   "przysięga",
   "pod przysięgą"
+ ],
+ "oatmeal": [
+  "kasza owsiana",
+  "jasnobeżowy"
  ],
  "obedient": [
   "posłuszny"
@@ -31363,9 +33233,22 @@
   "czegoś",
   "to sth"
  ],
+ "oblong": [
+  "prostokąt",
+  "prostokątny",
+  "podłużny"
+ ],
+ "obnoxious": [
+  "przykry",
+  "nieznośny"
+ ],
  "obscene": [
   "obsceniczny",
   "nieprzyzwoity"
+ ],
+ "obscenity": [
+  "nieprzyzwoitość",
+  "nieprzywoity wyraz"
  ],
  "obscure": [
   "mało znany",
@@ -31374,6 +33257,9 @@
   "zamazany",
   "niewyraźny",
   "zaciemniać"
+ ],
+ "obsequious": [
+  "służalczy"
  ],
  "observable": [
   "dostrzegalny"
@@ -31529,6 +33415,10 @@
   "ponad dwadzieścia",
   "coś koło dwudziestu"
  ],
+ "odious": [
+  "nienawistny",
+  "wstrętny"
+ ],
  "odour": [
   "zapach"
  ],
@@ -31606,10 +33496,19 @@
   "odbrzegowy",
   "od brzegu"
  ],
+ "offspring": [
+  "potomstwo"
+ ],
  "often": [
   "często",
   "zwykle",
   "dość często"
+ ],
+ "oh": [
+  "o",
+  "no",
+  "och",
+  "ach"
  ],
  "oil": [
   "ropa naftowa",
@@ -31694,6 +33593,10 @@
   "naraz",
   "tym razem"
  ],
+ "oncoming": [
+  "nadchodzący",
+  "nadciągający"
+ ],
  "one": [
   "jeden",
   "jedyny",
@@ -31703,6 +33606,15 @@
   "jeden za drugim",
   "wzajemnie",
   "się"
+ ],
+ "onerous": [
+  "ciężki",
+  "uciążliwy"
+ ],
+ "oneself": [
+  "siebie",
+  "się",
+  "sam"
  ],
  "ongoing": [
   "zachodzący",
@@ -31764,6 +33676,13 @@
   "do",
   "otwarty"
  ],
+ "open-minded": [
+  "światły",
+  "o otwartym umyśle"
+ ],
+ "opener": [
+  "otwieracz"
+ ],
  "opening": [
   "początkowy",
   "otwarcie",
@@ -31812,6 +33731,9 @@
   "opinia",
   "pogląd",
   "sądzić"
+ ],
+ "opinionated": [
+  "lepiej wiedzący"
  ],
  "opium": [
   "opium"
@@ -32034,6 +33956,9 @@
   "sierota",
   "być osieroconym"
  ],
+ "orphanage": [
+  "sierociniec"
+ ],
  "orthodox": [
   "konwencjonalny",
   "ortodoksyjny",
@@ -32055,6 +33980,13 @@
  ],
  "ostensible": [
   "rzekomy"
+ ],
+ "ostentatious": [
+  "wystawny na pokaz",
+  "wystawny",
+  "bogaty na pokaz",
+  "bogaty",
+  "ostentacyjny"
  ],
  "ostrich": [
   "struś"
@@ -32079,9 +34011,26 @@
  "otter": [
   "wydra"
  ],
+ "ought": [
+  "powinien coś zrobić",
+  "powinien",
+  "powinien był coś zrobić"
+ ],
  "ounce": [
   "uncja",
   "odrobina"
+ ],
+ "our": [
+  "nasz"
+ ],
+ "ours": [
+  "nasz"
+ ],
+ "ourselves": [
+  "się",
+  "siebie",
+  "sobie",
+  "sami"
  ],
  "oust": [
   "usuwać",
@@ -32246,6 +34195,9 @@
   "znakomity",
   "rzucający się w oczy",
   "zaległy"
+ ],
+ "outstretched": [
+  "wyciągnięty"
  ],
  "outstrip": [
   "prześcignąć",
@@ -32435,6 +34387,10 @@
   "nadmiarowy",
   "większy niż zwykle"
  ],
+ "oversleep": [
+  "przesypiać",
+  "spać za długo"
+ ],
  "overstate": [
   "przesadzać",
   "wyolbrzymiać"
@@ -32523,6 +34479,10 @@
  ],
  "oyster": [
   "ostryga"
+ ],
+ "p.m.": [
+  "po południu",
+  "godz 19"
  ],
  "pace": [
   "tempo",
@@ -32623,6 +34583,9 @@
   "płatny",
   "opłacany"
  ],
+ "pail": [
+  "wiadro"
+ ],
  "pain": [
   "ból",
   "boleć",
@@ -32644,6 +34607,10 @@
  ],
  "painkiller": [
   "środek przeciwbólowy"
+ ],
+ "painless": [
+  "bezbolesny",
+  "łatwy"
  ],
  "painstaking": [
   "sumienny",
@@ -32758,6 +34725,9 @@
   "panorama",
   "widok"
  ],
+ "pansy": [
+  "bratek"
+ ],
  "pant": [
   "majtki",
   "spodnie",
@@ -32869,6 +34839,10 @@
  "parasitic": [
   "pasożytniczy"
  ],
+ "parasol": [
+  "parasol przeciwsłoneczny",
+  "parasol"
+ ],
  "paratrooper": [
   "spadochroniarz"
  ],
@@ -32941,6 +34915,10 @@
  ],
  "parole": [
   "zwolnienie warunkowe"
+ ],
+ "parquet": [
+  "parkiet",
+  "parkietowy"
  ],
  "parrot": [
   "papuga",
@@ -33041,6 +35019,11 @@
   "sth to sb",
   "coś komuś",
   "przeprowadzać"
+ ],
+ "passable": [
+  "do przyjęcia",
+  "możliwy",
+  "przejezdny"
  ],
  "passage": [
   "przejście",
@@ -33219,6 +35202,10 @@
  "patronage": [
   "patronat"
  ],
+ "patronize": [
+  "traktować protekcjonalnie",
+  "mecenasować"
+ ],
  "patter": [
   "bębnić",
   "stukać",
@@ -33289,6 +35276,11 @@
   "zapłata",
   "wypłata"
  ],
+ "payoff": [
+  "rezultat",
+  "wynik",
+  "rekompensata"
+ ],
  "payroll": [
   "lista płac",
   "być zatrudnionym przez kogoś"
@@ -33319,6 +35311,13 @@
   "daszek",
   "szczytowy",
   "dochodzić do szczytu"
+ ],
+ "peal": [
+  "bić",
+  "brzmieć",
+  "bicie",
+  "huk",
+  "wybuch"
  ],
  "peanut": [
   "orzeszek ziemny",
@@ -33432,6 +35431,9 @@
   "zerknięcie",
   "spojrzenie"
  ],
+ "peephole": [
+  "judasz"
+ ],
  "peer": [
   "przypatrywać się uważnie",
   "at sth",
@@ -33443,6 +35445,9 @@
  ],
  "peeved": [
   "wnerwiony"
+ ],
+ "peevish": [
+  "zirytowany"
  ],
  "peg": [
   "wieszak",
@@ -33533,6 +35538,10 @@
   "penis",
   "członek"
  ],
+ "penitent": [
+  "skruszony",
+  "pokutniczy"
+ ],
  "penitentiary": [
   "zakład penitencjarny"
  ],
@@ -33548,6 +35557,12 @@
  "pension": [
   "emerytura",
   "fundusz emerytalny"
+ ],
+ "pensioner": [
+  "emeryt"
+ ],
+ "pensive": [
+  "zadumany"
  ],
  "pentagon": [
   "pięciokąt",
@@ -33567,6 +35582,11 @@
   "animusz",
   "werwa",
   "mowa podtrzymująca na duchu"
+ ],
+ "peppermint": [
+  "mięta",
+  "cukierek miętowy",
+  "miętus"
  ],
  "perceive": [
   "dostrzegać",
@@ -33598,6 +35618,10 @@
  ],
  "percussion": [
   "perkusja"
+ ],
+ "peremptory": [
+  "natarczywy",
+  "władczy"
  ],
  "perennial": [
   "odwieczny",
@@ -33650,6 +35674,10 @@
   "przyjemna woń",
   "woń"
  ],
+ "perfunctory": [
+  "niedbały",
+  "powierzchowny"
+ ],
  "perhaps": [
   "być może",
   "może"
@@ -33700,6 +35728,9 @@
   "dodatek",
   "rozchmurzać się"
  ],
+ "perky": [
+  "ożywiony"
+ ],
  "perm": [
   "trwała ondulacja",
   "trwała",
@@ -33748,6 +35779,13 @@
  ],
  "perpetuate": [
   "kontynuować"
+ ],
+ "perpetuity": [
+  "wieczność"
+ ],
+ "perplexed": [
+  "zmieszany",
+  "zakłopotany"
  ],
  "persecute": [
   "prześladować"
@@ -33823,6 +35861,10 @@
  ],
  "persuasive": [
   "przekonujący"
+ ],
+ "pert": [
+  "zuchwały",
+  "impertynencki"
  ],
  "pertain": [
   "odnosić się",
@@ -34068,6 +36110,9 @@
   "tarapaty",
   "marynować"
  ],
+ "pickpocket": [
+  "złodziej kieszonkowy"
+ ],
  "picnic": [
   "piknik",
   "urządzać piknik"
@@ -34106,8 +36151,15 @@
  "piecemeal": [
   "kawałek po kawałku"
  ],
+ "pier": [
+  "molo"
+ ],
  "pierce": [
   "przebijać"
+ ],
+ "piercing": [
+  "przenikliwy",
+  "rozdzierający"
  ],
  "piety": [
   "pobożność"
@@ -34259,6 +36311,9 @@
   "nielegalny",
   "kopiować nielegalnie"
  ],
+ "pissed": [
+  "zalany"
+ ],
  "pistol": [
   "pistolet"
  ],
@@ -34295,6 +36350,9 @@
  ],
  "pith": [
   "miękisz"
+ ],
+ "pitiful": [
+  "żałosny"
  ],
  "pity": [
   "żal",
@@ -34343,11 +36401,18 @@
  "placid": [
   "spokojny"
  ],
+ "plagiarize": [
+  "popełniać plagiat"
+ ],
  "plague": [
   "zaraza",
   "plaga",
   "dręczyć",
   "nękać"
+ ],
+ "plaice": [
+  "flądra",
+  "płastuga"
  ],
  "plain": [
   "równina",
@@ -34483,6 +36548,9 @@
   "platyna",
   "platynowy"
  ],
+ "platitude": [
+  "banał"
+ ],
  "platoon": [
   "pluton"
  ],
@@ -34595,6 +36663,9 @@
  ],
  "plethora": [
   "nadmiar"
+ ],
+ "pliable": [
+  "podatny"
  ],
  "plight": [
   "dola",
@@ -34795,6 +36866,10 @@
   "trujący",
   "jadowity"
  ],
+ "poker": [
+  "poker",
+  "pogrzebacz"
+ ],
  "polar": [
   "biegunowy",
   "diametralnie różny",
@@ -34803,6 +36878,10 @@
  "polarity": [
   "przeciwieństwo",
   "sprzeczność"
+ ],
+ "polarize": [
+  "polaryzować się",
+  "polaryzować"
  ],
  "pole": [
   "Polak",
@@ -34905,8 +36984,14 @@
  "polytechnic": [
   "politechnika"
  ],
+ "pomegranate": [
+  "granat"
+ ],
  "pomp": [
   "pompa"
+ ],
+ "pompous": [
+  "pompatyczny"
  ],
  "pond": [
   "staw"
@@ -34914,6 +36999,10 @@
  "ponder": [
   "rozmyślać",
   "rozpatrywać"
+ ],
+ "ponderous": [
+  "ciężki",
+  "niezgrabny"
  ],
  "pony": [
   "kucyk"
@@ -34959,6 +37048,9 @@
  ],
  "poplar": [
   "topola"
+ ],
+ "poppy": [
+  "mak"
  ],
  "populace": [
   "populacja"
@@ -35033,6 +37125,9 @@
   "część",
   "porcja",
   "dzielić"
+ ],
+ "portly": [
+  "przysadzisty"
  ],
  "portrait": [
   "portret",
@@ -35319,6 +37414,10 @@
   "pochwała",
   "chwała"
  ],
+ "pram": [
+  "wózek dziecięcy",
+  "wózek"
+ ],
  "prance": [
   "paradować",
   "tańczyć"
@@ -35358,6 +37457,9 @@
  "precaution": [
   "środek ostrożności",
   "środek zapobiegawczy"
+ ],
+ "precautionary": [
+  "zapobiegawczy"
  ],
  "precede": [
   "poprzedzać"
@@ -35433,8 +37535,14 @@
  "predator": [
   "drapieżnik"
  ],
+ "predatory": [
+  "drapieżny"
+ ],
  "predecessor": [
   "poprzednik"
+ ],
+ "predestination": [
+  "predestynacja"
  ],
  "predicament": [
   "złe położenie"
@@ -35558,9 +37666,17 @@
   "teren",
   "na miejscu"
  ],
+ "premonition": [
+  "przeczucie"
+ ],
  "preoccupation": [
   "główne zajęcie",
   "troska"
+ ],
+ "preoccupied": [
+  "zajęty",
+  "with sth",
+  "czymś"
  ],
  "preparation": [
   "przygotowanie",
@@ -35582,11 +37698,17 @@
   "na coś",
   "gotowy"
  ],
+ "prepay": [
+  "opłacać z góry"
+ ],
  "preponderance": [
   "przewaga"
  ],
  "preposition": [
   "przyimek"
+ ],
+ "preposterous": [
+  "niedorzeczny"
  ],
  "prerequisite": [
   "warunek wstępny",
@@ -35698,8 +37820,18 @@
   "przypuszczenie",
   "mniemanie"
  ],
+ "presumptuous": [
+  "arogancki",
+  "zarozumiały"
+ ],
  "presuppose": [
   "zakładać z góry"
+ ],
+ "pretence": [
+  "pretekst",
+  "pozór",
+  "udawać",
+  "że się coś robi"
  ],
  "pretend": [
   "udawać"
@@ -35707,6 +37839,9 @@
  "pretension": [
   "aspiracje",
   "pretensje"
+ ],
+ "pretentious": [
+  "pretensjonalny"
  ],
  "pretext": [
   "pretekst"
@@ -35783,6 +37918,10 @@
   "with sth",
   "z powodu czegoś"
  ],
+ "prickly": [
+  "kłujący",
+  "drażliwy"
+ ],
  "pride": [
   "duma",
   "pycha",
@@ -35839,6 +37978,9 @@
  "primitive": [
   "prymitywny",
   "pierwotny"
+ ],
+ "primrose": [
+  "pierwiosnek"
  ],
  "prince": [
   "książę"
@@ -35923,6 +38065,9 @@
  ],
  "privatization": [
   "prywatyzacja"
+ ],
+ "privatize": [
+  "prywatyzować"
  ],
  "privilege": [
   "przywilej",
@@ -36033,6 +38178,12 @@
   "ponaglać",
   "szturchnięcie",
   "ponaglanie"
+ ],
+ "prodigal": [
+  "marnotrawny"
+ ],
+ "prodigious": [
+  "zadziwiająco wielki"
  ],
  "prodigy": [
   "cud",
@@ -36547,6 +38698,10 @@
   "warunek",
   "pod warunkiem"
  ],
+ "provocation": [
+  "prowokacja",
+  "zaczepka"
+ ],
  "provocative": [
   "prowokujący",
   "wyzywający",
@@ -36558,6 +38713,10 @@
   "sb into doing sth",
   "kogoś, by coś zrobił",
   "wywoływać"
+ ],
+ "prowess": [
+  "możliwości",
+  "zdolności"
  ],
  "prowl": [
   "skradać się"
@@ -36682,8 +38841,21 @@
  "puddle": [
   "kałuża"
  ],
+ "puff": [
+  "pociągać",
+  "pykać",
+  "sapać",
+  "pociągnięcie",
+  "pyknięcie",
+  "sapnięcie",
+  "kłębek",
+  "wydymać"
+ ],
  "puffin": [
   "maskonur"
+ ],
+ "puffy": [
+  "obrzmiały"
  ],
  "pull": [
   "ciągnąć",
@@ -36722,6 +38894,10 @@
   "ziarno warzyw strączkowych",
   "impuls",
   "pulsować"
+ ],
+ "pulverize": [
+  "rozbijać na proszek",
+  "rozbijać w pył"
  ],
  "puma": [
   "puma"
@@ -37008,6 +39184,9 @@
   "skrupuły",
   "wątpliwość"
  ],
+ "quandary": [
+  "w trudnej sytuacji"
+ ],
  "quantitative": [
   "ilościowy"
  ],
@@ -37056,6 +39235,10 @@
  "quash": [
   "unieważniać",
   "anulować"
+ ],
+ "quaver": [
+  "drgać",
+  "mówić drżącym głosem"
  ],
  "quay": [
   "nabrzeże"
@@ -37122,6 +39305,12 @@
   "urazić do głębi",
   "głęboko",
   "do głębi"
+ ],
+ "quicken": [
+  "przyspieszać"
+ ],
+ "quicksand": [
+  "ruchome piaski"
  ],
  "quid": [
   "funt"
@@ -37204,6 +39393,15 @@
  ],
  "rabbit": [
   "królik"
+ ],
+ "rabble": [
+  "tłum",
+  "ciżba"
+ ],
+ "rabid": [
+  "zażarty",
+  "zaciekły",
+  "wściekły"
  ],
  "race": [
   "rasa",
@@ -37300,6 +39498,9 @@
  "radiotherapy": [
   "radioterapia",
   "naświetlanie"
+ ],
+ "radish": [
+  "rzodkiewka"
  ],
  "radius": [
   "promień"
@@ -37460,6 +39661,9 @@
  "ranch": [
   "ranczo"
  ],
+ "rancid": [
+  "zjełczały"
+ ],
  "random": [
   "przypadkowy",
   "losowy",
@@ -37509,6 +39713,9 @@
   "prędki",
   "porohy"
  ],
+ "rapist": [
+  "gwałciciel"
+ ],
  "rapport": [
   "zrozumienie",
   "harmonia"
@@ -37530,6 +39737,10 @@
  ],
  "rarity": [
   "rzadkość"
+ ],
+ "rascal": [
+  "łobuz",
+  "hultaj"
  ],
  "rash": [
   "zapalczywy",
@@ -37605,6 +39816,10 @@
   "czegoś",
   "for sth"
  ],
+ "rationalize": [
+  "racjonalizować",
+  "usprawniać"
+ ],
  "rattle": [
   "postukiwać",
   "kołatać",
@@ -37626,6 +39841,10 @@
   "wobec",
   "szalony entuzjazm",
   "rozentuzjazmowany"
+ ],
+ "raven": [
+  "kruk",
+  "kruczoczarny"
  ],
  "ravenous": [
   "żarłoczny",
@@ -37852,6 +40071,9 @@
   "odwoływać",
   "przypominanie sobie"
  ],
+ "recant": [
+  "wyrzec się"
+ ],
  "recap": [
   "podsumowywać",
   "podsumowanie"
@@ -38014,6 +40236,10 @@
   "rekomendacja",
   "zalecenie"
  ],
+ "recompense": [
+  "wynagradzać",
+  "odszkodowanie"
+ ],
  "reconcile": [
   "godzić",
   "pogodzić",
@@ -38052,6 +40278,12 @@
   "nagranie",
   "nagrywanie",
   "dźwięk"
+ ],
+ "recount": [
+  "relacjonować",
+  "opowiadać",
+  "powtórnie przeliczyć",
+  "powtórne przeliczenie"
  ],
  "recourse": [
   "uciekać się do pomocy czegoś"
@@ -38156,6 +40388,11 @@
  ],
  "redo": [
   "przerabiać"
+ ],
+ "redress": [
+  "naprawiać",
+  "rekompensować",
+  "rekompensata"
  ],
  "reduce": [
   "redukować",
@@ -38424,6 +40661,12 @@
   "wyrażać żal",
   "żal",
   "ubolewanie"
+ ],
+ "regretful": [
+  "przepraszający"
+ ],
+ "regrettable": [
+  "pożałowania godny"
  ],
  "regular": [
   "regularny",
@@ -38834,6 +41077,9 @@
  "rendering": [
   "wykonanie"
  ],
+ "rendezvous": [
+  "spotkanie"
+ ],
  "renegade": [
   "renegat"
  ],
@@ -38938,6 +41184,9 @@
  "repetition": [
   "powtórzenie"
  ],
+ "repetitious": [
+  "powtarzający się"
+ ],
  "repetitive": [
   "powtarzający się"
  ],
@@ -38994,6 +41243,9 @@
  "repository": [
   "skarbnica",
   "składnica"
+ ],
+ "reprehensible": [
+  "naganny"
  ],
  "represent": [
   "reprezentować",
@@ -39063,6 +41315,10 @@
  ],
  "reproductive": [
   "rozrodczy"
+ ],
+ "reproof": [
+  "nagana",
+  "zarzut"
  ],
  "reprove": [
   "ganić",
@@ -39167,6 +41423,10 @@
   "za coś",
   "mieć za złe",
   "coś"
+ ],
+ "resentful": [
+  "urażony",
+  "z powodu"
  ],
  "resentment": [
   "uraza",
@@ -39297,6 +41557,10 @@
  ],
  "resource": [
   "zasoby"
+ ],
+ "resourceful": [
+  "zmyślny",
+  "pomysłowy"
  ],
  "respectable": [
   "szacowny",
@@ -39483,6 +41747,10 @@
  "retina": [
   "siatkówka"
  ],
+ "retinue": [
+  "świta",
+  "orszak"
+ ],
  "retire": [
   "iść na emeryturę",
   "wycofywać się",
@@ -39514,6 +41782,9 @@
   "schronienie",
   "azyl",
   "uciekać"
+ ],
+ "retrial": [
+  "rewizja"
  ],
  "retribution": [
   "kara"
@@ -39686,6 +41957,9 @@
  "rewarding": [
   "opłacalny"
  ],
+ "rewind": [
+  "przewijać"
+ ],
  "rewrite": [
   "przepisywać",
   "ulepszać"
@@ -39797,6 +42071,13 @@
   "karb",
   "wypukłość"
  ],
+ "ridicule": [
+  "drwić",
+  "szydzić",
+  "z kogoś",
+  "szyderstwo",
+  "drwina"
+ ],
  "ridiculous": [
   "groteskowy",
   "śmieszny"
@@ -39858,6 +42139,10 @@
  "rigorous": [
   "rygorystyczny"
  ],
+ "rile": [
+  "irytować",
+  "drażnić"
+ ],
  "rim": [
   "brzeg",
   "krawędź",
@@ -39882,6 +42167,11 @@
   "burzyć się",
   "wzniecać zamieszki",
   "szaleć"
+ ],
+ "riotous": [
+  "chuligański",
+  "burzliwy",
+  "żywiołowy"
  ],
  "rip": [
   "rozdzierać",
@@ -40087,6 +42377,10 @@
  "roofing": [
   "pokrycie dachu"
  ],
+ "rook": [
+  "gawron",
+  "wieża"
+ ],
  "room": [
   "pomieszczenie",
   "pokój",
@@ -40176,6 +42470,10 @@
   "beznadziejny",
   "paskudny",
   "cholerny"
+ ],
+ "rotund": [
+  "okrągły",
+  "pękaty"
  ],
  "rouge": [
   "róż"
@@ -40291,12 +42589,19 @@
   "gruz",
   "kamień łamany"
  ],
+ "ruby": [
+  "rubin"
+ ],
  "rucksack": [
   "plecak"
  ],
  "rudder": [
   "ster",
   "płat sterowy"
+ ],
+ "ruddy": [
+  "czerstwy",
+  "piekielny"
  ],
  "rude": [
   "niegrzeczny",
@@ -40316,6 +42621,9 @@
  ],
  "ruff": [
   "kryza"
+ ],
+ "ruffian": [
+  "opryszek"
  ],
  "ruffle": [
   "wzburzać",
@@ -40437,6 +42745,9 @@
  ],
  "rural": [
   "wiejski"
+ ],
+ "ruse": [
+  "podstęp"
  ],
  "russian": [
   "rosyjski",
@@ -40726,6 +43037,11 @@
   "system sanitarny",
   "warunki sanitarne"
  ],
+ "sanity": [
+  "zdrowe zmysły",
+  "zdrowy rozsądek",
+  "celowość"
+ ],
  "sap": [
   "sok",
   "wyczerpywać"
@@ -40827,6 +43143,11 @@
   "odkładać",
   "bronić"
  ],
+ "savings": [
+  "oszczędnośći",
+  "oszczędność",
+  "rachunek oszczędnościowy"
+ ],
  "saviour": [
   "zbawca",
   "wybawca"
@@ -40862,6 +43183,9 @@
  ],
  "scaffold": [
   "szafot"
+ ],
+ "scaffolding": [
+  "rusztowanie"
  ],
  "scald": [
   "parzyć",
@@ -40911,6 +43235,10 @@
   "nikły",
   "wątły"
  ],
+ "scanty": [
+  "skąpy",
+  "nikły"
+ ],
  "scapegoat": [
   "kozioł ofiarny"
  ],
@@ -40939,6 +43267,9 @@
   "histeria",
   "wystraszyć kogoś",
   "odstraszać"
+ ],
+ "scarecrow": [
+  "strach na wróble"
  ],
  "scared": [
   "wystraszony",
@@ -41138,8 +43469,20 @@
  "scot": [
   "Szkot"
  ],
+ "scotch": [
+  "szkocki",
+  "klejąca taśma przezroczysta",
+  "taśma przezroczysta",
+  "szkocka whisky",
+  "whisky",
+  "nacinać",
+  "udaremniać"
+ ],
  "scottish": [
   "szkocki"
+ ],
+ "scoundrel": [
+  "łajdak"
  ],
  "scour": [
   "przeszukiwać",
@@ -41250,6 +43593,10 @@
   "wykręcać",
   "spieprzyć"
  ],
+ "screwdriver": [
+  "wkrętak",
+  "śrubokręt"
+ ],
  "scribble": [
   "gryzmolić",
   "skrobać",
@@ -41284,6 +43631,15 @@
  "scruffy": [
   "brudny",
   "niechlujny"
+ ],
+ "scrupulous": [
+  "skrupulatny",
+  "dokładny"
+ ],
+ "scrutinize": [
+  "badać dokładnie",
+  "badać",
+  "analizować"
  ],
  "scrutiny": [
   "dokładne badanie",
@@ -41359,6 +43715,9 @@
   "pokład",
   "złoże"
  ],
+ "seaman": [
+  "żeglarz"
+ ],
  "seaport": [
   "miasto portowe"
  ],
@@ -41381,6 +43740,10 @@
  ],
  "seashell": [
   "muszla"
+ ],
+ "seashore": [
+  "wybrzeże",
+  "brzeg"
  ],
  "seaside": [
   "brzeg morza",
@@ -41412,6 +43775,9 @@
  ],
  "seaweed": [
   "wodorost"
+ ],
+ "secede": [
+  "odłączać się"
  ],
  "second": [
   "drugi",
@@ -41499,6 +43865,10 @@
   "spokojny",
   "dystyngowany",
   "podawać środki uspokajające"
+ ],
+ "sedative": [
+  "środek uspokajający",
+  "uspokajający"
  ],
  "sedentary": [
   "siedzący"
@@ -41629,6 +43999,13 @@
  "self-control": [
   "opanowanie"
  ],
+ "self-employed": [
+  "na własnym rozrachunku"
+ ],
+ "self-evident": [
+  "bardzo oczywisty",
+  "oczywisty"
+ ],
  "self-indulgent": [
   "folgujący sobie"
  ],
@@ -41679,6 +44056,10 @@
  "semester": [
   "semestr"
  ],
+ "semicircle": [
+  "półokrąg",
+  "półkole"
+ ],
  "seminar": [
   "seminarium"
  ],
@@ -41726,6 +44107,10 @@
  "sensational": [
   "sensacyjny",
   "niezwykły"
+ ],
+ "senseless": [
+  "bezsensowny",
+  "bez zmysłów"
  ],
  "sensibility": [
   "wrażliwość"
@@ -42001,6 +44386,10 @@
   "ledwo zarysowany",
   "mroczny"
  ],
+ "shady": [
+  "cienisty",
+  "ciemny"
+ ],
  "shaft": [
   "szyb",
   "wał",
@@ -42024,6 +44413,16 @@
   "roztrzęsiony",
   "chwiejny",
   "niepewny"
+ ],
+ "shall": [
+  "będzie",
+  "zrobię to",
+  "nie będę długo siedział",
+  "ma być",
+  "na pewno będzie",
+  "tak ma być",
+  "ma",
+  "co mam robić?"
  ],
  "shallow": [
   "płytki",
@@ -42132,6 +44531,11 @@
  ],
  "shawl": [
   "szal"
+ ],
+ "she": [
+  "ona",
+  "samica",
+  "suka"
  ],
  "sheaf": [
   "sterta",
@@ -42395,6 +44799,16 @@
   "strzelba",
   "śrutówka"
  ],
+ "should": [
+  "powinien",
+  "powinna",
+  "powinni to mieć",
+  "mieć",
+  "czy mam to włączyć?",
+  "-by",
+  "nie martwiłbym się tym",
+  "chciałbym coś zrobić"
+ ],
  "shoulder": [
   "ramię",
   "łopatka",
@@ -42482,6 +44896,10 @@
  "shrinkage": [
   "kurczenie się"
  ],
+ "shrivel": [
+  "wysychać",
+  "kurczyć się"
+ ],
  "shroud": [
   "całun",
   "spowijać całunem",
@@ -42562,6 +44980,10 @@
  ],
  "sickle": [
   "sierp"
+ ],
+ "sickly": [
+  "chorowity",
+  "odstręczający"
  ],
  "sickness": [
   "choroba",
@@ -42690,6 +45112,9 @@
   "jedwab",
   "jedwabny"
  ],
+ "silky": [
+  "jedwabisty"
+ ],
  "sill": [
   "parapet"
  ],
@@ -42797,6 +45222,11 @@
  "sing": [
   "śpiewać",
   "wykonywać"
+ ],
+ "singe": [
+  "przypalać się",
+  "przypalać",
+  "przypalenizna"
  ],
  "singer": [
   "piosenkarz",
@@ -43041,6 +45471,10 @@
   "opuszczać",
   "podskakiwanie"
  ],
+ "skipper": [
+  "szyper",
+  "kapitan"
+ ],
  "skirmish": [
   "potyczka",
   "wdawać się w potyczki"
@@ -43150,6 +45584,10 @@
  "slay": [
   "mordować"
  ],
+ "sleazy": [
+  "brudny",
+  "plugawy"
+ ],
  "sledge": [
   "sanie"
  ],
@@ -43199,6 +45637,9 @@
   "rękaw",
   "okładka"
  ],
+ "sleigh": [
+  "sanie"
+ ],
  "slender": [
   "szczupły"
  ],
@@ -43246,6 +45687,17 @@
  "slime": [
   "śluz"
  ],
+ "slimy": [
+  "pokryty śluzem",
+  "oślizły"
+ ],
+ "sling": [
+  "rzucać",
+  "zarzucać",
+  "rozwieszać",
+  "temblak",
+  "proca"
+ ],
  "slip": [
   "pośliznąć się",
   "wyślizgiwać się",
@@ -43277,6 +45729,9 @@
   "odprysk",
   "drzazga",
   "kawałek"
+ ],
+ "slob": [
+  "niechluj"
  ],
  "slog": [
   "tyrać",
@@ -43344,6 +45799,9 @@
  "sluggish": [
   "ociężały"
  ],
+ "sluice": [
+  "śluza"
+ ],
  "slum": [
   "slumsy"
  ],
@@ -43364,6 +45822,11 @@
   "obraźliwa uwaga",
   "niewyraźnie mówić",
   "bełkotać"
+ ],
+ "slush": [
+  "rozmokły śnieg",
+  "chlapa",
+  "ckliwość"
  ],
  "slut": [
   "flejtuch",
@@ -43525,6 +45988,10 @@
   "at sb",
   "na kogoś"
  ],
+ "snappy": [
+  "żwawy",
+  "stylowy"
+ ],
  "snapshot": [
   "zdjęcie"
  ],
@@ -43559,6 +46026,9 @@
  "sneaker": [
   "tenisówka",
   "adidas"
+ ],
+ "sneaky": [
+  "ukradkowy"
  ],
  "sneer": [
   "drwić",
@@ -43837,6 +46307,9 @@
  "solitude": [
   "samotność"
  ],
+ "soloist": [
+  "solista"
+ ],
  "soluble": [
   "rozpuszczalny"
  ],
@@ -44099,6 +46572,9 @@
  "spank": [
   "dawać klapsa",
   "klaps"
+ ],
+ "spanner": [
+  "klucz"
  ],
  "spare": [
   "zapasowy",
@@ -44984,6 +47460,9 @@
   "nieupiększony",
   "całkiem goły"
  ],
+ "starling": [
+  "szpak"
+ ],
  "starry": [
   "rozgwieżdżony"
  ],
@@ -45154,6 +47633,10 @@
   "ostry",
   "za wysoki"
  ],
+ "steeple": [
+  "wieża",
+  "iglica"
+ ],
  "steer": [
   "prowadzić",
   "sterować",
@@ -45186,6 +47669,9 @@
  ],
  "stepmother": [
   "macocha"
+ ],
+ "steppe": [
+  "step"
  ],
  "stereo": [
   "sprzęt stereo",
@@ -45410,6 +47896,9 @@
  "storey": [
   "piętro"
  ],
+ "stork": [
+  "bocian"
+ ],
  "storm": [
   "burza",
   "wpadać jak burza",
@@ -45512,6 +48001,9 @@
  ],
  "strategic": [
   "strategiczny"
+ ],
+ "strategist": [
+  "strateg"
  ],
  "strategy": [
   "strategia"
@@ -45807,6 +48299,9 @@
   "zahamować",
   "kaskader"
  ],
+ "stupendous": [
+  "zdumiewający"
+ ],
  "stupid": [
   "głupi",
   "durny"
@@ -45833,6 +48328,10 @@
  "stylish": [
   "modny"
  ],
+ "suave": [
+  "gładki",
+  "uprzejmy"
+ ],
  "subconscious": [
   "podświadomy",
   "podświadomość"
@@ -45849,6 +48348,10 @@
   "przyprowadzić do porządku",
   "poskromić",
   "opanować"
+ ],
+ "subdued": [
+  "przytłumiony",
+  "przygaszony"
  ],
  "subject": [
   "temat",
@@ -46235,6 +48738,10 @@
   "wezwanie",
   "wzywać do stawiennictwa w sądzie"
  ],
+ "sumptuous": [
+  "wystawny",
+  "świadczący o przepychu"
+ ],
  "sun": [
   "słońce",
   "wystawiać się na słońce",
@@ -46321,6 +48828,9 @@
   "nakładać",
   "A on B",
   "A na B"
+ ],
+ "superintend": [
+  "nadzorować"
  ],
  "superintendent": [
   "nadzorca",
@@ -46662,6 +49172,10 @@
   "with sth",
   "od czegoś"
  ],
+ "swarthy": [
+  "smagły",
+  "śniady"
+ ],
  "swat": [
   "pacnąć",
   "uderzyć"
@@ -46688,6 +49202,10 @@
  ],
  "sweatshirt": [
   "bluza"
+ ],
+ "sweaty": [
+  "wywołujący poty",
+  "przepocony"
  ],
  "swedish": [
   "szwedzki"
@@ -46720,6 +49238,9 @@
   "rozrastać się",
   "potęgować się",
   "falowanie"
+ ],
+ "swelling": [
+  "opuchlizna"
  ],
  "sweltering": [
   "upalny",
@@ -46837,6 +49358,10 @@
  "syllable": [
   "sylaba"
  ],
+ "syllabus": [
+  "program kursu",
+  "program"
+ ],
  "symbol": [
   "symbol"
  ],
@@ -46861,6 +49386,16 @@
   "to sb",
   "dla kogoś",
   "sympatyczny"
+ ],
+ "sympathize": [
+  "współczuć",
+  "with sb",
+  "komuś",
+  "podzielać",
+  "with sth",
+  "coś",
+  "sympatyzować",
+  "z czymś"
  ],
  "sympathy": [
   "współczucie",
@@ -47051,6 +49586,10 @@
   "jedzenie na wynos",
   "bar z jedzeniem na wynos"
  ],
+ "takeout": [
+  "jedzenie na wynos",
+  "bar z jedzeniem na wynos"
+ ],
  "takeover": [
   "przejęcie",
   "przewrót"
@@ -47081,6 +49620,11 @@
  "tall": [
   "wysoki",
   "mieć 170 cm wzrostu"
+ ],
+ "tally": [
+  "rachuba",
+  "rachunek",
+  "zgadzać się"
  ],
  "talon": [
   "szpon"
@@ -47179,6 +49723,9 @@
   "dziegieć",
   "smołować"
  ],
+ "tardy": [
+  "powolny"
+ ],
  "target": [
   "cel",
   "zgodnie z założeniami"
@@ -47225,6 +49772,9 @@
  ],
  "tasty": [
   "smakowity"
+ ],
+ "tattered": [
+  "obstrzępiony"
  ],
  "tattoo": [
   "tatuować",
@@ -47723,6 +50273,9 @@
  "theft": [
   "kradzież"
  ],
+ "their": [
+  "ich"
+ ],
  "theirs": [
   "ich"
  ],
@@ -47733,6 +50286,12 @@
   "tytułowy",
   "melodia przewodnia",
   "sygnał muzyczny"
+ ],
+ "themselves": [
+  "się",
+  "siebie",
+  "sobie",
+  "sami"
  ],
  "then": [
   "wtedy",
@@ -47773,6 +50332,9 @@
   "skutkiem tego",
   "przez to"
  ],
+ "therefore": [
+  "dlatego"
+ ],
  "therein": [
   "w tym"
  ],
@@ -47789,10 +50351,17 @@
  "thermostat": [
   "termostat"
  ],
+ "thesaurus": [
+  "tezaurus"
+ ],
  "thesis": [
   "teza",
   "rozprawa",
   "praca"
+ ],
+ "they": [
+  "oni",
+  "one"
  ],
  "thick": [
   "gruby",
@@ -47819,6 +50388,9 @@
  ],
  "thigh": [
   "udo"
+ ],
+ "thimble": [
+  "naparstek"
  ],
  "thin": [
   "cienki",
@@ -47881,6 +50453,12 @@
  ],
  "thistle": [
   "oset"
+ ],
+ "thorn": [
+  "cierń",
+  "kolec",
+  "krzak z kolcami",
+  "krzak"
  ],
  "thorough": [
   "drobiazgowy",
@@ -48047,6 +50625,12 @@
  ],
  "thursday": [
   "czwartek"
+ ],
+ "thus": [
+  "toteż",
+  "dlatego",
+  "tak",
+  "w taki sposób"
  ],
  "thwart": [
   "unicestwić",
@@ -48281,6 +50865,10 @@
  "toad": [
   "ropucha"
  ],
+ "toaster": [
+  "opiekacz do grzanek",
+  "opiekacz"
+ ],
  "tobacco": [
   "tytoń"
  ],
@@ -48368,6 +50956,9 @@
   "tonacja",
   "tonować"
  ],
+ "tongs": [
+  "szczypce"
+ ],
  "tongue": [
   "język",
   "przymrużyć oko",
@@ -48388,6 +50979,9 @@
  ],
  "tonne": [
   "tona"
+ ],
+ "tonsil": [
+  "migdałek"
  ],
  "too": [
   "też",
@@ -48510,6 +51104,10 @@
   "wzruszać",
   "dotyk",
   "akcent"
+ ],
+ "touchdown": [
+  "lądowanie",
+  "wodowanie"
  ],
  "touching": [
   "wzruszający",
@@ -48772,6 +51370,9 @@
  "transitive": [
   "przechodni"
  ],
+ "transitory": [
+  "przejściowy"
+ ],
  "translate": [
   "tłumaczyć",
   "przekładać"
@@ -48873,6 +51474,9 @@
  ],
  "tray": [
   "taca"
+ ],
+ "treacherous": [
+  "zdradliwy"
  ],
  "treachery": [
   "zdrada"
@@ -49139,6 +51743,9 @@
  "trout": [
   "pstrąg"
  ],
+ "truancy": [
+  "wagary"
+ ],
  "truant": [
   "wagarowicz",
   "chodzić na wagary"
@@ -49345,6 +51952,10 @@
  "turnip": [
   "rzepa"
  ],
+ "turnout": [
+  "frekwencja",
+  "publiczność"
+ ],
  "turnover": [
   "fluktuacja kadr",
   "fluktuacja",
@@ -49452,6 +52063,9 @@
   "wić się",
   "obrót"
  ],
+ "twit": [
+  "dureń"
+ ],
  "twitch": [
   "tik",
   "skurcz",
@@ -49521,6 +52135,9 @@
  "ubiquitous": [
   "wszechobecny"
  ],
+ "udder": [
+  "wymię"
+ ],
  "ugly": [
   "brzydki",
   "paskudny"
@@ -49531,6 +52148,10 @@
  ],
  "ulcer": [
   "wrzód"
+ ],
+ "ulterior": [
+  "dalszy",
+  "ukryty motyw"
  ],
  "ultimate": [
   "ostateczny",
@@ -49559,8 +52180,20 @@
  "unacceptable": [
   "nie do przyjęcia"
  ],
+ "unaccountable": [
+  "nie wyjaśniony",
+  "nie do wyjaśnienia",
+  "niewytłumaczalny"
+ ],
+ "unaccustomed": [
+  "nieprzywykły",
+  "niezwyczajny"
+ ],
  "unanimous": [
   "jednogłośny"
+ ],
+ "unarmed": [
+  "nieuzbrojony"
  ],
  "unauthorized": [
   "nieupoważniony",
@@ -49589,6 +52222,9 @@
  "unbroken": [
   "bez zakłóceń",
   "bez przerwy"
+ ],
+ "unbutton": [
+  "rozpinać"
  ],
  "uncanny": [
   "zadziwiający",
@@ -49619,6 +52255,13 @@
   "niewygodny",
   "niepewny",
   "źle się czujący"
+ ],
+ "uncommitted": [
+  "neutralny",
+  "niezaangażowany",
+  "nie związany",
+  "to sth",
+  "z czymś"
  ],
  "uncommon": [
   "niepospolity",
@@ -49651,6 +52294,9 @@
  ],
  "undecided": [
   "niezdecydowany"
+ ],
+ "undeniable": [
+  "niezaprzeczalny"
  ],
  "undercover": [
   "tajny"
@@ -49706,6 +52352,10 @@
  "underpants": [
   "majtki",
   "kalesony"
+ ],
+ "underprivileged": [
+  "upośledzony",
+  "nie mający przywilejów"
  ],
  "underrate": [
   "nie doceniać"
@@ -49819,6 +52469,11 @@
  ],
  "unfair": [
   "niesprawiedliwy",
+  "to sb",
+  "wobec kogoś"
+ ],
+ "unfaithful": [
+  "niewierny",
   "to sb",
   "wobec kogoś"
  ],
@@ -50085,6 +52740,11 @@
  "unseen": [
   "nie widziany"
  ],
+ "unsettled": [
+  "nieustabilizowany",
+  "rozkojarzony",
+  "nierozstrzygnięty"
+ ],
  "unshaven": [
   "nieogolony"
  ],
@@ -50099,6 +52759,9 @@
   "nieskomplikowany",
   "prosty",
   "niewyrafinowany"
+ ],
+ "unspeakable": [
+  "niewypowiedziany"
  ],
  "unspecified": [
   "niewyszczególniony"
@@ -50296,6 +52959,14 @@
  "uptake": [
   "szybko coś łapać",
   "wolno coś łapać"
+ ],
+ "uptight": [
+  "spięty"
+ ],
+ "uptown": [
+  "od centrum śródmieścia",
+  "od centrum",
+  "dzielnice poza śródmieściem"
  ],
  "upturn": [
   "hossa",
@@ -50543,6 +53214,10 @@
   "próżność",
   "kosmetyczka"
  ],
+ "vanquish": [
+  "pokonywać doszczętnie",
+  "pokonywać"
+ ],
  "vapour": [
   "para"
  ],
@@ -50603,6 +53278,12 @@
   "ogromnie",
   "niebywale"
  ],
+ "vat": [
+  "VAT",
+  "podatek od wartości dodanej",
+  "beczka",
+  "kadź"
+ ],
  "vault": [
   "skarbiec",
   "krypta",
@@ -50636,6 +53317,10 @@
   "roślinność",
   "wegetacja"
  ],
+ "vehemence": [
+  "zaciekłość",
+  "porywczość"
+ ],
  "vehement": [
   "gwałtowny",
   "zaciekły",
@@ -50653,6 +53338,9 @@
   "zasłona",
   "zasłaniać welonem"
  ],
+ "veiled": [
+  "zawoalowany"
+ ],
  "vein": [
   "żyła",
   "żyłka",
@@ -50661,6 +53349,9 @@
  ],
  "velocity": [
   "prędkość"
+ ],
+ "velvet": [
+  "aksamit"
  ],
  "vendor": [
   "sprzedawca",
@@ -50686,6 +53377,9 @@
  "venom": [
   "jad"
  ],
+ "venomous": [
+  "jadowity"
+ ],
  "vent": [
   "otwór wentylacyjny",
   "wylot",
@@ -50697,6 +53391,9 @@
  ],
  "ventilation": [
   "wentylacja"
+ ],
+ "ventilator": [
+  "wywietrznik"
  ],
  "ventriloquist": [
   "brzuchomówca"
@@ -50721,6 +53418,10 @@
   "werbalny",
   "słowny",
   "czasownikowy"
+ ],
+ "verbatim": [
+  "dosłowny",
+  "dosłownie"
  ],
  "verdict": [
   "werdykt"
@@ -50826,6 +53527,9 @@
  "vex": [
   "irytować"
  ],
+ "via": [
+  "przez"
+ ],
  "viable": [
   "możliwy do wykonania"
  ],
@@ -50872,6 +53576,12 @@
  ],
  "victim": [
   "ofiara"
+ ],
+ "victimize": [
+  "represjonować"
+ ],
+ "victor": [
+  "zwycięzca"
  ],
  "victorian": [
   "wiktoriański"
@@ -51038,6 +53748,11 @@
   "wizja",
   "widzenie"
  ],
+ "visionary": [
+  "wizjoner",
+  "wizjonerski",
+  "dalekowzroczny"
+ ],
  "visit": [
   "odwiedzać",
   "odwiedziny",
@@ -51080,6 +53795,10 @@
  ],
  "vitamin": [
   "witamina"
+ ],
+ "vivacious": [
+  "żywy",
+  "energiczny"
  ],
  "vivid": [
   "żywy"
@@ -51169,6 +53888,9 @@
   "zwracać",
   "wymiotować",
   "wymiociny"
+ ],
+ "voracious": [
+  "żarłoczny"
  ],
  "vortex": [
   "wir"
@@ -51599,6 +54321,9 @@
  "wayward": [
   "kapryśny"
  ],
+ "we": [
+  "my"
+ ],
  "weak": [
   "słaby",
   "wątły"
@@ -51860,6 +54585,9 @@
   "gdzie",
   "dokąd"
  ],
+ "whereas": [
+  "gdy"
+ ],
  "whereby": [
   "poprzez który",
   "dzięki któremu"
@@ -51868,8 +54596,17 @@
   "w którym",
   "w czym"
  ],
+ "whereupon": [
+  "toteż",
+  "wobec czego"
+ ],
  "wherever": [
   "gdziekolwiek"
+ ],
+ "whet": [
+  "zaostrzać",
+  "one's appetite for sth",
+  "czyjś apetyt na"
  ],
  "whether": [
   "czy",
@@ -51881,6 +54618,10 @@
   "co",
   "krzyczał, a to ją zirytowało"
  ],
+ "whichever": [
+  "jakikolwiek",
+  "którykolwiek"
+ ],
  "whiff": [
   "powiew",
   "podmuch"
@@ -51891,6 +54632,9 @@
   "chwila",
   "na chwilę",
   "spędzać czas"
+ ],
+ "whilst": [
+  "podczas gdy"
  ],
  "whim": [
   "kaprys"
@@ -51923,6 +54667,9 @@
   "wirować",
   "obracać",
   "wirowanie",
+  "wir"
+ ],
+ "whirlpool": [
   "wir"
  ],
  "whirlwind": [
@@ -51967,6 +54714,11 @@
   "Światowa Organizacja Zdrowia",
   "kto",
   "który"
+ ],
+ "whoever": [
+  "ktokolwiek",
+  "kto by nie",
+  "któż"
  ],
  "whole": [
   "cały",
@@ -52087,10 +54839,21 @@
   "z energią",
   "na chybił trafił"
  ],
+ "wilful": [
+  "świadomy",
+  "rozmyślny",
+  "krnąbrny"
+ ],
  "willing": [
   "chętny",
   "to do sth",
   "do zrobienia czegoś"
+ ],
+ "willow": [
+  "wierzba"
+ ],
+ "wily": [
+  "chytry"
  ],
  "wince": [
   "krzywić się",
@@ -52267,6 +55030,10 @@
   "głód narkotyczny",
   "głód",
   "wypłata"
+ ],
+ "withdrawn": [
+  "zamknięty w sobie",
+  "zamknięty"
  ],
  "wither": [
   "zamierać",
@@ -52577,6 +55344,13 @@
   "kręcenie",
   "ruch falisty"
  ],
+ "wring": [
+  "wykręcać",
+  "załamywać",
+  "hands",
+  "ręce",
+  "ukręcać"
+ ],
  "wrinkle": [
   "zmarszczka",
   "marszczyć się",
@@ -52628,6 +55402,14 @@
   "pisemny",
   "napisany"
  ],
+ "wrongdoer": [
+  "krzywdziciel",
+  "sprawca zła"
+ ],
+ "wrongdoing": [
+  "niewłaściwe postępowanie",
+  "nadużycie"
+ ],
  "wrongful": [
   "krzywdzący",
   "niesprawiedliwy"
@@ -52653,6 +55435,14 @@
  ],
  "yacht": [
   "jacht"
+ ],
+ "yank": [
+  "Amerykaniec",
+  "wyszarpywać"
+ ],
+ "yap": [
+  "ujadać",
+  "kłapać jadaczką"
  ],
  "yard": [
   "jard",
@@ -52755,6 +55545,15 @@
  "yolk": [
   "żółtko"
  ],
+ "you": [
+  "ty",
+  "wy",
+  "pan",
+  "pani",
+  "panowie",
+  "panie",
+  "wtedy ma się problemy"
+ ],
  "young": [
   "młody",
   "młode"
@@ -52762,6 +55561,27 @@
  "youngster": [
   "dziecko",
   "chłopiec"
+ ],
+ "your": [
+  "twój",
+  "wasz",
+  "pana",
+  "pani",
+  "swój",
+  "własny"
+ ],
+ "yours": [
+  "twój",
+  "wasz",
+  "pana",
+  "pani",
+  ",,Z poważaniem''"
+ ],
+ "yourself": [
+  "się",
+  "siebie",
+  "sobie",
+  "sam"
  ],
  "youth": [
   "młodość",
@@ -52775,6 +55595,10 @@
  ],
  "zeal": [
   "zapał"
+ ],
+ "zealous": [
+  "zapalony",
+  "fanatyczny"
  ],
  "zebra": [
   "zebra",
@@ -52791,6 +55615,10 @@
   "radość życia",
   "przyjemność"
  ],
+ "zigzag": [
+  "zygzak",
+  "poruszać się zygzakiem"
+ ],
  "zinc": [
   "cynk"
  ],
@@ -52802,6 +55630,9 @@
   "zamykać na zamek błyskawiczny",
   "zamykać",
   "kod pocztowy"
+ ],
+ "zipper": [
+  "zamek błyskawiczny"
  ],
  "zodiac": [
   "zodiak"

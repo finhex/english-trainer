@@ -90,6 +90,12 @@ WRONG_BY_HAND = {
     ("belie", "past"): "belay",    # belie -> belied; belay is a different verb
     ("sac", "past"): "sacked",     # the pouch, not "to sack"
     ("born", "past"): "bornt",     # not a form of anything
+    # past forms diki files under their verb, given an -ed of their own
+    ("lit", "past"): "litted", ("fed", "past"): "fedded",
+    ("shot", "past"): "shotted", ("won", "past"): "wonned",
+    ("spun", "past"): "span",
+    ("broke", "comparative"): "broker",     # "broker" is a person; skint is
+    ("broke", "superlative"): "brokest",    # "more broke" - rewritten below
     ("ethos", "plural"): "ethe",   # ethoses or ethea, never "ethe"
     ("doe", "past"): "did",        # a doe is a deer; "did" belongs to "do"
     ("git", "past"): "got",        # an insult; "got" belongs to "get"
@@ -105,7 +111,7 @@ WRONG_BY_HAND = {
 KEEP_BY_HAND = {
     ("half-hour", "plural"), ("italic", "plural"), ("inlay", "past"),
     ("silhouette", "past"), ("repute", "past"), ("pride", "past"),
-    ("sculpture", "past"),
+    ("sculpture", "past"), ("temporary restraining order", "plural"),
 }
 
 
@@ -331,6 +337,13 @@ def main():
     words = {e["word"]: set(e.get("pos") or [])
              for e in json.loads(WORDS.read_text())["words"]}
     irregular = json.loads(IRREGULAR.read_text())
+    # "broke", "woke", "ought": a past form or a modal has no -s form, so a
+    # dictionary that lists it under its verb must not turn "brokes" into one
+    past_forms = {f.strip().lower() for v in irregular.values() for cell in v[1:]
+                  for f in cell.split("/")} - set(irregular) | {"ought", "must"}
+    # verbs of their own that share a past form's spelling: she founds a
+    # company, it bores me
+    past_forms -= {"found", "bore"}
     looked = wordnet_pos()
     if looked is None:
         sys.exit("needs NLTK + WordNet: run with vocab_pipeline/.venv/bin/python")
@@ -382,8 +395,12 @@ def main():
                 findings["malformed"].append([word, kind, text, None])
                 continue
 
-            # editorial leftovers: a form is one word (or a "more x" phrase)
-            if re.search(r"[,;()\[\]]", text) or text.count(" ") > 1:
+            # editorial leftovers: a form is one word (or a "more x" phrase) -
+            # or, for a headword of several words, as many as it has: "courts
+            # of appeals" is the whole plural of "court of appeals", not
+            # editorial text, and cutting it to "appeals" was wrong
+            spaces = word.count(" ") + (1 if text.lower().startswith(("more ", "most ")) else 0)
+            if re.search(r"[,;()\[\]]", text) or text.count(" ") > max(1, spaces):
                 cleaned = text.split()[-1]
                 findings["malformed"].append([word, kind, text, cleaned])
                 continue
@@ -404,8 +421,20 @@ def main():
             # are verbs there and nothing else, so "includes" is he includes
             if kind == "plural" and word in dict_pos \
                     and "verb" in dict_pos[word] and "noun" not in dict_pos[word] \
+                    and word not in past_forms \
                     and text.lower() == _third_person(word):
                 findings["mislabelled"].append([word, kind, text, "present_3s"])
+                continue
+
+            # "brokes", "broked", "oughts": a 3rd-person or past form of a word
+            # that is itself a past form or a modal. Plurals are left alone - "grounds",
+            # "thoughts" and "bits" are nouns that happen to share a spelling
+            # A past form stays when the dictionaries make the word a verb of
+            # its own: you fell a tree ("felled"), wound someone ("wounded"),
+            # ground a plane ("grounded").
+            if word in past_forms and (kind == "present_3s" or (
+                    kind == "past" and "verb" not in dict_pos.get(word, set()))):
+                findings["undictionaried"].append([word, kind, text, None])
                 continue
 
             # a form for a part of speech the learner dictionaries do not
@@ -480,7 +509,10 @@ def main():
 
             # taken from the wrong entry, confirmed by hand
             if WRONG_BY_HAND.get((word, kind)) == text.lower():
-                findings["wrong_entry"].append([word, kind, text, None])
+                # a real comparison with the wrong form keeps the comparison
+                fix = (f"{'more' if kind == 'comparative' else 'most'} {word}"
+                       if kind in ("comparative", "superlative") else None)
+                findings["wrong_entry"].append([word, kind, text, fix])
                 continue
 
             # a plural on a noun that has none

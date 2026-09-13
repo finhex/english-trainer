@@ -15,7 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 ///
 /// By default the words drawn are the first to use each field the data has,
 /// so every field is checked, plus a random 300. `CAMBRIDGE_ALL=1 flutter
-/// test test/cambridge_entry_test.dart` draws all 16,520.
+/// test test/cambridge_entry_test.dart` draws all 18,124.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -45,9 +45,9 @@ void main() {
     }
   }
 
-  test('all 16,520 words are there, and a word loads as the data has it',
+  test('all 18,124 words are there, and a word loads as the data has it',
       () async {
-    expect(data.length, 16520);
+    expect(data.length, 18124);
     for (final w in ["ma'am", "o'clock", 'aback', 'set']) {
       expect(await cambridge.entriesFor(w), data[w], reason: w);
     }

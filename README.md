@@ -39,7 +39,9 @@ CEFR-leveled A1–C2, fully offline. Each word shows:
 
 Word list built by auditing several learner-graded sources (CEFR-J, EFLLex,
 NGSL) so everyday words (banana, apron, astronaut…) are included, not just
-high-frequency ones.
+high-frequency ones - 18,472 words, the last 1,725 of them the words the
+Cambridge and diki dictionaries have that the list did not (bloodshed, cocky,
+attorney general, Africa), added by `vocab_pipeline/add_dictionary_words.py`.
 
 ---
 
@@ -121,7 +123,10 @@ dist/                   built APK / Windows zip
   allow that or any reuse: for personal use only, like the Cambridge data.
 - **Dictionary entries:** [FreeDict](https://freedict.org/) - the eng-eng,
   eng-rus and eng-pol editions, under the GNU FDL. The Polish word
-  translations in `assets/pl/words_pl.json` come from eng-pol 0.2.1.
+  translations in `assets/pl/words_pl.json` come from eng-pol 0.2.1; the
+  entries for the words added from Cambridge and diki use eng-rus 2025.11.23
+  and English Wiktionary via [kaikki.org](https://kaikki.org/) (CC BY-SA),
+  which also mended 3,896 etymologies that had shown only "Etymology tree.".
 - **IPA:** CMU Pronouncing Dictionary (via NLTK), ARPAbet → IPA.
 - **Russian translations:** English/Russian Wiktionary + DeepL API.
 
