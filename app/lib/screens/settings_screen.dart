@@ -20,19 +20,18 @@ class SettingsScreen extends StatelessWidget {
   };
 
   // "Yes" looks like the selected segment of the theme and text-size switches
-  // above it: the theme's soft secondary fill, its outline, a pill shape. "No"
+  // above it: the theme's soft secondary fill and a pill shape, without the outline. "No"
   // is a soft, light red rather than the pure screen red, which glares.
   static const _red = Color(0xFFE5645C);
 
   static Widget _dialogButton(
-          String label, Color color, Color text, VoidCallback onTap,
-          {BorderSide side = BorderSide.none}) =>
+          String label, Color color, Color text, VoidCallback onTap) =>
       FilledButton(
         style: FilledButton.styleFrom(
           backgroundColor: color,
           foregroundColor: text,
           minimumSize: const Size.fromHeight(56),
-          shape: StadiumBorder(side: side),
+          shape: const StadiumBorder(),
           textStyle: const TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
         ),
         onPressed: onTap,
@@ -59,9 +58,7 @@ class SettingsScreen extends StatelessWidget {
                     tr(lang, 'yes'),
                     Theme.of(dialog).colorScheme.secondaryContainer,
                     Theme.of(dialog).colorScheme.onSecondaryContainer,
-                    () => Navigator.of(dialog).pop(true),
-                    side: BorderSide(
-                        color: Theme.of(dialog).colorScheme.outline)),
+                    () => Navigator.of(dialog).pop(true)),
               ),
               const SizedBox(width: 12),
               Expanded(
