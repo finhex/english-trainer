@@ -12,7 +12,8 @@ class ThemeStore extends ChangeNotifier {
     return ThemeStore(prefs);
   }
 
-  String get name => _prefs.getString(_key) ?? 'system';
+  // Dark until the learner picks otherwise; a choice already saved is kept.
+  String get name => _prefs.getString(_key) ?? 'dark';
 
   ThemeMode get mode => switch (name) {
         'light' => ThemeMode.light,
