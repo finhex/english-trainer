@@ -62,15 +62,12 @@ HAND = {
     "appellee": "ответчик по апелляции",
     "misrule": "плохое управление",
     "pro se": "лично, без адвоката (в суде)",
-    # the last 20, which DeepL leaves as they are: abbreviations, law Latin,
-    # and names WordNet lists in lower case (its "neumann" is von Neumann)
+    # the last ones DeepL leaves as they are: abbreviations and law Latin
     "bos": "бык (зоол. род Bos)",
     "eff": "(эвфемизм) трахать",
     "acc": "Боевое авиационное командование ВВС США",
     "cps": "герц (циклов в секунду)",
-    "neumann": "фон Нейман (американский математик)",
     "dat": "цифровая аудиокассета (DAT)",
-    "orr": "Орр (канадский хоккеист)",
     "tut": "цокать языком (в знак неодобрения)",
     "pow": "военнопленный",
     "APB": "ориентировка для всех постов",

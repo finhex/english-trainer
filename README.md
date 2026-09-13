@@ -39,7 +39,7 @@ CEFR-leveled A1–C2, fully offline. Each word shows:
 
 Word list built by auditing several learner-graded sources (CEFR-J, EFLLex,
 NGSL) so everyday words (banana, apron, astronaut…) are included, not just
-high-frequency ones - 18,472 words, the last 1,725 of them the words the
+high-frequency ones - 18,455 words, the last 1,725 of them the words the
 Cambridge and diki dictionaries have that the list did not (bloodshed, cocky,
 attorney general, Africa), added by `vocab_pipeline/add_dictionary_words.py`.
 
