@@ -58,4 +58,39 @@ void main() {
     expect(locale.lang, 'pl');
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('a reset asks first, and "no" leaves the progress alone',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final stores = await tester.runAsync(() async => [
+          await LocaleStore.load(),
+          await ProgressStore.load(),
+          await WordsStore.load(),
+          await TextScaleStore.load(),
+          await ThemeStore.load(),
+        ]);
+    final words = stores![2] as WordsStore;
+    await tester.runAsync(() => words.setKnown('aback', true));
+    await tester.pumpWidget(MultiProvider(providers: [
+      ChangeNotifierProvider.value(value: stores[0] as LocaleStore),
+      ChangeNotifierProvider.value(value: stores[1] as ProgressStore),
+      ChangeNotifierProvider.value(value: words),
+      ChangeNotifierProvider.value(value: stores[3] as TextScaleStore),
+      ChangeNotifierProvider.value(value: stores[4] as ThemeStore),
+    ], child: const MaterialApp(home: SettingsScreen())));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Reset learned words'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsOneWidget);
+    await tester.tap(find.text('No'));
+    await tester.pumpAndSettle();
+    expect(words.isKnown('aback'), isTrue);
+
+    await tester.tap(find.text('Reset learned words'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Yes, reset'));
+    await tester.pumpAndSettle();
+    expect(words.isKnown('aback'), isFalse);
+  });
 }

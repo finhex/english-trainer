@@ -19,6 +19,34 @@ class SettingsScreen extends StatelessWidget {
     'pl': 'Polski',
   };
 
+  /// Asks before wiping progress: a reset cannot be undone, and the rows sit
+  /// where a stray tap lands. True only for an explicit yes.
+  static Future<bool> _confirm(BuildContext context, String lang,
+      String titleKey, String messageKey) async {
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text(tr(lang, titleKey)),
+        content: Text(tr(lang, messageKey)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialog).pop(false),
+            child: Text(tr(lang, 'no')),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(dialog).colorScheme.error,
+              foregroundColor: Theme.of(dialog).colorScheme.onError,
+            ),
+            onPressed: () => Navigator.of(dialog).pop(true),
+            child: Text(tr(lang, 'yes_reset')),
+          ),
+        ],
+      ),
+    );
+    return yes ?? false;
+  }
+
   @override
   Widget build(BuildContext context) {
     final progress = context.read<ProgressStore>();
@@ -142,6 +170,10 @@ class SettingsScreen extends StatelessWidget {
             title: Text(tr(lang, 'reset_grammar')),
             subtitle: Text(tr(lang, 'reset_grammar_sub')),
             onTap: () async {
+              if (!await _confirm(context, lang, 'reset_grammar',
+                  'confirm_reset_grammar')) {
+                return;
+              }
               await progress.reset();
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -154,6 +186,10 @@ class SettingsScreen extends StatelessWidget {
             title: Text(tr(lang, 'reset_words')),
             subtitle: Text(tr(lang, 'reset_words_sub')),
             onTap: () async {
+              if (!await _confirm(
+                  context, lang, 'reset_words', 'confirm_reset_words')) {
+                return;
+              }
               await words.reset();
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(

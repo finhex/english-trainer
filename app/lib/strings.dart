@@ -102,6 +102,16 @@ const Map<String, Map<String, String>> _s = {
   },
   'grammar_reset_done': {'en': 'Grammar progress reset.', 'ru': 'Прогресс сброшен.'},
   'words_reset_done': {'en': 'Learned words reset.', 'ru': 'Слова сброшены.'},
+  'confirm_reset_grammar': {
+    'en': 'Reset all grammar progress? Finished practices and unlocked lessons will be cleared. This cannot be undone.',
+    'ru': 'Сбросить весь прогресс по грамматике? Пройденные практики и открытые уроки будут очищены. Это нельзя отменить.'
+  },
+  'confirm_reset_words': {
+    'en': 'Reset all learned words? Every word marked as known will be cleared. This cannot be undone.',
+    'ru': 'Сбросить все выученные слова? Все слова, отмеченные как выученные, будут очищены. Это нельзя отменить.'
+  },
+  'yes_reset': {'en': 'Yes, reset', 'ru': 'Да, сбросить'},
+  'no': {'en': 'No', 'ru': 'Нет'},
   'language': {'en': 'Language', 'ru': 'Язык'},
   'theme': {'en': 'Theme', 'ru': 'Тема'},
   'theme_system': {'en': 'System', 'ru': 'Системная'},
