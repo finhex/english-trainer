@@ -1,0 +1,638 @@
+[
+ {
+  "lesson": "1",
+  "old": "podstawowych słów, <strong>50-60</strong> z których to czasowniki",
+  "new": "podstawowych słów, z których <strong>50-60</strong> to czasowniki",
+  "why": "word order: 'z których 50-60', not the Russian 'из которых' order"
+ },
+ {
+  "lesson": "1",
+  "old": "(Przychodziłem)",
+  "new": "(Przyszedłem)",
+  "why": "I came: one finished arrival, perfective"
+ },
+ {
+  "lesson": "1",
+  "old": "czasownika posiłkowego <b>do</b> + partykuła <b>not</b>",
+  "new": "czasownika posiłkowego <b>do</b> i partykuły <b>not</b>",
+  "why": "za pomocą ... partykuły (genitive)"
+ },
+ {
+  "lesson": "1",
+  "old": "</span> to do czasownika",
+  "new": "</span>, to do czasownika",
+  "why": "comma before the main clause"
+ },
+ {
+  "lesson": "1",
+  "old": "</span> to zamiast",
+  "new": "</span>, to zamiast",
+  "why": "comma before the main clause"
+ },
+ {
+  "lesson": "2",
+  "old": "Jak znać dziesiątki",
+  "new": "Jak poznać dziesiątki",
+  "why": "calque of 'как знать'"
+ },
+ {
+  "lesson": "2",
+  "old": "słowom na -<u>cja</u> / -<u>tion</u>",
+  "new": "słowa na -<u>cja</u> / -<u>tion</u>",
+  "why": "dative left from the Russian sentence"
+ },
+ {
+  "lesson": "2",
+  "old": "słowom na -<u>sja</u> i -<u>zja</u> / -<u>sion</u>",
+  "new": "słowa na -<u>sja</u> i -<u>zja</u> / -<u>sion</u>",
+  "why": "dative left from the Russian sentence"
+ },
+ {
+  "lesson": "2",
+  "old": "zaimki w dopełniaczu (kogo?)",
+  "new": "zaimki w bierniku (kogo?)",
+  "why": "'widzę cię' is the accusative"
+ },
+ {
+  "lesson": "3",
+  "old": "lub według innej wersji od słowa <b>that</b>",
+  "new": "lub, według innej wersji, słowa <b>that</b>",
+  "why": "'forma słowa ... lub słowa that'"
+ },
+ {
+  "lesson": "3",
+  "old": "those</b> - <i>tamte</i>",
+  "new": "those</b> - <i>tamci, tamte</i>",
+  "why": "masculine personal plural too"
+ },
+ {
+  "lesson": "4",
+  "old": "Kocham moją żonę.",
+  "new": "Kocham swoją żonę.",
+  "why": "reflexive possessive for the subject's own"
+ },
+ {
+  "lesson": "5",
+  "old": "Przepraszam; moja wina",
+  "new": "Przepraszam; proszę wybaczyć",
+  "why": "'moja wina' is 'my fault', not 'excuse me'"
+ },
+ {
+  "lesson": "6",
+  "old": "dłuższy</i> lub <i>bardziej długi</i>",
+  "new": "dłuższy</i> lub <i>bardziej interesujący</i>",
+  "why": "'bardziej długi' is not Polish"
+ },
+ {
+  "lesson": "6",
+  "old": "najdłuższy</i> lub <i>najdłuższy ze wszystkich</i>",
+  "new": "najdłuższy</i> lub <i>najbardziej interesujący</i>",
+  "why": "the analytic superlative, as the English 'most'"
+ },
+ {
+  "lesson": "6",
+  "old": "Those</b> - tamte",
+  "new": "Those</b> - tamci, tamte",
+  "why": "masculine personal plural too"
+ },
+ {
+  "lesson": "6",
+  "old": "Te bułeczki są smaczniejsze niż tamte (bułeczki).",
+  "new": "Te ciasteczka są smaczniejsze niż tamte (ciasteczka).",
+  "why": "cookies are ciasteczka"
+ },
+ {
+  "lesson": "7",
+  "old": "zarówno dopełnieniem rzeczownika",
+  "new": "zarówno określeniem rzeczownika",
+  "why": "a word before a noun is its określenie"
+ },
+ {
+  "lesson": "7",
+  "old": "Zwróć uwagę, <i>parametry czasu</i>",
+  "new": "Zwróć uwagę, że <i>parametry czasu</i>",
+  "why": "'zwróć uwagę, że'"
+ },
+ {
+  "lesson": "7",
+  "old": "<p>\nPrzy\n</p>\n",
+  "new": "",
+  "why": "an unfinished word in the source ('При'), no sentence"
+ },
+ {
+  "lesson": "8",
+  "old": "w dzień</span><br/>",
+  "new": "po południu</span><br/>",
+  "why": "the afternoon is 'po południu'"
+ },
+ {
+  "lesson": "8",
+  "old": "(<i>o</i> 9 godzinie)",
+  "new": "(<i>o</i> godzinie 9)",
+  "why": "Polish says 'o godzinie 9'"
+ },
+ {
+  "lesson": "8",
+  "old": "w 2006</span>",
+  "new": "w 2006 roku</span>",
+  "why": "a year takes 'roku'"
+ },
+ {
+  "lesson": "9",
+  "old": "W pierwszym przypadku <b>książka jest na stole</b> mamy",
+  "new": "W pierwszym przypadku (<b>książka jest na stole</b>) mamy",
+  "why": "the quoted phrase set off"
+ },
+ {
+  "lesson": "9",
+  "old": "W drugim przypadku <b>na stole (jest) książka</b> podkreślamy",
+  "new": "W drugim przypadku (<b>na stole (jest) książka</b>) podkreślamy",
+  "why": "the quoted phrase set off"
+ },
+ {
+  "lesson": "9",
+  "old": "Właśnie w tym przypadku <b>na stole (jest) książka</b> używa",
+  "new": "Właśnie w tym przypadku (<b>na stole (jest) książka</b>) używa",
+  "why": "the quoted phrase set off"
+ },
+ {
+  "lesson": "9",
+  "old": "jest już całkiem <b>określone</b> miejsce",
+  "new": "jest już całkiem <b>określonym</b> miejscem",
+  "why": "być + instrumental"
+ },
+ {
+  "lesson": "9",
+  "old": "Zobacz <b>Lekcja 3</b>",
+  "new": "Zobacz <b>lekcję 3</b>",
+  "why": "zobacz + accusative"
+ },
+ {
+  "lesson": "10",
+  "old": "Oni wbiegli <b>do</b> budynku.",
+  "new": "Oni wbiegli <b>do</b> domu.",
+  "why": "house is dom"
+ },
+ {
+  "lesson": "10",
+  "old": "Oni wybiegli <b>z</b> budynku.",
+  "new": "Oni wybiegli <b>z</b> domu.",
+  "why": "house is dom"
+ },
+ {
+  "lesson": "10",
+  "old": ">na naukę</span>",
+  "new": ">do szkoły</span>",
+  "why": "to school is 'do szkoły'"
+ },
+ {
+  "lesson": "11",
+  "old": "Mnie <b>trzeba</b> to zrobić.",
+  "new": "<b>Powinienem</b> to zrobić.",
+  "why": "'мне нужно' calque; should is 'powinienem'"
+ },
+ {
+  "lesson": "11",
+  "old": "Mnie <b>trzeba</b> omówić to z tobą.",
+  "new": "<b>Powinienem</b> omówić to z tobą.",
+  "why": "should is 'powinienem'"
+ },
+ {
+  "lesson": "11",
+  "old": "Mnie <b>trzeba</b> przeczytać tę książkę.",
+  "new": "<b>Powinienem</b> przeczytać tę książkę.",
+  "why": "should is 'powinienem'"
+ },
+ {
+  "lesson": "11",
+  "old": "słowem <b>trzeba</b>",
+  "new": "słowami <b>powinienem, trzeba</b>",
+  "why": "should is 'powinienem'"
+ },
+ {
+  "lesson": "11",
+  "old": "muszę</b> coś zrobić, ale nie jestem",
+  "new": "powinienem</b> coś zrobić, ale nie jestem",
+  "why": "should, not must"
+ },
+ {
+  "lesson": "12",
+  "old": "czasownika <b>to be</b> do którego",
+  "new": "czasownika <b>to be</b>, do którego",
+  "why": "comma before the relative clause"
+ },
+ {
+  "lesson": "12",
+  "old": "(o 3 godzinie, od 5 do 7)",
+  "new": "(o godzinie 3, od 5 do 7)",
+  "why": "'o godzinie 3'"
+ },
+ {
+  "lesson": "14",
+  "old": "Ja <b>zrobił</b> to.",
+  "new": "<b>Zrobiłem</b> to.",
+  "why": "first person: zrobiłem"
+ },
+ {
+  "lesson": "14",
+  "old": "On <b>pograł</b> w piłkę nożną.",
+  "new": "On <b>grał</b> w piłkę nożną.",
+  "why": "'pograł' is 'played for a while'"
+ },
+ {
+  "lesson": "14",
+  "old": "Ja <b>już zrobił</b> to.",
+  "new": "<b>Już</b> to <b>zrobiłem</b>.",
+  "why": "first person, Polish word order"
+ },
+ {
+  "lesson": "14",
+  "old": "Ja <b>jeszcze nie zrobił</b> to.",
+  "new": "<b>Jeszcze</b> tego <b>nie zrobiłem</b>.",
+  "why": "first person; genitive after negation"
+ },
+ {
+  "lesson": "14",
+  "old": "Ty <b>już zrobił</b> to?",
+  "new": "<b>Już</b> to <b>zrobiłeś</b>?",
+  "why": "second person: zrobiłeś"
+ },
+ {
+  "lesson": "16",
+  "old": "Całe światło w budynku zgasło.",
+  "new": "Wszystkie światła w budynku zgasły.",
+  "why": "all the lights"
+ },
+ {
+  "lesson": "16",
+  "old": "Wróć o trzy strony wstecz.",
+  "new": "Cofnij się o trzy strony.",
+  "why": "'wróć ... wstecz' says it twice"
+ },
+ {
+  "lesson": "16",
+  "old": "Ona prosiła go, żeby wrócił.",
+  "new": "Ona poprosiła go, żeby wrócił.",
+  "why": "one request: perfective"
+ },
+ {
+  "lesson": "16",
+  "old": "Rzuć swoją pracę i dołącz do firmy!",
+  "new": "Rzuć pracę i dołącz do imprezy!",
+  "why": "party here is a party, not a firm"
+ },
+ {
+  "lesson": "16",
+  "old": "z punktu</b> w którym",
+  "new": "z punktu</b>, w którym",
+  "why": "comma before the relative clause"
+ },
+ {
+  "lesson": "16",
+  "old": "do punktu</b> w którym",
+  "new": "do punktu</b>, w którym",
+  "why": "comma before the relative clause"
+ },
+ {
+  "lesson": "16",
+  "old": "opiekuję się moim młodszym bratem",
+  "new": "opiekuję się swoim młodszym bratem",
+  "why": "reflexive possessive"
+ },
+ {
+  "lesson": "17",
+  "old": "Ja <b>napisał</b> list.",
+  "new": "<b>Napisałem</b> list.",
+  "why": "first person: napisałem"
+ },
+ {
+  "lesson": "17",
+  "old": "Ja <b>nie czytał</b> tej książki.",
+  "new": "<b>Nie czytałem</b> tej książki.",
+  "why": "first person"
+ },
+ {
+  "lesson": "17",
+  "old": "Ja <b>nigdy nie widział</b> ten film.",
+  "new": "<b>Nigdy nie widziałem</b> tego filmu.",
+  "why": "first person; genitive after negation"
+ },
+ {
+  "lesson": "17",
+  "old": "niedawno, tymi dniami",
+  "new": "niedawno, w ostatnich dniach",
+  "why": "'на днях' calque"
+ },
+ {
+  "lesson": "17",
+  "old": "Ja <b>już zrobił</b> to.",
+  "new": "<b>Już</b> to <b>zrobiłem</b>.",
+  "why": "first person, Polish word order"
+ },
+ {
+  "lesson": "17",
+  "old": "Ja <b>jeszcze nie zrobił</b> to.",
+  "new": "<b>Jeszcze</b> tego <b>nie zrobiłem</b>.",
+  "why": "first person; genitive after negation"
+ },
+ {
+  "lesson": "17",
+  "old": "Ty <b>już zrobił</b> to?",
+  "new": "<b>Już</b> to <b>zrobiłeś</b>?",
+  "why": "second person"
+ },
+ {
+  "lesson": "18",
+  "old": "Ja (już) <b>napisał</b> list na 7 godzinę.",
+  "new": "(Już) <b>napisałem</b> list do godziny 7.",
+  "why": "first person; 'by 7' is 'do godziny 7'"
+ },
+ {
+  "lesson": "18",
+  "old": "«Na 7 godzinę miałem już ten list napisany»",
+  "new": "«Na godzinę 7 miałem już ten list napisany»",
+  "why": "'na godzinę 7'"
+ },
+ {
+  "lesson": "18",
+  "old": "do domu na 6 godzinę.",
+  "new": "do domu przed godziną 6.",
+  "why": "'by 6' is 'przed godziną 6'"
+ },
+ {
+  "lesson": "18",
+  "old": "Deszcz <b>skończył się</b> zanim",
+  "new": "Deszcz <b>skończył się</b>, zanim",
+  "why": "comma before 'zanim'"
+ },
+ {
+  "lesson": "19",
+  "old": "Ja (już) <b>napiszę</b> list na 7 godzinę.",
+  "new": "(Już) <b>napiszę</b> list do godziny 7.",
+  "why": "'by 7' is 'do godziny 7'"
+ },
+ {
+  "lesson": "19",
+  "old": "«Na 7 godzinę będę już miał ten list napisany»",
+  "new": "«Na godzinę 7 będę już miał ten list napisany»",
+  "why": "'na godzinę 7'"
+ },
+ {
+  "lesson": "19",
+  "old": "do domu na 6 godzinę.",
+  "new": "do domu przed godziną 6.",
+  "why": "'by 6' is 'przed godziną 6'"
+ },
+ {
+  "lesson": "19",
+  "old": "Nie <b>will have read</b>",
+  "new": "He <b>will have read</b>",
+  "why": "the English 'He' was typed in Cyrillic and translated as 'Nie'"
+ },
+ {
+  "lesson": "19",
+  "old": "przeczyta</b> książki, zanim",
+  "new": "przeczyta</b> książkę, zanim",
+  "why": "the book: accusative singular"
+ },
+ {
+  "lesson": "20",
+  "old": "Ja <b>napisał</b> list.",
+  "new": "<b>Napisałem</b> list.",
+  "why": "first person"
+ },
+ {
+  "lesson": "20",
+  "old": "Ja <b>nie czytał</b> tej książki.",
+  "new": "<b>Nie czytałem</b> tej książki.",
+  "why": "first person"
+ },
+ {
+  "lesson": "20",
+  "old": "Ja <b>nigdy nie widział</b> ten film.",
+  "new": "<b>Nigdy nie widziałem</b> tego filmu.",
+  "why": "first person; genitive after negation"
+ },
+ {
+  "lesson": "20",
+  "old": "niedawno, tymi dniami",
+  "new": "niedawno, w ostatnich dniach",
+  "why": "'на днях' calque"
+ },
+ {
+  "lesson": "20",
+  "old": "Ja (już) <b>napisał</b> list na 7 godzinę.",
+  "new": "(Już) <b>napisałem</b> list do godziny 7.",
+  "why": "first person; 'do godziny 7'"
+ },
+ {
+  "lesson": "20",
+  "old": "«Na 7 godzinę miałem już ten list napisany»",
+  "new": "«Na godzinę 7 miałem już ten list napisany»",
+  "why": "'na godzinę 7'"
+ },
+ {
+  "lesson": "20",
+  "old": "Ja (już) <b>napiszę</b> list na 7 godzinę.",
+  "new": "(Już) <b>napiszę</b> list do godziny 7.",
+  "why": "'do godziny 7'"
+ },
+ {
+  "lesson": "20",
+  "old": "«Na 7 godzinę będę już miał ten list napisany»",
+  "new": "«Na godzinę 7 będę już miał ten list napisany»",
+  "why": "'na godzinę 7'"
+ },
+ {
+  "lesson": "20",
+  "old": "do domu na 6 godzinę.",
+  "new": "do domu przed godziną 6.",
+  "why": "'przed godziną 6'"
+ },
+ {
+  "lesson": "20",
+  "old": "Deszcz <b>skończył się</b> zanim",
+  "new": "Deszcz <b>skończył się</b>, zanim",
+  "why": "comma before 'zanim'"
+ },
+ {
+  "lesson": "20",
+  "old": "Nie <b>will have read</b>",
+  "new": "He <b>will have read</b>",
+  "why": "English 'He' translated as 'Nie'"
+ },
+ {
+  "lesson": "20",
+  "old": "przeczyta</b> książki, zanim",
+  "new": "przeczyta</b> książkę, zanim",
+  "why": "accusative singular"
+ },
+ {
+  "lesson": "21",
+  "old": "tutaj (już) trzy lata.",
+  "new": "tutaj (już) od trzech lat.",
+  "why": "for three years: 'od trzech lat'"
+ },
+ {
+  "lesson": "21",
+  "old": "w Moskwie pięć lat?",
+  "new": "w Moskwie od pięciu lat?",
+  "why": "'od pięciu lat'"
+ },
+ {
+  "lesson": "22",
+  "old": "Ja <b>czytał</b> tę książkę od 3 godziny",
+  "new": "<b>Czytałem</b> tę książkę od godziny 3",
+  "why": "first person; 'od godziny 3'"
+ },
+ {
+  "lesson": "22",
+  "old": "Nie <b>had not been",
+  "new": "He <b>had not been",
+  "why": "English 'He' translated as 'Nie'"
+ },
+ {
+  "lesson": "22",
+  "old": "Ty <b>czekał</b> tam ponad dwie godziny, aż",
+  "new": "<b>Czekałeś</b> tam ponad dwie godziny, zanim",
+  "why": "second person; 'zanim'"
+ },
+ {
+  "lesson": "23",
+  "old": "przed podmiotem</b>",
+  "new": "przed podmiot</b>",
+  "why": "movement: przed + accusative"
+ },
+ {
+  "lesson": "24",
+  "old": "tutaj (już) trzy lata.",
+  "new": "tutaj (już) od trzech lat.",
+  "why": "'od trzech lat'"
+ },
+ {
+  "lesson": "24",
+  "old": "w Moskwie pięć lat?",
+  "new": "w Moskwie od pięciu lat?",
+  "why": "'od pięciu lat'"
+ },
+ {
+  "lesson": "24",
+  "old": "Ja <b>czytał</b> tę książkę od 3 godziny",
+  "new": "<b>Czytałem</b> tę książkę od godziny 3",
+  "why": "first person"
+ },
+ {
+  "lesson": "24",
+  "old": "Nie <b>had not been",
+  "new": "He <b>had not been",
+  "why": "English 'He' translated as 'Nie'"
+ },
+ {
+  "lesson": "24",
+  "old": "Ty <b>czekał</b> tam ponad dwie godziny, aż",
+  "new": "<b>Czekałeś</b> tam ponad dwie godziny, zanim",
+  "why": "second person"
+ },
+ {
+  "lesson": "24",
+  "old": "przed podmiotem</b>",
+  "new": "przed podmiot</b>",
+  "why": "przed + accusative"
+ },
+ {
+  "lesson": "25",
+  "old": "Kobieta, <b>czekająca</b> w samochodzie, dzwoniła",
+  "new": "Kobieta <b>czekająca</b> w samochodzie dzwoniła",
+  "why": "a defining participle takes no commas"
+ },
+ {
+  "lesson": "27",
+  "old": "Zdrzemnąwszy się</b> kontynuował",
+  "new": "Zdrzemnąwszy się</b>, kontynuował",
+  "why": "comma after the participle phrase"
+ },
+ {
+  "lesson": "27",
+  "old": "Pożegnawszy się</b> wyszedł",
+  "new": "Pożegnawszy się</b>, wyszedł",
+  "why": "comma after the participle phrase"
+ },
+ {
+  "lesson": "27",
+  "old": "Po tym jak",
+  "new": "Po tym, jak",
+  "why": "'po tym, jak'"
+ },
+ {
+  "lesson": "28",
+  "old": "Kobieta, <b>czekająca</b> w samochodzie, dzwoniła",
+  "new": "Kobieta <b>czekająca</b> w samochodzie dzwoniła",
+  "why": "no commas"
+ },
+ {
+  "lesson": "28",
+  "old": "Zdrzemnąwszy się</b> kontynuował",
+  "new": "Zdrzemnąwszy się</b>, kontynuował",
+  "why": "comma"
+ },
+ {
+  "lesson": "28",
+  "old": "Pożegnawszy się</b> wyszedł",
+  "new": "Pożegnawszy się</b>, wyszedł",
+  "why": "comma"
+ },
+ {
+  "lesson": "28",
+  "old": "Po tym jak",
+  "new": "Po tym, jak",
+  "why": "'po tym, jak'"
+ },
+ {
+  "lesson": "29",
+  "old": "Nie <b>is followed</b>",
+  "new": "He <b>is followed</b>",
+  "why": "English 'He' translated as 'Nie'"
+ },
+ {
+  "lesson": "29",
+  "old": "List <b>jest napisana</b> długopisem.",
+  "new": "List <b>jest napisany</b> długopisem.",
+  "why": "list is masculine"
+ },
+ {
+  "lesson": "30",
+  "old": "o 3 godzinie.",
+  "new": "o godzinie 3.",
+  "why": "'o godzinie 3'"
+ },
+ {
+  "lesson": "31",
+  "old": "Mój dom <b>już się zbudował</b> do zeszłego roku.",
+  "new": "Mój dom <b>zbudowano już</b> do zeszłego roku.",
+  "why": "a house cannot build itself; the impersonal -no form"
+ },
+ {
+  "lesson": "31",
+  "old": "czasownikiem dokonanym z końcówką <b>-się</b>",
+  "new": "czasownikiem dokonanym w formie bezosobowej na <b>-no</b>",
+  "why": "the example is now the -no form"
+ },
+ {
+  "lesson": "31",
+  "old": "(zbuduje się, zbudowało się)",
+  "new": "(zbudowano)",
+  "why": "the -no form"
+ },
+ {
+  "lesson": "32",
+  "old": "Nie <b>is followed</b>",
+  "new": "He <b>is followed</b>",
+  "why": "English 'He' translated as 'Nie'"
+ },
+ {
+  "lesson": "32",
+  "old": "List <b>jest napisana</b> długopisem.",
+  "new": "List <b>jest napisany</b> długopisem.",
+  "why": "list is masculine"
+ }
+]

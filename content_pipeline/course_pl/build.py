@@ -18,7 +18,7 @@ text.
 Re-runnable: anything still missing a translation is simply left out, and the
 app falls back to English for it.
 """
-import json, re
+import json, re, sys
 from pathlib import Path
 
 HERE = Path(__file__).parent
@@ -88,6 +88,7 @@ def main():
     # ("то мы должны использовать"). The string table is shared, so the few
     # cases that clash are settled per lesson here.
     overrides = load("overrides.json")
+    html_fixes = json.loads((HERE / "html_fixes.json").read_text()) if (HERE / "html_fixes.json").exists() else []
     prompts_tr = load("prompts.json")
     words_tr = load("words.json")
 
@@ -114,6 +115,19 @@ def main():
         ru_sub = l.get("subtitleRu") or ""
         if lessons_tr.get(ru_sub):
             entry["subtitle"] = lessons_tr[ru_sub]
+        # Corrections the string table cannot make: a sentence split across
+        # tags ("Ja <b>zrobił</b> to." is "<b>Zrobiłem</b> to."), a word that
+        # changes with its lesson, the English "He" the source typed in
+        # Cyrillic and the table turned into "Nie". Each must still be there
+        # to fix, in both themes, so a rebuilt source cannot drop one quietly.
+        for fix in html_fixes:
+            if fix["lesson"] != str(no):
+                continue
+            for dst in ("light", "dark"):
+                html = "\n".join(entry.get(dst) or [])
+                if fix["old"] not in html:
+                    sys.exit(f"lesson {no} {dst}: fix no longer applies: {fix['old']!r}")
+                entry[dst] = [part.replace(fix["old"], fix["new"]) for part in entry[dst]]
         # only ship a lesson once its text is actually Polish, so a learner
         # never meets a half-Russian page; the app shows English until then
         text = "".join(entry.get("light") or [])
