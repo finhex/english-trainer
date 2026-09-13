@@ -28,10 +28,9 @@ class SettingsScreen extends StatelessWidget {
       builder: (dialog) => AlertDialog(
         title: Text(tr(lang, titleKey)),
         content: Text(tr(lang, messageKey)),
-        // "No" is the wide, tall, filled button: it is the safe answer, so it
-        // is the one a quick tap should land on. "Yes" is a real button too,
-        // but narrower and marked as the dangerous one - a red border on a
-        // light red ground.
+        // "No" is the wide, tall, filled red button: it is the safe answer, so
+        // it is the one a quick tap should land on. "Yes" is a real button
+        // too, narrower, blue with a blue border.
         actions: [
           Row(
             children: [
@@ -41,11 +40,11 @@ class SettingsScreen extends StatelessWidget {
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size.fromHeight(48),
                     foregroundColor:
-                        Theme.of(dialog).colorScheme.onErrorContainer,
+                        Theme.of(dialog).colorScheme.onPrimaryContainer,
                     backgroundColor:
-                        Theme.of(dialog).colorScheme.errorContainer,
+                        Theme.of(dialog).colorScheme.primaryContainer,
                     side: BorderSide(
-                        color: Theme.of(dialog).colorScheme.error, width: 1.5),
+                        color: Theme.of(dialog).colorScheme.primary, width: 1.5),
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                   ),
                   onPressed: () => Navigator.of(dialog).pop(true),
@@ -59,6 +58,8 @@ class SettingsScreen extends StatelessWidget {
                 child: FilledButton(
                   style: FilledButton.styleFrom(
                     minimumSize: const Size.fromHeight(56),
+                    backgroundColor: Theme.of(dialog).colorScheme.error,
+                    foregroundColor: Theme.of(dialog).colorScheme.onError,
                     textStyle: const TextStyle(
                         fontSize: 18, fontWeight: FontWeight.w700),
                   ),
