@@ -28,18 +28,24 @@ class SettingsScreen extends StatelessWidget {
       builder: (dialog) => AlertDialog(
         title: Text(tr(lang, titleKey)),
         content: Text(tr(lang, messageKey)),
+        // "No" is the big, filled button: it is the safe answer, so it is
+        // the one a quick tap should land on. "Yes" stays a plain red link.
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(dialog).pop(false),
-            child: Text(tr(lang, 'no')),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(dialog).colorScheme.error,
-              foregroundColor: Theme.of(dialog).colorScheme.onError,
+            style: TextButton.styleFrom(
+              foregroundColor: Theme.of(dialog).colorScheme.error,
             ),
             onPressed: () => Navigator.of(dialog).pop(true),
             child: Text(tr(lang, 'yes_reset')),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(96, 44),
+              textStyle: const TextStyle(
+                  fontSize: 16, fontWeight: FontWeight.w600),
+            ),
+            onPressed: () => Navigator.of(dialog).pop(false),
+            child: Text(tr(lang, 'no')),
           ),
         ],
       ),
