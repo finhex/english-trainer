@@ -634,5 +634,17 @@
   "old": "List <b>jest napisana</b> długopisem.",
   "new": "List <b>jest napisany</b> długopisem.",
   "why": "list is masculine"
+ },
+ {
+  "lesson": "5",
+  "old": "Niezupełnie po polsku, za to dosłownie tłumaczy się na angielski:",
+  "new": "Brzmi to mniej naturalnie, za to dosłownie tłumaczy się na angielski:",
+  "why": "'Uczę się, by zostać lekarzem' is good Polish; the Russian 'not quite Russian' remark does not carry over, only that it is less natural"
+ },
+ {
+  "lesson": "5",
+  "old": "Oni będą uczyć się na lekarzy.",
+  "new": "Oni będą się uczyć na lekarzy.",
+  "why": "'się' before the infinitive after 'będą', as in the practice"
  }
 ]

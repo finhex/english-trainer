@@ -2,7 +2,7 @@
 """
 Word-level Russian, with DeepL, for the words no dictionary translates.
 
-    vocab_pipeline/.venv/bin/python vocab_pipeline/ru/translate_words.py
+    vocab_pipeline/.venv/bin/python vocab_pipeline/ru/translate_words.py [--hand]
 
 Wiktionary, FreeDict and MUSE gave the words added from Cambridge and diki
 their Russian where they had it; 490 were left with none ("aberrance",
@@ -62,6 +62,28 @@ HAND = {
     "appellee": "ответчик по апелляции",
     "misrule": "плохое управление",
     "pro se": "лично, без адвоката (в суде)",
+    # the last 20, which DeepL leaves as they are: abbreviations, law Latin,
+    # and names WordNet lists in lower case (its "neumann" is von Neumann)
+    "bos": "бык (зоол. род Bos)",
+    "eff": "(эвфемизм) трахать",
+    "acc": "Боевое авиационное командование ВВС США",
+    "cps": "герц (циклов в секунду)",
+    "neumann": "фон Нейман (американский математик)",
+    "dat": "цифровая аудиокассета (DAT)",
+    "orr": "Орр (канадский хоккеист)",
+    "tut": "цокать языком (в знак неодобрения)",
+    "pow": "военнопленный",
+    "APB": "ориентировка для всех постов",
+    "PAC": "комитет политических действий",
+    "amicus curiae": "«друг суда», независимый консультант суда",
+    "de novo": "заново, с самого начала",
+    "ex parte": "в одностороннем порядке",
+    "malum prohibitum": "деяние, запрещённое законом, но не дурное само по себе",
+    "nolo contendere": "заявление «не оспариваю обвинение»",
+    "per curiam": "от имени всего суда",
+    "skyjack": "угонять самолёт",
+    "ultra vires": "с превышением полномочий",
+    "voir dire": "предварительный опрос присяжных",
 }
 
 
@@ -70,9 +92,10 @@ def main():
     overlay = json.loads((ASSETS / "word_ru.json").read_text(encoding="utf-8"))
     todo = [w for w in words_doc["words"] if not w["ru"] and not overlay.get(w["word"])]
     print(f"words without Russian: {len(todo)}")
-    key = get_key()
     got = {}
-    for i in range(0, len(todo), 45):
+    # --hand applies only the hand-written table, without calling DeepL
+    key = None if "--hand" in sys.argv else get_key()
+    for i in range(0, len(todo) if key else 0, 45):
         batch = [w["word"] for w in todo[i:i + 45]]
         for src, ru in zip(batch, translate_batch(endpoint(key), key, batch)):
             ru = ru.strip()
