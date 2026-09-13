@@ -19,20 +19,20 @@ class SettingsScreen extends StatelessWidget {
     'pl': 'Polski',
   };
 
-  // "Yes" wears the app's own button blue: no colour of its own, so the
-  // theme gives it the same colours as the first "No" of this dialog and every
-  // other filled button, light or dark. "No" is a soft, light red rather than
-  // the pure screen red, which glares.
+  // "Yes" looks like the selected segment of the theme and text-size switches
+  // above it: the theme's soft secondary fill, its outline, a pill shape. "No"
+  // is a soft, light red rather than the pure screen red, which glares.
   static const _red = Color(0xFFE5645C);
 
   static Widget _dialogButton(
-          String label, Color? color, Color? text, VoidCallback onTap) =>
+          String label, Color color, Color text, VoidCallback onTap,
+          {BorderSide side = BorderSide.none}) =>
       FilledButton(
         style: FilledButton.styleFrom(
           backgroundColor: color,
           foregroundColor: text,
           minimumSize: const Size.fromHeight(56),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          shape: StadiumBorder(side: side),
           textStyle: const TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
         ),
         onPressed: onTap,
@@ -56,8 +56,12 @@ class SettingsScreen extends StatelessWidget {
             children: [
               Expanded(
                 child: _dialogButton(
-                    tr(lang, 'yes'), null, null,
-                    () => Navigator.of(dialog).pop(true)),
+                    tr(lang, 'yes'),
+                    Theme.of(dialog).colorScheme.secondaryContainer,
+                    Theme.of(dialog).colorScheme.onSecondaryContainer,
+                    () => Navigator.of(dialog).pop(true),
+                    side: BorderSide(
+                        color: Theme.of(dialog).colorScheme.outline)),
               ),
               const SizedBox(width: 12),
               Expanded(
