@@ -16588,6 +16588,15 @@
   ]
  ],
  [
+  "charismatic",
+  "plural",
+  "charismatics",
+  [
+   "adj",
+   "noun"
+  ]
+ ],
+ [
   "chilling",
   "plural",
   "chillings",
@@ -24126,6 +24135,15 @@
   ]
  ],
  [
+  "brunette",
+  "plural",
+  "brunettes",
+  [
+   "adj",
+   "noun"
+  ]
+ ],
+ [
   "bubbly",
   "plural",
   "bubblies",
@@ -24727,6 +24745,14 @@
   ]
  ],
  [
+  "defense attorney",
+  "plural",
+  "defense attorneys",
+  [
+   "noun"
+  ]
+ ],
+ [
   "demeanour",
   "plural",
   "demeanours",
@@ -24786,6 +24812,14 @@
   "dexterity",
   "plural",
   "dexterities",
+  [
+   "noun"
+  ]
+ ],
+ [
+  "dimness",
+  "plural",
+  "dimnesses",
   [
    "noun"
   ]
@@ -25192,6 +25226,22 @@
   "fire-extinguishers",
   [
    "noun"
+  ]
+ ],
+ [
+  "fixedly",
+  "comparative",
+  "more fixedly",
+  [
+   "adv"
+  ]
+ ],
+ [
+  "fixedly",
+  "superlative",
+  "most fixedly",
+  [
+   "adv"
   ]
  ],
  [
@@ -25663,6 +25713,24 @@
   ]
  ],
  [
+  "impure",
+  "comparative",
+  "more impure",
+  [
+   "adj",
+   "verb"
+  ]
+ ],
+ [
+  "impure",
+  "superlative",
+  "most impure",
+  [
+   "adj",
+   "verb"
+  ]
+ ],
+ [
   "inaptitude",
   "plural",
   "inaptitudes",
@@ -25724,6 +25792,14 @@
   "most inexpedient",
   [
    "adj"
+  ]
+ ],
+ [
+  "insecurity",
+  "plural",
+  "insecurities",
+  [
+   "noun"
   ]
  ],
  [
@@ -26739,6 +26815,24 @@
   ]
  ],
  [
+  "piggy",
+  "comparative",
+  "piggier",
+  [
+   "adj",
+   "noun"
+  ]
+ ],
+ [
+  "piggy",
+  "superlative",
+  "piggiest",
+  [
+   "adj",
+   "noun"
+  ]
+ ],
+ [
   "pine cone",
   "plural",
   "pine cones",
@@ -26768,6 +26862,14 @@
   "plagiarized",
   [
    "verb"
+  ]
+ ],
+ [
+  "plaice",
+  "plural",
+  "plaice",
+  [
+   "noun"
   ]
  ],
  [
@@ -27093,6 +27195,30 @@
   "realpolitiks",
   [
    "noun"
+  ]
+ ],
+ [
+  "reapportionment",
+  "plural",
+  "reapportionments",
+  [
+   "noun"
+  ]
+ ],
+ [
+  "reconnect",
+  "present_3s",
+  "reconnects",
+  [
+   "verb"
+  ]
+ ],
+ [
+  "reconnect",
+  "past",
+  "reconnected",
+  [
+   "verb"
   ]
  ],
  [
@@ -27529,6 +27655,14 @@
   "summary judgment",
   "plural",
   "summary judgments",
+  [
+   "noun"
+  ]
+ ],
+ [
+  "sustainability",
+  "plural",
+  "sustainabilities",
   [
    "noun"
   ]

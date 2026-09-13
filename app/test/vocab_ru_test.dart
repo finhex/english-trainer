@@ -17,7 +17,8 @@ void main() {
   });
 
   test('every word parses and 99% carry a Russian translation', () {
-    expect(words.length, 10000);
+    // 10,004 once; 18,472 since the words the dictionaries added
+    expect(words.length, greaterThan(18000));
     final withRu = words.where((w) => w.ru.isNotEmpty).length;
     expect(withRu / words.length, greaterThan(0.98));
   });

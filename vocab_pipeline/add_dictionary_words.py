@@ -175,6 +175,44 @@ def frequency_levels():
 
 # ---- one word ---------------------------------------------------------------
 
+# set phrases neither dictionary marks with a part of speech
+HAND_POS = {"dismissal with prejudice": ["noun"], "dog-collar": ["noun"],
+            "per curiam": ["adjective"], "proof of claim": ["noun"],
+            "text-message": ["verb"], "one-party state": ["noun"]}
+
+DIKI_POS = {"rzeczownik": "noun", "nazwa własna": "noun", "czasownik": "verb",
+            "phrasal verb": "verb", "przymiotnik": "adjective", "przysłówek": "adverb",
+            "idiom": "idiom", "przyimek": "preposition", "spójnik": "conjunction",
+            "zaimek": "pronoun", "określnik": "determiner", "wykrzyknik": "exclamation"}
+
+
+def dictionary_pos(dicts, sections, word):
+    """Parts of speech Cambridge, then diki, give the word - for a set phrase
+    ("bankruptcy court", "behind bars") no WordNet or Wiktionary entry has."""
+    out = []
+    for d in dicts:
+        for e in d.get("entries", []):
+            if e.get("headword", "").lower() != word.lower():
+                continue
+            names = e.get("pos") if isinstance(e.get("pos"), list) else [e.get("pos")]
+            for n in names:
+                for part in (n or "").split(", "):
+                    part = "verb" if part == "phrasal verb" else part
+                    if part and part not in out:
+                        out.append(part)
+    if not out:
+        for s in sections:
+            if s.get("direction") != "en-pl":
+                continue
+            for e in s.get("entries", []):
+                if word.lower() in [h.get("headword", "").lower() for h in e.get("headwords", [])]:
+                    for part in e.get("partsOfSpeech", []):
+                        p = DIKI_POS.get(part.get("pos"))
+                        if p and p not in out:
+                            out.append(p)
+    return out
+
+
 def cambridge_level(dicts, word):
     levels = [CEFR[d["cefr"]]
               for dic in dicts if dic.get("source") in ("cald4", "cald4-us", "cacd")
@@ -351,6 +389,9 @@ def main():
                 p = APP_POS.get(e.get("pos", ""))
                 if p and p not in pos:
                     pos.append(p)
+        if not pos:
+            pos = dictionary_pos(cam.get(word, []), diki.get(word, []), word)
+        pos = [p for p in (HAND_POS.get(word) or pos) if p != "collocation"] or ["noun"]
         level = (cambridge_level(cam.get(word, []), word) or graded(word)
                  or by_frequency(word)
                  or POPULARITY_LEVEL.get(diki_popularity(diki.get(word, []), word)) or 6)

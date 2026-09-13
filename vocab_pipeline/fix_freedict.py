@@ -113,7 +113,9 @@ def main():
         for region, value in list((entry.get("ipa") or {}).items()):
             clean = re.sub(r"/?<[^>]*>", "", value)
             # a broad transcription run into a narrow one: "twɛlf/ [tʰw̥ɛɫʷf]"
-            clean = re.sub(r"/\s*\[.*$", "", clean).strip("/ ")
+            clean = re.sub(r"/\s*\[.*$", "", clean)
+            # template leftovers after a ">": "ˈbeɪ.sɪs>>", "ˈpɹɪnɪŋ> in fast speech>"
+            clean = re.split(r"[<>]", clean)[0].strip("/ ")
             if clean != value:
                 count["IPA markup"] += 1
                 entry["ipa"][region] = clean
