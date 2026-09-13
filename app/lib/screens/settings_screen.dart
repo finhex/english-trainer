@@ -28,24 +28,45 @@ class SettingsScreen extends StatelessWidget {
       builder: (dialog) => AlertDialog(
         title: Text(tr(lang, titleKey)),
         content: Text(tr(lang, messageKey)),
-        // "No" is the big, filled button: it is the safe answer, so it is
-        // the one a quick tap should land on. "Yes" stays a plain red link.
+        // "No" is the wide, tall, filled button: it is the safe answer, so it
+        // is the one a quick tap should land on. "Yes" is a real button too,
+        // but narrower and marked as the dangerous one - a red border on a
+        // light red ground.
         actions: [
-          TextButton(
-            style: TextButton.styleFrom(
-              foregroundColor: Theme.of(dialog).colorScheme.error,
-            ),
-            onPressed: () => Navigator.of(dialog).pop(true),
-            child: Text(tr(lang, 'yes_reset')),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              minimumSize: const Size(96, 44),
-              textStyle: const TextStyle(
-                  fontSize: 16, fontWeight: FontWeight.w600),
-            ),
-            onPressed: () => Navigator.of(dialog).pop(false),
-            child: Text(tr(lang, 'no')),
+          Row(
+            children: [
+              Expanded(
+                flex: 2,
+                child: OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                    foregroundColor:
+                        Theme.of(dialog).colorScheme.onErrorContainer,
+                    backgroundColor:
+                        Theme.of(dialog).colorScheme.errorContainer,
+                    side: BorderSide(
+                        color: Theme.of(dialog).colorScheme.error, width: 1.5),
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                  ),
+                  onPressed: () => Navigator.of(dialog).pop(true),
+                  child: Text(tr(lang, 'yes_reset'),
+                      textAlign: TextAlign.center),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                flex: 3,
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(56),
+                    textStyle: const TextStyle(
+                        fontSize: 18, fontWeight: FontWeight.w700),
+                  ),
+                  onPressed: () => Navigator.of(dialog).pop(false),
+                  child: Text(tr(lang, 'no')),
+                ),
+              ),
+            ],
           ),
         ],
       ),
