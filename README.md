@@ -1,99 +1,197 @@
 # English Trainer
 
-An **offline**, bilingual (English / Русский) app for learning English **grammar**
-and **vocabulary**. No account, no internet, no ads — everything is bundled.
+An **offline** app for learning English grammar and vocabulary, in **English,
+Русский and Polski**. No account, no internet, no ads: everything is bundled.
 
-Built with Flutter. Runs on **Android**, **Windows**, and **Linux** (iOS is
-possible but needs an Apple account — see below).
+Built with Flutter. Runs on **Android**, **Windows** and **Linux**.
+
+> **This repo is private, and builds are for personal use only.** It bundles
+> the Cambridge dictionaries, the diki.pl dictionary and a third-party course,
+> none of which is licensed to this project. See [Content sources](#content-sources).
 
 ---
 
 ## What's inside
 
-### 📚 Grammar book — 320 chapters
-A reference to read, not to drill:
-- **263 lessons**, ordered A1 → C2
-- **57 reference guides** (phonetics, spelling, punctuation, study skills)
-- **10 appendices**
-- Every chapter available in **English and Russian** (100% translated)
+The app has four tabs: **Lessons**, **Vocabulary**, **Book** and **Settings**.
 
-### 🎓 Course — 32 lessons
-A guided course with **11,504 practice sentences**, by the makers of the
-«1st English» app (see [Content sources](#content-sources) — this part is not
-original to this project). Each lesson is
-*build the sentence* — tap the words into the right order — and carries the
-original lesson pages, styled for light and dark themes.
+### 🎓 Course: 32 lessons, 11,504 practice sentences
+A guided course by the makers of the «1st English» app (not original to this
+project, see [Content sources](#content-sources)). Each lesson has:
 
-### 🌍 Languages
-Interface, course lessons and practice prompts in **English, Русский and
-Polski**. The Polish layer is a separate, removable pack in
-`app/assets/pl/`; Polish learners read the grammar book in English.
+- the original lesson pages, styled for the light and dark themes, in
+  Russian, English or Polish
+- **Build the phrase**: pick the right word for each slot, from a prompt in
+  your language
+- **Translate from English**: the same sentences reversed, building your
+  language's sentence from its words
 
-### 🔤 Vocabulary — 14,283 words
-CEFR-leveled A1–C2, fully offline. Each word shows:
-- **Russian translation** (99% coverage)
-- **IPA transcription** (e.g. water → /ˈwɔtɚ/) for ~13.4k words
-- **Dictionary meanings** grouped by part of speech, with example sentences
-- **Russian for every definition and example**
-- **Pronunciation** (text-to-speech) and a "mark as known" tracker
+The prompts are in Russian (10,151 distinct sentences) or Polish. Every Polish
+sentence was read through by hand, and a few hundred were corrected.
 
-Word list built by auditing several learner-graded sources (CEFR-J, EFLLex,
-NGSL) so everyday words (banana, apron, astronaut…) are included, not just
-high-frequency ones - 18,455 words, the last 1,725 of them the words the
-Cambridge and diki dictionaries have that the list did not (bloodshed, cocky,
-attorney general, Africa), added by `vocab_pipeline/add_dictionary_words.py`.
+### 📚 Book: 322 chapters
+A grammar and phonetics reference to read, not to drill, in **English and
+Russian** (Polish learners read it in English):
+
+- **263 grammar chapters**, A1 → C2
+- **47 reference guides**: phonetics, spelling, punctuation, parsing, common
+  mistakes, listening
+- **12 appendices**
+
+### 🔤 Vocabulary: 18,455 words
+CEFR-levelled: A1 1,504 · A2 2,150 · B1 3,163 · B2 4,459 · C1 4,640 · C2 2,539.
+
+Browse by level or the *Essential words* list, search, hide the words you
+know, or page through **random words**. Each word page has:
+
+- **Russian translation** for every word, and **Polish** for 11,921 of them
+- **IPA**, British and American, for 17,540 words, and **pronunciation** by
+  text-to-speech
+- word forms, irregular verbs, etymology, synonyms and common pairings
+- **four dictionaries**, all available on every page:
+
+| Dictionary | Words | What it gives |
+|---|---|---|
+| **Cambridge** | 18,123 | Advanced Learner's, Academic Content and Business English dictionaries: senses, CEFR levels, grammar, examples, word family, collocations |
+| **Diki** | 18,383 | the diki.pl English-Polish dictionary: translations, collocations, conjugation, example sentences |
+| **WordNet** | 18,235 | 49,043 senses, with Russian for 37,324 definitions and 21,038 examples |
+| **FreeDict** | 18,406 | Wiktionary-based entries: senses, Russian, synonyms, forms, etymology |
+
+A dictionary that does not have the word says so. Loading is instant: each
+dictionary is split into 256 small files, and in random mode the next word
+is loaded before you press *Next word*.
+
+### ⚙️ Settings
+Interface language (English, Русский, Polski), theme (dark by default, light
+or system), text size, and resetting grammar progress or learned words
+(asks first).
 
 ---
 
-## Get it / run it
+## Get it
 
-| Platform | How |
-|---|---|
-| **Android** | Install `dist/english_trainer.apk` |
-| **Windows** | Unzip `dist/EnglishTrainer-Windows.zip` → double-click `english_trainer.exe` (portable, no install) |
-| **Linux** | `app/build/linux/x64/release/bundle/english_trainer` |
+Builds are not in the repo (`dist/` is git-ignored); make them as below.
 
-### Build from source
+| Platform | Build | Run |
+|---|---|---|
+| **Android** | `flutter build apk --release` | install `dist/english_trainer.apk` (≈104 MB) |
+| **Linux** | `flutter build linux --release` | `app/build/linux/x64/release/bundle/english_trainer`, or unzip `dist/english_trainer-linux.zip` |
+| **Windows** | GitHub Actions, on every push to `main` | download *EnglishTrainer-Windows* from the run's **Artifacts**, unzip, double-click `english_trainer.exe` (portable) |
+
 ```bash
 cd app
 flutter pub get
-flutter build apk     --release   # Android  → build/app/outputs/flutter-apk/
-flutter build linux   --release   # Linux    → build/linux/x64/release/bundle/
-flutter build windows --release   # Windows  → build/windows/x64/runner/Release/  (needs Windows + Visual Studio)
+flutter build apk     --release   # → build/app/outputs/flutter-apk/app-release.apk
+flutter build linux   --release   # → build/linux/x64/release/bundle/
+flutter build windows --release   # Windows only (needs Visual Studio)
 ```
-Windows can also be built in the cloud via GitHub Actions (see
-`.github/workflows/windows-build.yml`) — no Windows PC required; download the zip
-from the run's **Artifacts**.
 
-**iOS:** the code is iOS-ready, but Apple requires a Mac/Xcode to build and a paid
-Apple Developer account for easy install (TestFlight). Not included in `dist/`.
+The workflow is `.github/workflows/windows-build.yml`; it can also be started
+by hand from the Actions tab. Tool versions and environment setup are in
+[BUILD.md](BUILD.md).
+
+**iOS:** the code would build, but Apple needs a Mac with Xcode and a paid
+developer account. Not provided.
+
+### Tests
+
+```bash
+cd app
+flutter analyze
+flutter test                       # 34 tests, about 2½ minutes
+CAMBRIDGE_ALL=1 DIKI_ALL=1 flutter test test/cambridge_entry_test.dart test/diki_entry_test.dart
+```
+
+The tests render the real pages from the real data:
+
+- every string of the Cambridge and diki data appears on screen
+- every dictionary is offered on the word page, in all three languages
+- every word sits in the dictionary file the app looks in
+- word forms stay correct, and the settings dialog works
+- the reverse practice offers real alternatives
+
+The `*_ALL=1` runs check every word instead of a sample.
 
 ---
 
 ## Project layout
 
 ```
-app/                    Flutter app (lib/, assets/, android/ linux/ windows/ runners)
+app/                        the Flutter app
+  lib/
+    screens/                lessons, practice, book, words, word page, settings
+    widgets/                exercises, Cambridge and diki entries
+    dictionary_shards.dart  loads a word's Cambridge/diki file on demand
+    reverse_practice.dart   "Translate from English" from the course sentences
+    strings.dart            interface text (en, ru; Polish in assets/pl/)
   assets/
-    content.json        320 book chapters + the 32-lesson course (EN + RU)
-    pl/                 the removable Polish pack (UI, lessons, prompts)
-    words.json          14,283 vocabulary words (senses, level, POS, Russian)
-    ipa.json            IPA transcriptions (CMU dictionary)
-    examples_ru.json    Russian for example sentences
-    definitions_ru.json Russian for definitions
-content_pipeline/       extract.py — mines the grammar book → content.json
-vocab_pipeline/         build_vocab.py + ru/ + helper scripts → words.json
-  wordlists/            reference CEFR word lists (EFLLex, CEFR-J) + README
-dist/                   built APK / Windows zip
+    content.json            the book (EN + RU) and the course (RU + EN pages)
+    words.json              the vocabulary: levels, parts of speech, WordNet senses, Russian
+    word_full.json          FreeDict entries        word_ru.json   extra Russian
+    definitions_ru.json     Russian definitions     examples_ru.json  Russian examples
+    ipa.json  pairings.json  top3000.json  irregular_verbs.json  parts_ru.json
+    cambridge/ 00…ff.json   Cambridge, 256 files by a hash of the word (30 MB)
+    diki/      00…ff.json   diki.pl, 256 files by a hash of the word (64 MB)
+    pl/                     the Polish pack: interface, lessons, prompts, words
+  test/
+content_pipeline/           the book and the course → content.json, Polish, English
+vocab_pipeline/             the vocabulary and dictionaries → words.json, cambridge/, diki/
+docs/                       stand-alone illustrated pages (tenses, passive, prepositions…), EN + RU
+dist/                       local builds (git-ignored)
 ```
+
+**The Polish pack is removable.** Delete `app/assets/pl/` and its line in
+`pubspec.yaml`, and the app falls back to English. Nothing else depends on it.
+
+---
+
+## Regenerating content
+
+The app reads only `app/assets/`; the pipelines write it. Each script's
+docstring says what it does and why. Scripts marked *report* change nothing
+without `--write`.
+
+### Book and course: `content_pipeline/`
+
+| Script | Does |
+|---|---|
+| `extract.py` | the grammar book (Markdown, EN + RU) → the book in `content.json` |
+| `refresh_book.py` | re-syncs chapter text and Part names after the book is edited |
+| `import_course.py` | the «1st English» database → the course: lesson pages and drills. Russian prompts go through `ru_prompt.py`, lesson pages through `course_typos.py` (letters from the wrong alphabet, misspellings) |
+| `course_en/apply.py` | English lesson pages from `course_en/translations.json`; `keep_russian_glosses.py` keeps the course's Russian glosses on them |
+| `course_pl/build.py` | the Polish pack: lessons from `translations.json` + `html_fixes.json` (corrections applied in both themes; the build stops if one no longer applies), practice from `prompts.json` (keyed by the Russian prompt) |
+
+### Vocabulary and dictionaries: `vocab_pipeline/`
+
+| Script | Does |
+|---|---|
+| `build_vocab.py`, `add_graded.py`, `add_bnc.py`, `add_missing.py` | the word list and its CEFR levels |
+| `add_dictionary_words.py` | adds the words Cambridge and diki have that the list did not (1,725) |
+| `build_cambridge.py`, `build_diki.py` | `wordso.ready.json` / `wordsp.ready.json` → `assets/cambridge/`, `assets/diki/`, split by `shard_name.py` (the same hash as `dictionary_shards.dart`), read back and compared word by word |
+| `rederive_senses.py`, `add_oewn_senses.py` | WordNet senses: a word's own senses with the right part of speech, and Open English WordNet for words NLTK's WordNet lacks |
+| `clean_named_entities.py` → `clean_case_clashes.py` | *report*. Drop WordNet senses that are someone else's: named entities, and abbreviations or names spelled like a common word ("it" as IT, "me" as Maine) |
+| `audit_forms.py` | *report*. Word forms checked against Cambridge and diki |
+| `fix_freedict.py`, `fix_russian_words.py` | *report*. Mend FreeDict entries and Russian word lists |
+| `gen_ipa.py` | British and American IPA from WikiPron, stressed with the CMU Pronouncing Dictionary |
+| `ru/translate_deepl.py`, `ru/translate_words.py` | Russian for definitions, examples and words with DeepL; `translate_words.py --hand` applies only its hand-written table without calling DeepL |
+
+Python needs `vocab_pipeline/.venv` (NLTK, Morfeusz2). The raw exports
+`wordso.json` / `wordsp.json` (over 100 MB) are git-ignored; the `*.ready.json`
+files hold everything the app uses.
+
+**The DeepL key** goes in `vocab_pipeline/ru/deepl_key.txt`. The scripts read
+it themselves, and it is git-ignored along with every credential-shaped
+filename.
+
+---
 
 ## Content sources
 
-> **Third-party content — the 32-lesson course.** The course lesson pages and
+> **Third-party content: the 32-lesson course.** The course lesson pages and
 > all 11,504 practice sentences are **not** original to this project. They were
 > written by the team behind the Android app **«1st English — учим
-> английский»** (v1.0.11, package `com.kirson.firstenglish`) — developers from
-> **Kyrgyzstan** — and taken from that app's own database. The app is no longer
+> английский»** (v1.0.11, package `com.kirson.firstenglish`), developers from
+> **Kyrgyzstan**, and taken from that app's own database. The app is no longer
 > published.
 >
 > Full credit for that course belongs to them, and none of it is licensed to
@@ -103,37 +201,31 @@ dist/                   built APK / Windows zip
 
 - **Course (32 lessons, 11,504 drills):** «1st English — учим английский», by
   its Kyrgyz developers (`content.db`, tables `grammar` / `drills` /
-  `lesson_dict`). See the note above.
-- **Grammar:** a 310-chapter + 10-appendix English grammar/phonetics book and its
-  full Russian edition (authored for this project).
-- **Vocabulary levels/list:** Maximax67 CEFR-J dataset, audited against
-  [EFLLex](https://cental.uclouvain.be/cefrlex/efllex/) (CC BY-NC-SA) and the
-  [CEFR-J Vocabulary Profile](https://github.com/openlanguageprofiles/olp-en-cefrj).
-- **Definitions & examples:** WordNet (NLTK).
-- **Cambridge dictionaries:** entries from the Cambridge Advanced Learner's
-  Dictionary (4th ed.), the Cambridge Academic Content Dictionary and the
-  Cambridge Business English Dictionary, © Cambridge University Press &
-  Assessment (`vocab_pipeline/wordso.ready.json`, split into
-  `app/assets/cambridge/` by `vocab_pipeline/build_cambridge.py`). Not licensed
-  to this project: this repo is private for that reason, and builds that
-  include it are for personal use only.
+  `lesson_dict`). See the note above. The English and Polish lesson pages and
+  the Polish prompts were translated for this project.
+- **Book:** the English grammar and phonetics book (263 chapters, 47 guides,
+  12 appendices) and its full Russian edition, written for this project.
+- **Cambridge dictionaries:** the Cambridge Advanced Learner's Dictionary (4th
+  ed.), the Cambridge Academic Content Dictionary and the Cambridge Business
+  English Dictionary, © Cambridge University Press & Assessment
+  (`vocab_pipeline/wordso.ready.json`). Not licensed to this project: this repo
+  is private for that reason, and builds that include it are for personal use
+  only.
 - **diki.pl:** the English-Polish dictionary from [diki.pl](https://www.diki.pl/)
-  (`vocab_pipeline/wordsp.ready.json`, split into `app/assets/diki/` by
-  `vocab_pipeline/build_diki.py`). Taken from the site, whose terms do not
+  (`vocab_pipeline/wordsp.ready.json`). Taken from the site, whose terms do not
   allow that or any reuse: for personal use only, like the Cambridge data.
-- **Dictionary entries:** [FreeDict](https://freedict.org/) - the eng-eng,
-  eng-rus and eng-pol editions, under the GNU FDL. The Polish word
-  translations in `assets/pl/words_pl.json` come from eng-pol 0.2.1; the
-  entries for the words added from Cambridge and diki use eng-rus 2025.11.23
-  and English Wiktionary via [kaikki.org](https://kaikki.org/) (CC BY-SA),
-  which also mended 3,896 etymologies that had shown only "Etymology tree.".
-- **IPA:** CMU Pronouncing Dictionary (via NLTK), ARPAbet → IPA.
-- **Russian translations:** English/Russian Wiktionary + DeepL API.
-
-- **Polish:** the interface, all 32 course lessons and all 10,154 practice
-  prompts were translated for this project. The 11,168 word translations come
-  from FreeDict eng-pol, credited above.
-
-Definitions are offline dictionary data; translations were produced with the
-DeepL API. No API key is in this repo — credential-shaped filenames are
-git-ignored.
+- **WordNet:** Princeton WordNet 3.0 (via NLTK) and
+  [Open English WordNet](https://en-word.net/) 2025.
+- **FreeDict:** [FreeDict](https://freedict.org/) eng-eng, eng-rus (2025.11.23)
+  and eng-pol (0.2.1), under the GNU FDL, with English Wiktionary via
+  [kaikki.org](https://kaikki.org/) (CC BY-SA). The Polish word translations
+  come from eng-pol.
+- **Word list and levels:** the Maximax67 CEFR-J dataset, audited against
+  [EFLLex](https://cental.uclouvain.be/cefrlex/efllex/) (CC BY-NC-SA), the
+  [CEFR-J Vocabulary Profile](https://github.com/openlanguageprofiles/olp-en-cefrj),
+  NGSL and the BNC/COCA frequency lists.
+- **IPA:** [WikiPron](https://github.com/CUNY-CL/wikipron) (from Wiktionary) for
+  British and American pronunciations, with stress from the CMU Pronouncing
+  Dictionary (via NLTK).
+- **Russian translations:** English and Russian Wiktionary, FreeDict eng-rus,
+  MUSE, and the DeepL API.
