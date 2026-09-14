@@ -95,7 +95,7 @@ hand from the repo's **Actions** tab (*Build Windows → Run workflow*).
 3. Unzip it twice (the artifact is a zip holding `EnglishTrainer-Windows.zip`),
    then double-click `english_trainer.exe`. It is portable: no install.
 
-With the GitHub CLI: `gh run download --name EnglishTrainer-Windows`.
+With the GitHub CLI (not installed on this machine): `gh run download --name EnglishTrainer-Windows`.
 
 On a Windows PC with Visual Studio: `flutter build windows --release`, output in
 `build\windows\x64\runner\Release\`.
