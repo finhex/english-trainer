@@ -179,9 +179,10 @@ Python needs `vocab_pipeline/.venv` (NLTK, Morfeusz2). The raw exports
 `wordso.json` / `wordsp.json` (over 100 MB) are git-ignored; the `*.ready.json`
 files hold everything the app uses.
 
-**The DeepL key** goes in `vocab_pipeline/ru/deepl_key.txt`. The scripts read
-it themselves, and it is git-ignored along with every credential-shaped
-filename.
+**The DeepL key** goes in `vocab_pipeline/ru/deepl_key.txt`, or in the
+`DEEPL_API_KEY` environment variable. The scripts read it themselves, and the
+file is git-ignored along with every credential-shaped filename. Step-by-step
+update instructions, and the scripts not to re-run, are in [BUILD.md](BUILD.md).
 
 ---
 

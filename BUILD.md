@@ -1,12 +1,14 @@
-# Build & Launch Guide — English Trainer
+# Build & Launch Guide: English Trainer
 
-Everything you need to build the app, launch it, and regenerate its content.
+How to set up, build, launch and test the app, and how to update its content
+safely. What the app contains and where the data comes from is in
+[README.md](README.md).
 
 - **Project root:** `~/Documents/Claude/_git-backups/apps/words/`
 - **Flutter app:** `app/`
-- **Grammar content pipeline:** `content_pipeline/`
-- **Vocabulary pipeline:** `vocab_pipeline/`
-- **Built APK output:** `dist/english_trainer.apk`
+- **Book and course pipeline:** `content_pipeline/`
+- **Vocabulary and dictionary pipeline:** `vocab_pipeline/`
+- **Local builds:** `dist/` (git-ignored)
 
 ---
 
@@ -14,13 +16,15 @@ Everything you need to build the app, launch it, and regenerate its content.
 
 | Tool | Location | Notes |
 |------|----------|-------|
-| Flutter SDK 3.44 | `~/flutter` | `~/flutter/bin` is on your PATH (added to `~/.bashrc`) |
-| Java (Temurin 21) | `/usr/lib/jvm/java-21-temurin` | system install |
-| Android SDK | `~/Android/sdk` | platform 35+36, build-tools, NDK, CMake |
-| Python 3 | system | grammar pipeline |
-| Python venv (nltk) | `vocab_pipeline/.venv` | WordNet for vocabulary |
+| Flutter SDK 3.44.8 (stable) | `~/flutter` | `~/flutter/bin` is on the PATH (`~/.bashrc`) |
+| Java (Temurin 21) | `/usr/lib/jvm/java-21-temurin` | for Android builds |
+| Android SDK | `~/Android/sdk` | platforms 35 + 36, build-tools 35 + 36, NDK, CMake |
+| Python 3 | system | both pipelines |
+| Python venv | `vocab_pipeline/.venv` | NLTK (WordNet, CMU dictionary), Morfeusz2 (Polish morphology) |
+| Dictionary sources | `~/tools/dicts/` | kaikki.org Wiktionary, FreeDict eng-rus / eng-pol, Open English WordNet 2025 |
+| LanguageTool 6.6 | `~/tools/LanguageTool-6.6/` | optional, for checking Polish text |
 
-If you ever open a fresh terminal, these env vars make Android builds work:
+In a fresh terminal, these make Android builds work:
 
 ```bash
 export PATH="$HOME/flutter/bin:$PATH"
@@ -30,199 +34,248 @@ export ANDROID_SDK_ROOT="$HOME/Android/sdk"
 
 ---
 
-## 1. Launch on Linux (desktop) — fastest for testing
+## 1. Launch on Linux: the fastest way to try a change
 
 ```bash
 cd ~/Documents/Claude/_git-backups/apps/words/app
-flutter run -d linux
+flutter run -d linux        # builds and opens the window; r = hot reload, q = quit
 ```
 
-That builds **and** opens the window, with hot reload (press `r` to reload, `q` to quit).
-
-**Run the already-built binary directly** (no rebuild):
+Release build, and run it without rebuilding:
 
 ```bash
-~/Documents/Claude/_git-backups/apps/words/app/build/linux/x64/debug/bundle/english_trainer
+flutter build linux --release
+build/linux/x64/release/bundle/english_trainer
 ```
 
-> Tip: if a window doesn't appear, it may be behind a fullscreen app — Alt+Tab to "English Trainer".
+A zip to copy to another Linux machine (what `dist/` holds):
+
+```bash
+cd build/linux/x64/release
+cp -r bundle english_trainer
+zip -qr ../../../../../dist/english_trainer-linux.zip english_trainer
+rm -rf english_trainer
+```
+
+> If no window appears, it may be behind a full-screen app: Alt+Tab to
+> "English Trainer".
 
 ---
 
 ## 2. Build the Android APK
 
 ```bash
-export PATH="$HOME/flutter/bin:$PATH"
-export JAVA_HOME="/usr/lib/jvm/java-21-temurin"
-export ANDROID_SDK_ROOT="$HOME/Android/sdk"
-
 cd ~/Documents/Claude/_git-backups/apps/words/app
 flutter build apk --release
-
-# copy to the dist folder
 cp build/app/outputs/flutter-apk/app-release.apk ../dist/english_trainer.apk
 ```
 
-Output: `dist/english_trainer.apk` (~54 MB). First build takes ~9 min; later builds ~1–2 min.
+About 104 MB (the Cambridge and diki dictionaries are most of it). The first
+build takes several minutes; later ones about 2.
 
-### Install it on a phone
+### Install on a phone
 
-- **Via USB:** enable USB debugging, plug in, then
-  ```bash
-  adb install -r dist/english_trainer.apk
-  ```
-- **Manually:** copy the `.apk` to the phone, tap it, allow "Install unknown apps".
+- **USB:** enable USB debugging, plug in, then
+  `adb install -r dist/english_trainer.apk`
+- **By hand:** copy the `.apk` to the phone, tap it, allow "Install unknown apps".
 
-> The app is signed with a debug key (fine for personal use, not for the Play Store).
-> App id: `com.firzar.englishtrainer` · min Android 7.0.
+> Signed with the debug key: fine for personal use, not for the Play Store.
+> App id `com.englishtrainer.app`, Android 7.0 (API 24) and later.
 
 ---
 
-## 3. Build for other platforms
+## 3. Build for Windows (in the cloud)
+
+Windows builds need Windows, so GitHub Actions makes them:
+`.github/workflows/windows-build.yml` runs on **every push to `main`**, or by
+hand from the repo's **Actions** tab (*Build Windows → Run workflow*).
+
+1. Push, then open the run under **Actions** (it takes about 3 minutes).
+2. Download the **EnglishTrainer-Windows** artifact.
+3. Unzip it twice (the artifact is a zip holding `EnglishTrainer-Windows.zip`),
+   then double-click `english_trainer.exe`. It is portable: no install.
+
+With the GitHub CLI: `gh run download --name EnglishTrainer-Windows`.
+
+On a Windows PC with Visual Studio: `flutter build windows --release`, output in
+`build\windows\x64\runner\Release\`.
+
+---
+
+## 4. Test
 
 ```bash
 cd ~/Documents/Claude/_git-backups/apps/words/app
-
-flutter build linux     # Linux bundle  -> build/linux/x64/release/bundle/
-flutter build appbundle # Android AAB (Play Store) -> build/app/outputs/bundle/
-# flutter build windows  # only works when run ON Windows
+flutter analyze              # should say "No issues found!"
+flutter test                 # 34 tests, about 2½ minutes
+CAMBRIDGE_ALL=1 DIKI_ALL=1 flutter test test/cambridge_entry_test.dart test/diki_entry_test.dart
+flutter doctor               # environment health
 ```
+
+The `*_ALL=1` run renders every word of both dictionaries instead of a sample
+and takes much longer. Run the tests after any content change, not only after
+code changes: most of them read the real assets.
 
 ---
 
-## 4. Regenerate the content (only if you change the data)
+## 5. Update the content
 
-The app ships pre-built JSON; you only rerun these if you edit the source book,
-the pipelines, or the word explanations.
+The app reads only `app/assets/`. The pipelines write it, and each script's
+docstring explains itself. Scripts that say *report* change nothing without
+`--write`: run them once without it and read the report first.
 
-### Grammar lessons + guides
+> **Do not rebuild from scratch.** The data has been built up step by step
+> (words added, senses cleaned, translations mended), and three scripts would
+> throw that away:
+>
+> - `content_pipeline/extract.py` rebuilds all of `content.json`, book and
+>   practices, and would undo the course import and every fix since
+> - `vocab_pipeline/build_vocab.py` rebuilds `words.json` from the original
+>   10,000-word list
+> - `vocab_pipeline/ru/build_ru.py` restores that old English-only list before
+>   adding Russian
+>
+> Use the update scripts below instead. Commit before any bigger run, so
+> `git diff` shows what changed and `git checkout` can undo it.
+
+### 5a. The book was edited
+
+The book lives in Obsidian:
+`/run/media/konako/Data Disk/Docs/Obsidian/Project Write/Project Write/English Sentences Structure/english_grammar_phonetics_book_v6.md`
+and `…_v6_RU.md`.
+
+```bash
+python3 content_pipeline/refresh_book.py --dry-run   # what would change
+python3 content_pipeline/refresh_book.py
+```
+
+It updates chapter titles, text and Part names in both languages, and adds new
+chapters, touching nothing else. A new appendix needs an id in its `APP_ID` map,
+because ids 912-943 belong to the course.
+
+### 5b. Course corrections
+
+- **Polish lessons:** add `{lesson, old, new, why}` to
+  `content_pipeline/course_pl/html_fixes.json`.
+- **Polish practice sentences:** edit `content_pipeline/course_pl/prompts.json`
+  (keyed by the Russian prompt).
+- **Polish string table:** `course_pl/translations.json`, or
+  `course_pl/overrides.json` for one lesson only.
+
+Then:
+
+```bash
+python3 content_pipeline/course_pl/build.py
+```
+
+It writes `app/assets/pl/` and stops if a fix in `html_fixes.json` no longer
+matches, so nothing is dropped quietly.
+
+Re-importing the course from the «1st English» database
+(`~/Documents/Claude/eng1stApp/desktop/assets/content.db`) replaces the whole
+course section. The English pages and their Russian glosses then have to be
+rebuilt, in this order:
+
+```bash
+python3 content_pipeline/import_course.py
+python3 content_pipeline/fix_dark_tables.py
+python3 content_pipeline/course_en/apply.py
+python3 content_pipeline/keep_russian_glosses.py
+python3 content_pipeline/course_pl/build.py
+```
+
+Check `git diff app/assets/content.json` afterwards.
+
+### 5c. New Cambridge or diki exports
+
+Put the new `wordso.ready.json` / `wordsp.ready.json` in `vocab_pipeline/`, then:
+
 ```bash
 cd ~/Documents/Claude/_git-backups/apps/words
-python3 content_pipeline/extract.py \
-  --src "/home/konako/Documents/Project Write/Project Write/English Sentences Structure/english_grammar_phonetics_book_v5.md" \
-  --out content_pipeline/content.db
-cp content_pipeline/content.json app/assets/content.json
+python3 vocab_pipeline/build_cambridge.py       # → app/assets/cambridge/ (256 files)
+python3 vocab_pipeline/build_diki.py            # → app/assets/diki/      (256 files)
+
+# words the exports have and the vocabulary does not
+vocab_pipeline/.venv/bin/python vocab_pipeline/add_dictionary_words.py \
+    --kaikki ~/tools/dicts/kaikki_app.jsonl \
+    --freedict-rus ~/tools/dicts/eng-rus/eng-rus.tei
+
+# clean-up, each a report first
+cd vocab_pipeline
+.venv/bin/python clean_named_entities.py        # then --write
+.venv/bin/python clean_case_clashes.py          # then --write (run after the one above)
+cd ..
+python3 vocab_pipeline/audit_forms.py           # word forms; then --write
+python3 vocab_pipeline/fix_freedict.py          # then --write
+python3 vocab_pipeline/fix_russian_words.py     # then --write
 ```
 
-### Translate example sentences to Russian (local Ollama — run when ready)
-The vocabulary example sentences are English. To add Russian translations with
-a **local Ollama model** (offline, free), start `ollama serve`, then:
-```bash
-cd apps/words/vocab_pipeline/ru
-python3 translate_examples.py --model gemma3            # translate all (resumable)
-python3 translate_examples.py --model gemma3 --limit 50 # quick test first
-python3 translate_examples.py --model gemma3 --also-definitions
-```
-- ~14k unique sentences → a long run; it's **cached** (`example_ru_cache.json`)
-  and resumable, so stop/restart anytime.
-- Writes `sense.exampleRu` (+ `definitionRu`) into `app/assets/words.json`.
-  The app shows the Russian example under the English one in Russian mode
-  (falls back to English where not yet translated). Rebuild the app afterwards.
-- Check your model tag with `ollama list` and pass it via `--model`.
+Both build scripts read the files back and compare them with the source word by
+word. They split words by the hash in `vocab_pipeline/shard_name.py`, which must
+match `app/lib/dictionary_shards.dart`; `test/dictionary_shards_test.dart`
+checks that it does.
 
-### Vocabulary (10k words, WordNet definitions)
-```bash
-cd ~/Documents/Claude/_git-backups/apps/words/vocab_pipeline
-./.venv/bin/python build_vocab.py --top 10000
-cp words.json ../app/assets/words.json
-```
-- Add your own plain-English word explanations in `vocab_pipeline/overrides.json`,
-  then rerun the command above.
+### 5d. Russian translations (DeepL)
 
-### Russian translations (`ru/`)
-Every word gets Russian translations, and so does each individual meaning.
-`build_vocab.py` produces English-only data; the Russian layer is added on top,
-so **rerunning `build_vocab.py` wipes it and you must redo this step**.
+The key goes in `vocab_pipeline/ru/deepl_key.txt` (git-ignored), or in the
+`DEEPL_API_KEY` environment variable. The scripts read it themselves; never
+paste it into a file that is committed.
 
 ```bash
 cd ~/Documents/Claude/_git-backups/apps/words/vocab_pipeline
-# 1. only if ru/*.jsonl are missing or you want fresher data — these stream
-#    large dumps and keep ~1% of each (~9 min and ~1 min respectively)
-curl -sSL https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl \
-  | python3 ru/filter_kaikki.py
-curl -sSL https://kaikki.org/dictionary/downloads/ru/ru-extract.jsonl.gz \
-  | gunzip | python3 ru/filter_ruwikt.py
-# 2. merge the translations into app/assets/words.json (in place, seconds)
-./.venv/bin/python ru/build_ru.py
-# 3. eyeball the result
-./.venv/bin/python ru/sample_ru.py            # random spread
-./.venv/bin/python ru/sample_ru.py time run   # specific words
+.venv/bin/python ru/translate_deepl.py --limit 20   # examples and definitions: a quick test
+.venv/bin/python ru/translate_deepl.py              # everything still missing (cached, resumable)
+.venv/bin/python ru/translate_words.py              # words with no Russian at all
+.venv/bin/python ru/translate_words.py --hand       # only the hand-written table, no DeepL
 ```
 
-Sources, in priority order — a later one only fills in what the earlier ones had
-nothing for:
-1. `ru/overrides_ru.json` — hand-written, `{"word": ["перевод", ...]}`, wins over
-   everything. Add to it when a machine-picked translation is wrong.
-2. `ru/kaikki_ru.jsonl` — English Wiktionary translation tables. The only source
-   that says *which meaning* a translation belongs to.
-3. `ru/ruwikt_ru.jsonl` — Russian Wiktionary's glosses for English words.
-4. `ru/muse_en_ru.txt` — MUSE en-ru pairs, last resort.
+Results land in `app/assets/examples_ru.json`, `definitions_ru.json` and
+`word_ru.json`. A wrong word translation is corrected in the `HAND` table in
+`ru/translate_words.py`.
 
-Words whose own entry has nothing fall back to their WordNet base form
-(`accepted` reuses `accept`) and to British→American spellings (`favour` reuses
-`favor`). Each word gets `ru: [...]`; each sense gets its own `ru: [...]`, either
-matched to that meaning or the word's main translations for that part of speech.
-Current coverage: **9,900 / 10,000** — the rest are abbreviations and fragments
-(`inc`, `xiii`, `tion`) that are left untranslated on purpose.
-
-`ru/words_en_backup.json` is the English-only snapshot; `build_ru.py` is re-run
-from it (`cp ru/words_en_backup.json ../app/assets/words.json` first) so repeated
-runs stay clean.
-
-After regenerating content, rebuild the app (section 1 or 2) so the new
-`assets/*.json` are bundled.
+After any content update, run the tests (section 4) and rebuild the app so the
+new assets are bundled.
 
 ---
 
-## 4b. Configure the app via JSON (no code changes)
+## 6. Practice settings in JSON (no code changes)
 
-Almost everything except Settings is driven by the `config` block at the top of
-`app/assets/content.json`:
+The `config` block at the top of `app/assets/content.json` sets how the practices
+appear:
 
 ```json
-{
-  "config": {
-    "practices": {
-      "word_order": {"label": "Build the sentence", "order": 1, "icon": "reorder",   "subtitle": "…"},
-      "gap_fill":   {"label": "Fill the gap",       "order": 2, "icon": "space_bar", "subtitle": "…"},
-      "word_type":  {"label": "Word types",         "order": 3, "icon": "category",  "subtitle": "…"}
-    },
-    "levels": {"1": "A1 · Beginner", "2": "A2 · Elementary", "…": "…"}
+"config": {
+  "practices": {
+    "sentence": {"label": "Build the phrase", "order": 0, "icon": "reorder", "subtitle": "…"},
+    "reverse":  {"label": "Translate from English", "order": 1, "icon": "translate", "subtitle": "…"}
   },
-  "lessons": [
-    { "id": 17, "…": "…", "goals": {"word_order": 70, "word_type": 70}, "items": [ … ] }
-  ]
+  "levels": {"1": "A1 · Beginner", "2": "A2 · Elementary", "…": "…"}
 }
 ```
 
-- **`goals`** (per lesson) — how many correct answers finish each practice **in
-  that lesson**. Edit a single lesson's `goals` to change only that lesson,
-  e.g. `"goals": {"word_type": 40}`.
-- **`label` / `subtitle` / `icon` / `order`** (global) — how each practice
-  appears. Valid icons: `reorder`, `space_bar`, `category`, `quiz`.
-- **`levels`** — the group headings shown in the Lessons list.
+- **`label` / `subtitle` / `icon` / `order`**: how each practice is shown.
+  Interface translations of the labels are in `app/lib/strings.dart`
+  (`p_sentence`, `p_reverse`) and `app/assets/pl/ui_pl.json`.
+- **`levels`**: the level headings.
+- **The goal per lesson** (correct answers to finish, 70 by default) is
+  `practices.sentence.goal` on each course lesson.
 
-Two ways to change it:
-1. **Quick/manual:** edit `app/assets/content.json` directly, then rebuild the
-   app (section 1/2). (A full content regen overwrites it — see below.)
-2. **Permanent:** edit `PRACTICE_CONFIG` / `LEVEL_NAMES` in
-   `content_pipeline/extract.py`, then regenerate content (section 4).
-
-## 5. Quick checks
-
-```bash
-cd ~/Documents/Claude/_git-backups/apps/words/app
-flutter analyze          # static analysis (should say "No issues found!")
-flutter doctor           # environment health
-```
+Edit, then rebuild the app.
 
 ---
 
 ## Common issues
 
-- **`flutter: command not found`** → open a new terminal, or run
+- **`flutter: command not found`:** open a new terminal, or
   `export PATH="$HOME/flutter/bin:$PATH"`.
-- **Android build can't find SDK** → set `ANDROID_SDK_ROOT` (section 0) or run
+- **Android build can't find the SDK:** set `ANDROID_SDK_ROOT` (section 0), or
   `flutter config --android-sdk ~/Android/sdk`.
-- **Two copies of the app on the phone** → the package id changed once
-  (`com.example…` → `com.firzar.englishtrainer`); uninstall the old one.
+- **Two copies of the app on the phone:** the app id changed at some point;
+  uninstall the old copy. The current id is `com.englishtrainer.app`.
+- **A word page says a dictionary "could not be loaded":** a file failed to load
+  (usually a phone short of memory). *Try again* reloads it.
+- **`git push` warns that `wordsp.ready.json` is over 50 MB:** only a warning.
+  GitHub's hard limit is 100 MB; the raw `wordso.json` / `wordsp.json` exports
+  are over it and git-ignored.
+- **A test hangs on the word page:** a test that opens many words must keep
+  their files loaded (`DictionaryShards.keep`), as `word_page_test.dart` does.
