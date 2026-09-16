@@ -1,0 +1,80 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:english_trainer/models.dart';
+import 'package:english_trainer/widgets/sentence_exercise.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// The course sentences are corrected by content_pipeline/course_practice.py,
+/// which moves, adds and removes tiles. These check every item, all 11,504,
+/// for what such an edit can break: a right word no row offers, a row with a
+/// blank or a repeated tile, or an answer the exercise would not accept.
+void main() {
+  final content =
+      jsonDecode(File('assets/content.json').readAsStringSync()) as Map;
+  final items = [
+    for (final l in (content['lessons'] as List))
+      if (l['section'] == 'course')
+        for (final it in ((l['practices']?['sentence']?['items'] as List?) ??
+            const []))
+          PracticeItem.fromJson('sentence', it as Map<String, dynamic>),
+  ];
+
+  test('every right word is offered in a row, in order', () {
+    final bad = <String>[];
+    for (final it in items) {
+      var r = 0;
+      for (final slot in it.slots) {
+        final words = slot.where((w) => w.isNotEmpty);
+        while (r < it.rows.length && !words.every(it.rows[r].contains)) {
+          r++;
+        }
+        if (r == it.rows.length) {
+          bad.add('${it.prompt} | $slot');
+          break;
+        }
+        r++;
+      }
+    }
+    expect(bad, isEmpty);
+  });
+
+  test('no row has a blank or a repeated tile', () {
+    final bad = [
+      for (final it in items)
+        for (final row in it.rows)
+          if (row.contains('') || row.toSet().length != row.length)
+            '${it.prompt} | $row',
+    ];
+    expect(bad, isEmpty);
+  });
+
+  test('the tiles of the answer are its positions, and are marked right', () {
+    final bad = <String>[];
+    for (final it in items) {
+      final first = [
+        for (final s in it.slots)
+          if (s.isNotEmpty && s.first.isNotEmpty) s.first
+      ];
+      if (first.join('|') != it.tokens.join('|') ||
+          markTiles(it.slots, it.tokens).contains(false)) {
+        bad.add('${it.prompt} | ${it.tokens}');
+      }
+    }
+    expect(bad, isEmpty);
+  });
+
+  test('reported sentences stay corrected', () {
+    PracticeItem find(String prompt) =>
+        items.firstWhere((i) => i.prompt == prompt);
+    // a finished action is perfective: "They made" is «Они сделали»
+    expect(items.any((i) => i.prompt == 'Они делали?'), isFalse);
+    expect(find('Они сделали?').answer, 'did they make?');
+    // ё is written
+    expect(find('Он возьмёт?').answer, 'will he take?');
+    // "those ones" is not English
+    expect(items.where((i) => i.answer.contains('those ones')), isEmpty);
+    expect(find('Эти апельсины не свежее тех.').tokens,
+        ['these', 'oranges', "aren't", 'fresher', 'than', 'those']);
+  });
+}

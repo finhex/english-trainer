@@ -17,10 +17,33 @@ back). Re-running it is safe: what is already corrected is left alone.
    auxiliary, they stay as they are. The app treats the two forms as the same
    answer either way (sentence_exercise.dart).
 
-2. The per-sentence corrections in practice_fixes.json: a Russian prompt, its
-   English answer, or both, each with the reason. A changed Russian prompt
-   also re-keys its Polish translation in course_pl/prompts.json, and the
-   Polish is replaced when the entry gives one.
+2. The per-sentence corrections in practice_fixes.json, each with its reason:
+
+   {"lesson": 7,                     one lesson, a list of them, or left out
+    "prompt": "Мы никому не читаем.", the Russian prompt, as the course has it
+    "answer_has": "read",            only the items whose English contains it
+                                      (for a prompt the course asks twice)
+    "new_prompt": "...",             a corrected Russian prompt
+    "pl": "...",                     a corrected Polish prompt
+    "tiles": {"make": "do"},         one accepted tile for another
+    "decoys": {"makes": "does"},     and the wrong ones offered beside it
+    "insert": [{"after": "read", "tile": "to", "row": ["to", "at", "for"]}],
+                                      a position the sentence is missing
+    "drop": ["decided"],             an accepted tile that is wrong; it stays
+                                      in its row as a decoy
+    "remove": ["ones"],              a word the sentence should not have: the
+                                      position holding it goes, with its row
+    "rebuild": {"slots": [...], "rows": [...], "answer": "..."},
+                                      a sentence that has to be put together
+                                      again: its positions and rows whole
+    "answer": "...",                 the answer as shown, when the automatic
+                                      edit of it is not enough
+    "why": "..."}
+
+   "the@2" names the second position holding "the"; the answer as shown is
+   then given with "answer". A tile is changed in its position and in the row that position is chosen
+   from, not in every row that happens to hold the same word. A changed
+   Russian prompt re-keys its Polish translation in course_pl/prompts.json.
 """
 import json
 import re
@@ -48,11 +71,124 @@ def contract(text):
     return _SHORT.sub(lambda m: SHORT[m.group(1)], text)
 
 
+def rows_of(it):
+    """The row each position is chosen from (None when none holds it).
+
+    Rows and positions run in the same order, but a lesson adds rows no
+    position uses - "do / did / will" before an affirmative verb - so a
+    position's row is the next one holding all of its words."""
+    out, r = [], 0
+    for slot in it["slots"]:
+        words = [o for o in slot if o]
+        found = None
+        for k in range(r, len(it["rows"])):
+            if all(w in it["rows"][k] for w in words):
+                found = k
+                break
+        out.append(found)
+        if found is not None:
+            r = found + 1
+    return out
+
+
+def _word(w):
+    return r"(?<![\w'])" + re.escape(w) + r"(?![\w'])"
+
+
+def _nth(key):
+    """"the@2" is the second position holding "the"; "the" is every one."""
+    word, _, n = key.rpartition("@")
+    return (word, int(n)) if word and n.isdigit() else (key, None)
+
+
+def apply_fix(it, f):
+    """Applies one fix to one item; returns whether anything changed."""
+    before = json.dumps(it, ensure_ascii=False)
+    if "answer" in f and it["answer"] == f["answer"]:
+        return False  # applied already: "the@1" would now find the next "the"
+    if f.get("new_prompt"):
+        it["prompt"] = f["new_prompt"]
+    answer = it["answer"]
+    if "rebuild" in f:
+        # the sentence says something else in English: its positions and rows
+        # are given whole
+        it["slots"] = [list(s) for s in f["rebuild"]["slots"]]
+        it["rows"] = [list(r) for r in f["rebuild"]["rows"]]
+    for key, new in f.get("tiles", {}).items():
+        old, n = _nth(key)
+        rows = rows_of(it)
+        seen = 0
+        for i, slot in enumerate(it["slots"]):
+            if old not in slot:
+                continue
+            seen += 1
+            if n is not None and seen != n:
+                continue
+            it["slots"][i] = [new if o == old else o for o in slot]
+            if rows[i] is not None:
+                row = it["rows"][rows[i]]
+                swap = {old: new}
+                if new in row:
+                    swap[new] = old  # the new word was a decoy: the old one takes its place
+                swap.update(f.get("decoys", {}))
+                row = [swap.get(o, o) for o in row]
+                # a position that may be left out has no tile for leaving it out
+                it["rows"][rows[i]] = [o for k, o in enumerate(row) if o and o not in row[:k]]
+            if n is None:
+                answer = re.sub(_word(old), new, answer, count=1)
+    for key in f.get("drop", []):
+        old, n = _nth(key)
+        seen = 0
+        for i, slot in enumerate(it["slots"]):
+            if old not in slot or len([o for o in slot if o]) < 2:
+                continue
+            seen += 1
+            if n is not None and seen != n:
+                continue
+            it["slots"][i] = [o for o in slot if o != old]
+            if n is None:
+                # "an / the" loses " / the"; "the / an" loses "the / "
+                answer, done = re.subn(r"\s*/\s*" + re.escape(old) + r"(?![\w'])", "", answer, count=1)
+                if not done:
+                    answer = re.sub(_word(old) + r"\s*/\s*", "", answer, count=1)
+    for key in f.get("remove", []):
+        old, n = _nth(key)
+        rows = rows_of(it)
+        hits = [i for i, slot in enumerate(it["slots"]) if old in slot]
+        if not hits or (n is not None and len(hits) < n):
+            continue
+        i = hits[(n or 1) - 1]
+        if rows[i] is not None:
+            del it["rows"][rows[i]]
+        del it["slots"][i]
+        if n is None:
+            answer = re.sub(r"\s+\(?" + re.escape(old) + r"\)?(?![\w'])", "", answer, count=1)
+    for ins in f.get("insert", []):
+        after, n = _nth(ins["after"])
+        rows = rows_of(it)
+        hits = [k for k, slot in enumerate(it["slots"]) if after in slot]
+        if not hits or (n is not None and len(hits) < n):
+            continue
+        i = hits[(n or 1) - 1]
+        if i + 1 < len(it["slots"]) and it["slots"][i + 1] == [ins["tile"]]:
+            continue
+        it["slots"].insert(i + 1, [ins["tile"]])
+        at = rows[i] + 1 if rows[i] is not None else len(it["rows"])
+        it["rows"].insert(at, list(ins["row"]))
+        if n is None:
+            answer = re.sub(_word(after), after + " " + ins["tile"], answer, count=1)
+    # the tiles of the sentence as shown: each position's first word, and
+    # nothing for a position that is left out unless chosen
+    it["tokens"] = [s[0] for s in it["slots"] if s and s[0]]
+    it["answer"] = f.get("answer", f.get("rebuild", {}).get("answer", answer))
+    return json.dumps(it, ensure_ascii=False) != before
+
+
 def main():
     write = "--write" in sys.argv
     data = json.loads(CONTENT.read_text(encoding="utf-8"))
     course = {l["courseNo"]: l for l in data["lessons"] if l.get("section") == "course"}
-    counts = {"contracted sentences": 0, "fixed sentences": 0, "Polish re-keyed": 0}
+    counts = {"contracted sentences": 0, "fixed sentences": 0, "Polish prompts": 0}
 
     for no in CONTRACT_LESSONS:
         for it in course[no]["practices"]["sentence"]["items"]:
@@ -73,36 +209,37 @@ def main():
     pl = json.loads(PROMPTS_PL.read_text(encoding="utf-8"))
     missing = []
     for f in fixes:
-        items = [it for it in course[f["lesson"]]["practices"]["sentence"]["items"]
-                 if it["prompt"] in (f["prompt"], f.get("new_prompt"))]
-        if not items:
+        lessons = f.get("lesson", sorted(course))
+        lessons = lessons if isinstance(lessons, list) else [lessons]
+        prompts = {f["prompt"], f.get("new_prompt") or f["prompt"]}
+        asked = [it for no in lessons for it in course[no]["practices"]["sentence"]["items"]
+                 if it["prompt"] in prompts]
+        items = [it for it in asked
+                 if not f.get("answer_has") or re.search(_word(f["answer_has"]), it["answer"])]
+        if not asked:
             missing.append(f)
             continue
+        # a prompt the course asks twice, told apart by a word the fix itself
+        # replaces, has nothing left to match once it is applied
         for it in items:
-            changed = False
-            if f.get("new_prompt") and it["prompt"] != f["new_prompt"]:
-                it["prompt"] = f["new_prompt"]
-                changed = True
-            for old, new in f.get("answer", {}).items():
-                # one tile for another, in the answer, its slot and its row
-                if old in it["answer"] or any(old in s for s in it["slots"]):
-                    it["answer"] = it["answer"].replace(old, new)
-                    it["slots"] = [[new if o == old else o for o in s] for s in it["slots"]]
-                    it["rows"] = [[new if o == old else o for o in r] for r in it["rows"]]
-                    it["tokens"] = [new if t == old else t for t in it["tokens"]]
-                    changed = True
-            counts["fixed sentences"] += changed
-        if f.get("new_prompt") and f["prompt"] in pl:
-            pl[f["new_prompt"]] = f.get("pl") or pl.pop(f["prompt"])
-            pl.pop(f["prompt"], None)
-            counts["Polish re-keyed"] += 1
-        elif f.get("pl"):
-            pl[f.get("new_prompt") or f["prompt"]] = f["pl"]
+            counts["fixed sentences"] += apply_fix(it, f)
+        new_key = f.get("new_prompt") or f["prompt"]
+        text = f.get("pl") or pl.get(new_key) or pl.get(f["prompt"])
+        if text and pl.get(new_key) != text:
+            pl[new_key] = text
+            counts["Polish prompts"] += 1
+        if new_key != f["prompt"] and f["prompt"] in pl:
+            # the old prompt keeps its Polish while another lesson still asks it
+            if not any(it["prompt"] == f["prompt"] for l in course.values()
+                       for it in l["practices"]["sentence"]["items"]):
+                del pl[f["prompt"]]
 
     for k, v in counts.items():
         print(f"{k}: {v}")
     if missing:
-        sys.exit(f"{len(missing)} fixes match no sentence, first: {missing[0]}")
+        for f in missing[:10]:
+            print("  no match:", json.dumps(f, ensure_ascii=False))
+        sys.exit(f"{len(missing)} fixes match no sentence")
     if write:
         CONTENT.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
         PROMPTS_PL.write_text(json.dumps(pl, ensure_ascii=False, indent=1) + "\n",

@@ -26,8 +26,11 @@ project, see [Content sources](#content-sources)). Each lesson has:
 - **Translate from English**: the same sentences reversed, building your
   language's sentence from its words
 
-The prompts are in Russian (10,151 distinct sentences) or Polish. Every Polish
-sentence was read through by hand, and a few hundred were corrected.
+The prompts are in Russian (10,126 distinct sentences) or Polish. Every
+sentence was read through by hand in all three languages, and about 1,500 were
+corrected (`content_pipeline/practice_fixes.json`, each with its reason): a
+finished action in the perfective («Они сделали», not «Они делали»), ё written
+out, and English tiles that were wrong or accepted wrong alternatives.
 
 ### 📚 Book: 322 chapters
 A grammar and phonetics reference to read, not to drill, in **English and
@@ -98,7 +101,7 @@ developer account. Not provided.
 ```bash
 cd app
 flutter analyze
-flutter test                       # 34 tests, about 2½ minutes
+flutter test                       # 43 tests, about 2 minutes
 CAMBRIDGE_ALL=1 DIKI_ALL=1 flutter test test/cambridge_entry_test.dart test/diki_entry_test.dart
 ```
 
@@ -158,6 +161,7 @@ without `--write`.
 | `extract.py` | the grammar book (Markdown, EN + RU) → the book in `content.json` |
 | `refresh_book.py` | re-syncs chapter text and Part names after the book is edited |
 | `import_course.py` | the «1st English» database → the course: lesson pages and drills. Russian prompts go through `ru_prompt.py`, lesson pages through `course_typos.py` (letters from the wrong alphabet, misspellings) |
+| `course_practice.py` | *report*. Corrections to the practice sentences from `practice_fixes.json`: the Russian prompt, the English tiles and their rows, the Polish; and one negative form ("won't") in lessons 3-8 |
 | `course_en/apply.py` | English lesson pages from `course_en/translations.json`; `keep_russian_glosses.py` keeps the course's Russian glosses on them |
 | `course_pl/build.py` | the Polish pack: lessons from `translations.json` + `html_fixes.json` (corrections applied in both themes; the build stops if one no longer applies), practice from `prompts.json` (keyed by the Russian prompt) |
 

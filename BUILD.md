@@ -107,7 +107,7 @@ On a Windows PC with Visual Studio: `flutter build windows --release`, output in
 ```bash
 cd ~/Documents/Claude/_git-backups/apps/words/app
 flutter analyze              # should say "No issues found!"
-flutter test                 # 34 tests, about 2½ minutes
+flutter test                 # 43 tests, about 2 minutes
 CAMBRIDGE_ALL=1 DIKI_ALL=1 flutter test test/cambridge_entry_test.dart test/diki_entry_test.dart
 flutter doctor               # environment health
 ```
@@ -155,6 +155,17 @@ because ids 912-943 belong to the course.
 
 ### 5b. Course corrections
 
+- **Practice sentences (Russian prompt, English tiles, or both):** add an entry
+  to `content_pipeline/practice_fixes.json` (the fields are listed in
+  `course_practice.py`), then run it, a report first:
+
+  ```bash
+  python3 content_pipeline/course_practice.py            # what it would change
+  python3 content_pipeline/course_practice.py --write
+  ```
+
+  It stops if an entry matches no sentence, and a second run changes nothing.
+  A corrected Russian prompt takes its Polish translation with it.
 - **Polish lessons:** add `{lesson, old, new, why}` to
   `content_pipeline/course_pl/html_fixes.json`.
 - **Polish practice sentences:** edit `content_pipeline/course_pl/prompts.json`
@@ -178,6 +189,7 @@ rebuilt, in this order:
 
 ```bash
 python3 content_pipeline/import_course.py
+python3 content_pipeline/course_practice.py --write
 python3 content_pipeline/fix_dark_tables.py
 python3 content_pipeline/course_en/apply.py
 python3 content_pipeline/keep_russian_glosses.py
