@@ -38,15 +38,19 @@ const Map<String, Map<String, String>> _s = {
   'p_word_order': {'en': 'Build the sentence', 'ru': 'Соберите предложение'},
   'p_sentence': {'en': 'Build the phrase', 'ru': 'Соберите фразу'},
   'p_sentence_sub': {
-    'en': 'Pick the right word for each position',
-    'ru': 'Выберите нужное слово для каждой позиции'
+    'en': 'A sentence in Russian: build it in English, choosing one word from '
+        'each row in turn.',
+    'ru': 'Предложение на русском: соберите его по-английски, выбирая по одному '
+        'слову из каждого ряда по порядку.'
   },
   // The course exercise the other way round. An English reader builds the
   // Russian, since that is the language the course prompts in.
   'p_reverse': {'en': 'Translate from English', 'ru': 'Переведите с английского'},
   'p_reverse_sub': {
-    'en': 'Build the Russian sentence from its words',
-    'ru': 'Соберите предложение на русском из слов'
+    'en': 'A sentence in English: build it in Russian, choosing one word from '
+        'each row in turn.',
+    'ru': 'Предложение на английском: соберите его перевод на русский, выбирая '
+        'по одному слову из каждого ряда по порядку.'
   },
   'p_gap_fill': {'en': 'Fill the gap', 'ru': 'Заполните пропуск'},
   'p_word_type': {'en': 'Word types', 'ru': 'Части речи'},

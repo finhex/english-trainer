@@ -180,8 +180,16 @@ class Lesson {
       final pl = PolishPack.lessonTitle(courseNo!);
       if (pl != null && pl.isNotEmpty) return _strip(pl);
     }
-    return lang == 'ru' && titleRu.isNotEmpty ? _strip(titleRu) : topic;
+    if (lang == 'ru' && titleRu.isNotEmpty) {
+      // the Russian edition keeps the English word in "Appendix A."
+      return _strip(titleRu).replaceFirst(RegExp(r'^Appendix '), 'Приложение ');
+    }
+    return topic;
   }
+
+  /// "Appendix A. …": a book appendix, which is named by its letter, not
+  /// numbered as a chapter.
+  bool get isAppendix => RegExp(r'^Appendix [A-Z]\.').hasMatch(title);
 
   /// Grammar explanation in the given UI language (Russian when available).
   String grammarFor(String lang) =>

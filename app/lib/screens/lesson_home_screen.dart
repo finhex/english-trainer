@@ -167,6 +167,11 @@ class _PracticeCard extends StatelessWidget {
                                 .textTheme
                                 .titleMedium
                                 ?.copyWith(fontWeight: FontWeight.bold)),
+                        const SizedBox(height: 3),
+                        Text(practiceSub(lang, config.type),
+                            style: TextStyle(
+                                fontSize: 13,
+                                color: Theme.of(context).hintColor)),
                       ],
                     ),
                   ),

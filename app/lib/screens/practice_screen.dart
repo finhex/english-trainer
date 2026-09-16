@@ -246,6 +246,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
             key: key,
             item: item,
             lang: _lang,
+            type: widget.type,
             onResult: (correct, given, tiles) {
               _userTiles = tiles;
               _onResult(correct, given);

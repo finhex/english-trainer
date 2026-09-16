@@ -313,17 +313,24 @@ class _ChapterReaderScreenState extends State<ChapterReaderScreen> {
     final ch = widget.chapters[_i];
     final hasPrev = _i > 0;
     final hasNext = _i < widget.chapters.length - 1;
+    // An appendix is named by its letter - "Appendix A." - so it is not
+    // numbered or called a chapter as well; and a guide or appendix has its
+    // Part for a level, which the chip would only repeat.
+    final heading = ch.isAppendix
+        ? ch.topicFor(lang)
+        : '${ch.id}. ${ch.topicFor(lang)}';
     return Scaffold(
       appBar: AppBar(
-        title: Text('${ch.id}. ${ch.topicFor(lang)}',
-            maxLines: 1, overflow: TextOverflow.ellipsis),
+        title: Text(heading, maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
       body: ReadingView(
         key: ValueKey(ch.id),
-        title: '${ch.id}. ${ch.topicFor(lang)}',
-        levelName: ch.levelName,
-        meta: '${repo.partName(ch.part, lang)}  ·  '
-            '${tr(lang, 'chapter')} ${ch.id}',
+        title: heading,
+        levelName: ch.levelName == ch.part ? '' : ch.levelName,
+        meta: ch.isAppendix
+            ? ''
+            : '${repo.partName(ch.part, lang)}  ·  '
+                '${tr(lang, 'chapter')} ${ch.id}',
         markdown: ch.grammarFor(lang),
         anchor: _anchor,
         anchorKey: _anchor != null ? _anchorKey : null,

@@ -5,8 +5,41 @@ import '../strings.dart';
 
 // Polish letters have to be kept: stripped, "łóżko" and "żko" both come out
 // as "ko", and a wrong tile in the reverse practice would be marked right.
-String _normTile(String s) =>
-    s.toLowerCase().replaceAll(RegExp(r"[^a-zа-яёąćęłńóśźż0-9'\s]"), '').trim();
+// A full and a short negative are the same answer: "will not be" and
+// "won't be", "is not" and "isn't" - the course writes both.
+String _normTile(String s) {
+  var t = s
+      .toLowerCase()
+      .replaceAll('\u2019', "'")
+      .replaceAll(RegExp(r"[^a-zа-яёąćęłńóśźż0-9'\s]"), '')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
+  t = t.replaceAllMapped(_fullNegative, (m) => _shortNegative[m[1]]!);
+  return t;
+}
+
+const _shortNegative = {
+  'will not': "won't",
+  'shall not': "shan't",
+  'can not': "can't",
+  'cannot': "can't",
+  'is not': "isn't",
+  'are not': "aren't",
+  'was not': "wasn't",
+  'were not': "weren't",
+  'do not': "don't",
+  'does not': "doesn't",
+  'did not': "didn't",
+  'have not': "haven't",
+  'has not': "hasn't",
+  'had not': "hadn't",
+  'could not': "couldn't",
+  'should not': "shouldn't",
+  'would not': "wouldn't",
+  'must not': "mustn't",
+};
+final _fullNegative =
+    RegExp(r'\b(' + _shortNegative.keys.join('|') + r')\b');
 
 /// Marks each placed tile right or wrong, the way the original highlights a
 /// checked answer rather than only passing or failing it: the longest run of
@@ -17,11 +50,16 @@ List<bool> markTiles(List<List<String>> slots, List<String> chosen) {
   ];
   final got = [for (final t in chosen) _normTile(t)];
   // dp[i][j] = most tiles still matchable using slots i.. and tiles j..
+  // A wrong tile has to be skippable as well as a slot: "those oranges are
+  // not fresher than these" against "these oranges are not fresher than
+  // those" lines up five tiles, not the one "those" that skipping only slots
+  // would find - which painted every right tile after it red.
   final dp = List.generate(
       want.length + 1, (_) => List<int>.filled(got.length + 1, 0));
   for (var i = want.length - 1; i >= 0; i--) {
     for (var j = got.length - 1; j >= 0; j--) {
       var best = dp[i + 1][j]; // skip this slot
+      if (dp[i][j + 1] > best) best = dp[i][j + 1]; // skip this tile
       if (want[i].contains(got[j])) {
         final take = 1 + dp[i + 1][j + 1];
         if (take > best) best = take;
@@ -36,10 +74,10 @@ List<bool> markTiles(List<List<String>> slots, List<String> chosen) {
       marks[j] = true;
       i++;
       j++;
-    } else if (dp[i][j] == dp[i + 1][j]) {
-      i++;
+    } else if (dp[i][j] == dp[i][j + 1]) {
+      j++; // a wrong tile
     } else {
-      j++;
+      i++; // a slot left unfilled
     }
   }
   return marks;
@@ -54,11 +92,14 @@ List<bool> markTiles(List<List<String>> slots, List<String> chosen) {
 class SentenceExercise extends StatefulWidget {
   final PracticeItem item;
   final String lang;
+  /// 'sentence' or 'reverse': which practice this is, for its heading.
+  final String type;
   final void Function(bool correct, String given, List<String> tiles) onResult;
   const SentenceExercise(
       {super.key,
       required this.item,
       required this.lang,
+      this.type = 'sentence',
       required this.onResult});
 
   @override
@@ -95,8 +136,7 @@ class _SentenceExerciseState extends State<SentenceExercise> {
         _picked[row] = null;
       });
 
-  static String _norm(String s) =>
-      s.toLowerCase().replaceAll(RegExp(r"[^a-zа-яёąćęłńóśźż0-9'\s]"), '').trim();
+  static String _norm(String s) => _normTile(s);
 
   /// The sentence to translate, in the learner's own language.
   String get _prompt => widget.item.promptFor(widget.lang);
@@ -141,11 +181,15 @@ class _SentenceExerciseState extends State<SentenceExercise> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(tr(widget.lang, 'p_sentence'),
+        Text(practiceLabel(widget.lang, widget.type),
             style: Theme.of(context)
                 .textTheme
                 .titleMedium
                 ?.copyWith(fontWeight: FontWeight.bold)),
+        const SizedBox(height: 2),
+        // what to do, in a line: the name alone does not say it
+        Text(practiceSub(widget.lang, widget.type),
+            style: TextStyle(fontSize: 13, color: Theme.of(context).hintColor)),
         const SizedBox(height: 10),
         // the sentence to build, in the learner's own language
         Text(_prompt,
