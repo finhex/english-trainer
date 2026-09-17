@@ -41,3 +41,7 @@ jobs:
         with:
           name: EnglishTrainer-Windows
           path: app/build/windows/x64/runner/Release/EnglishTrainer-Windows.zip
+          # each build is ~59 MB and only has to survive until it is
+          # downloaded; keeping them all filled the account's artifact storage
+          # and the upload then failed
+          retention-days: 3
