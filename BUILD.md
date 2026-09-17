@@ -91,11 +91,12 @@ Windows builds need Windows, so GitHub Actions makes them:
 hand from the repo's **Actions** tab (*Build Windows → Run workflow*).
 
 1. Push, then open the run under **Actions** (it takes about 3 minutes).
-2. Download the **EnglishTrainer-Windows** artifact.
-3. Unzip it twice (the artifact is a zip holding `EnglishTrainer-Windows.zip`),
-   then double-click `english_trainer.exe`. It is portable: no install.
+2. Open the repo's **Releases** and download `EnglishTrainer-Windows.zip` from
+   **windows-latest**, which always holds the newest build.
+3. Unzip it and double-click `english_trainer.exe`. It is portable: no install.
 
-With the GitHub CLI (not installed on this machine): `gh run download --name EnglishTrainer-Windows`.
+The build goes to a release, not to the run's Artifacts: artifact storage is
+capped per account, and at ~59 MB a build it filled up until uploads failed.
 
 On a Windows PC with Visual Studio: `flutter build windows --release`, output in
 `build\windows\x64\runner\Release\`.

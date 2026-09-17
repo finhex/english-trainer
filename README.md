@@ -79,7 +79,7 @@ Builds are not in the repo (`dist/` is git-ignored); make them as below.
 |---|---|---|
 | **Android** | `flutter build apk --release` | install `dist/english_trainer.apk` (≈104 MB) |
 | **Linux** | `flutter build linux --release` | `app/build/linux/x64/release/bundle/english_trainer`, or unzip `dist/english_trainer-linux.zip` |
-| **Windows** | GitHub Actions, on every push to `main` | download *EnglishTrainer-Windows* from the run's **Artifacts**, unzip, double-click `english_trainer.exe` (portable) |
+| **Windows** | GitHub Actions, on every push to `main` | download `EnglishTrainer-Windows.zip` from the **windows-latest** release, unzip, double-click `english_trainer.exe` (portable) |
 
 ```bash
 cd app
