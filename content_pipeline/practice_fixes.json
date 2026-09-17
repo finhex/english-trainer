@@ -3297,307 +3297,75 @@
  },
  {
   "lesson": 6,
-  "prompt": "Эти яблоки меньше тех?",
-  "remove": [
-   "ones"
-  ],
-  "why": "\"those ones\" is not standard English: \"than those\""
- },
- {
-  "lesson": 6,
-  "prompt": "Эти статьи скучнее тех?",
-  "remove": [
-   "ones"
-  ],
-  "why": "\"those ones\" is not standard English: \"than those\""
- },
- {
-  "lesson": 6,
-  "prompt": "Эти бананы дороже тех?",
-  "remove": [
-   "ones"
-  ],
-  "why": "\"those ones\" is not standard English: \"than those\""
- },
- {
-  "lesson": 6,
-  "prompt": "Эти книги скучнее тех?",
-  "remove": [
-   "ones"
-  ],
-  "why": "\"those ones\" is not standard English: \"than those\""
- },
- {
-  "lesson": 6,
   "prompt": "Эти булочки свежее тех?",
-  "remove": [
-   "ones"
-  ],
-  "why": "\"those ones\" is not standard English: \"than those\"; «булочки» are buns (bułeczki); cookies are «печенье»",
+  "why": "«булочки» are buns (bułeczki); cookies are «печенье»; «булочки» are rolls: \"bułki\"; \"bułeczki\" is the diminutive, which says small ones",
   "tiles": {
    "cookies": "buns"
-  }
+  },
+  "pl": "Czy te bułki są świeższe od tamtych?"
  },
  {
   "lesson": 6,
   "prompt": "Эти булочки меньше тех?",
-  "remove": [
-   "ones"
-  ],
-  "why": "\"those ones\" is not standard English: \"than those\"; «булочки» are buns (bułeczki); cookies are «печенье»",
+  "why": "«булочки» are buns (bułeczki); cookies are «печенье»; «булочки» are rolls: \"bułki\"; \"bułeczki\" is the diminutive, which says small ones",
   "tiles": {
    "cookies": "buns"
-  }
+  },
+  "pl": "Czy te bułki są mniejsze od tamtych?"
  },
  {
   "lesson": 6,
   "prompt": "Эти булочки дороже тех?",
-  "remove": [
-   "ones"
-  ],
-  "why": "\"those ones\" is not standard English: \"than those\"; «булочки» are buns (bułeczki); cookies are «печенье»",
+  "why": "«булочки» are buns (bułeczki); cookies are «печенье»; «булочки» are rolls: \"bułki\"; \"bułeczki\" is the diminutive, which says small ones",
   "tiles": {
    "cookies": "buns"
-  }
- },
- {
-  "lesson": 6,
-  "prompt": "Эти журналы меньше тех?",
-  "remove": [
-   "ones"
-  ],
-  "why": "\"those ones\" is not standard English: \"than those\""
- },
- {
-  "lesson": 6,
-  "prompt": "Эти заметки скучнее тех?",
-  "remove": [
-   "ones"
-  ],
-  "why": "\"those ones\" is not standard English: \"than those\""
- },
- {
-  "lesson": 6,
-  "prompt": "Эти апельсины дешевле тех?",
-  "remove": [
-   "ones"
-  ],
-  "why": "\"those ones\" is not standard English: \"than those\""
- },
- {
-  "lesson": 6,
-  "prompt": "Эти персики больше тех?",
-  "remove": [
-   "ones"
-  ],
-  "why": "\"those ones\" is not standard English: \"than those\""
- },
- {
-  "lesson": 6,
-  "prompt": "Эти груши меньше тех?",
-  "remove": [
-   "ones"
-  ],
-  "why": "\"those ones\" is not standard English: \"than those\""
- },
- {
-  "lesson": 6,
-  "prompt": "Эти плакаты меньше тех?",
-  "remove": [
-   "ones"
-  ],
-  "why": "\"those ones\" is not standard English: \"than those\""
- },
- {
-  "lesson": 6,
-  "prompt": "Эти яблоки больше тех.",
-  "remove": [
-   "ones"
-  ],
-  "why": "\"those ones\" is not standard English: \"than those\""
- },
- {
-  "lesson": 6,
-  "prompt": "Эти бананы больше тех.",
-  "remove": [
-   "ones"
-  ],
-  "why": "\"those ones\" is not standard English: \"than those\""
- },
- {
-  "lesson": 6,
-  "prompt": "Эти бананы дешевле тех.",
-  "remove": [
-   "ones"
-  ],
-  "why": "\"those ones\" is not standard English: \"than those\""
- },
- {
-  "lesson": 6,
-  "prompt": "Эти бананы свежее тех.",
-  "remove": [
-   "ones"
-  ],
-  "why": "\"those ones\" is not standard English: \"than those\""
+  },
+  "pl": "Czy te bułki są droższe od tamtych?"
  },
  {
   "lesson": 6,
   "prompt": "Эти булочки больше тех.",
-  "remove": [
-   "ones"
-  ],
-  "why": "\"those ones\" is not standard English: \"than those\"; «булочки» are buns (bułeczki); cookies are «печенье»",
+  "why": "«булочки» are buns (bułeczki); cookies are «печенье»; «булочки» are rolls: \"bułki\"; \"bułeczki\" is the diminutive, which says small ones",
   "tiles": {
    "cookies": "buns"
-  }
+  },
+  "pl": "Te bułki są większe od tamtych."
  },
  {
   "lesson": 6,
   "prompt": "Эти булочки дешевле тех.",
-  "remove": [
-   "ones"
-  ],
-  "why": "\"those ones\" is not standard English: \"than those\"; «булочки» are buns (bułeczki); cookies are «печенье»",
+  "why": "«булочки» are buns (bułeczki); cookies are «печенье»; «булочки» are rolls: \"bułki\"; \"bułeczki\" is the diminutive, which says small ones",
   "tiles": {
    "cookies": "buns"
-  }
+  },
+  "pl": "Te bułki są tańsze od tamtych."
  },
  {
   "lesson": 6,
   "prompt": "Эти булочки меньше тех.",
-  "remove": [
-   "ones"
-  ],
-  "why": "\"those ones\" is not standard English: \"than those\"; «булочки» are buns (bułeczki); cookies are «печенье»",
+  "why": "«булочки» are buns (bułeczki); cookies are «печенье»; «булочки» are rolls: \"bułki\"; \"bułeczki\" is the diminutive, which says small ones",
   "tiles": {
    "cookies": "buns"
-  }
- },
- {
-  "lesson": 6,
-  "prompt": "Эти фрукты больше тех.",
-  "remove": [
-   "ones"
-  ],
-  "why": "\"those ones\" is not standard English: \"than those\""
- },
- {
-  "lesson": 6,
-  "prompt": "Эти фрукты меньше тех.",
-  "remove": [
-   "ones"
-  ],
-  "why": "\"those ones\" is not standard English: \"than those\""
- },
- {
-  "lesson": 6,
-  "prompt": "Эти фрукты вкуснее тех.",
-  "remove": [
-   "ones"
-  ],
-  "why": "\"those ones\" is not standard English: \"than those\""
- },
- {
-  "lesson": 6,
-  "prompt": "Эти игры меньше тех.",
-  "remove": [
-   "ones"
-  ],
-  "why": "\"those ones\" is not standard English: \"than those\""
- },
- {
-  "lesson": 6,
-  "prompt": "Эти апельсины меньше тех.",
-  "remove": [
-   "ones"
-  ],
-  "why": "\"those ones\" is not standard English: \"than those\""
- },
- {
-  "lesson": 6,
-  "prompt": "Эти персики дешевле тех.",
-  "remove": [
-   "ones"
-  ],
-  "why": "\"those ones\" is not standard English: \"than those\""
- },
- {
-  "lesson": 6,
-  "prompt": "Эти плакаты скучнее тех.",
-  "remove": [
-   "ones"
-  ],
-  "why": "\"those ones\" is not standard English: \"than those\""
- },
- {
-  "lesson": 6,
-  "prompt": "Эти плакаты новее тех.",
-  "remove": [
-   "ones"
-  ],
-  "why": "\"those ones\" is not standard English: \"than those\""
- },
- {
-  "lesson": 6,
-  "prompt": "Эти яблоки не свежее тех.",
-  "remove": [
-   "ones"
-  ],
-  "why": "\"those ones\" is not standard English: \"than those\""
- },
- {
-  "lesson": 6,
-  "prompt": "Эти статьи не скучнее тех.",
-  "remove": [
-   "ones"
-  ],
-  "why": "\"those ones\" is not standard English: \"than those\""
+  },
+  "pl": "Te bułki są mniejsze od tamtych."
  },
  {
   "lesson": 6,
   "prompt": "Эти булочки не больше тех.",
-  "remove": [
-   "ones"
-  ],
-  "why": "\"those ones\" is not standard English: \"than those\"; «булочки» are buns (bułeczki); cookies are «печенье»",
+  "why": "«булочки» are buns (bułeczki); cookies are «печенье»; «булочки» are rolls: \"bułki\"; \"bułeczki\" is the diminutive, which says small ones",
   "tiles": {
    "cookies": "buns"
-  }
+  },
+  "pl": "Te bułki nie są większe od tamtych."
  },
  {
   "lesson": 6,
   "prompt": "Эти булочки не дешевле тех.",
-  "remove": [
-   "ones"
-  ],
-  "why": "\"those ones\" is not standard English: \"than those\"; «булочки» are buns (bułeczki); cookies are «печенье»",
+  "why": "«булочки» are buns (bułeczki); cookies are «печенье»; «булочки» are rolls: \"bułki\"; \"bułeczki\" is the diminutive, which says small ones",
   "tiles": {
    "cookies": "buns"
-  }
- },
- {
-  "lesson": 6,
-  "prompt": "Эти фрукты не дороже тех.",
-  "remove": [
-   "ones"
-  ],
-  "why": "\"those ones\" is not standard English: \"than those\""
- },
- {
-  "lesson": 6,
-  "prompt": "Эти игры не скучнее тех.",
-  "remove": [
-   "ones"
-  ],
-  "why": "\"those ones\" is not standard English: \"than those\""
- },
- {
-  "lesson": 6,
-  "prompt": "Эти апельсины не свежее тех.",
-  "remove": [
-   "ones"
-  ],
-  "why": "\"those ones\" is not standard English: \"than those\""
+  },
+  "pl": "Te bułki nie są tańsze od tamtych."
  },
  {
   "lesson": 6,
@@ -3605,7 +3373,8 @@
   "tiles": {
    "cookies": "buns"
   },
-  "why": "«булочки» are buns (bułeczki); cookies are «печенье»"
+  "why": "«булочки» are buns (bułeczki); cookies are «печенье»; «булочки» are rolls: \"bułki\"; \"bułeczki\" is the diminutive, which says small ones",
+  "pl": "Czy te bułki są duże?"
  },
  {
   "lesson": 6,
@@ -3613,7 +3382,8 @@
   "tiles": {
    "cookies": "buns"
   },
-  "why": "«булочки» are buns (bułeczki); cookies are «печенье»"
+  "why": "«булочки» are buns (bułeczki); cookies are «печенье»; «булочки» are rolls: \"bułki\"; \"bułeczki\" is the diminutive, which says small ones",
+  "pl": "Czy te bułki są smaczne?"
  },
  {
   "lesson": 6,
@@ -3621,7 +3391,8 @@
   "tiles": {
    "cookies": "buns"
   },
-  "why": "«булочки» are buns (bułeczki); cookies are «печенье»"
+  "why": "«булочки» are buns (bułeczki); cookies are «печенье»; «булочки» are rolls: \"bułki\"; \"bułeczki\" is the diminutive, which says small ones",
+  "pl": "Czy te bułki są najmniejsze?"
  },
  {
   "lesson": 6,
@@ -3629,7 +3400,8 @@
   "tiles": {
    "cookies": "buns"
   },
-  "why": "«булочки» are buns (bułeczki); cookies are «печенье»"
+  "why": "«булочки» are buns (bułeczki); cookies are «печенье»; «булочки» are rolls: \"bułki\"; \"bułeczki\" is the diminutive, which says small ones",
+  "pl": "Te bułki są małe."
  },
  {
   "lesson": 6,
@@ -3637,7 +3409,8 @@
   "tiles": {
    "cookies": "buns"
   },
-  "why": "«булочки» are buns (bułeczki); cookies are «печенье»"
+  "why": "«булочки» are buns (bułeczki); cookies are «печенье»; «булочки» are rolls: \"bułki\"; \"bułeczki\" is the diminutive, which says small ones",
+  "pl": "Te bułki nie są najmniejsze."
  },
  {
   "lesson": 6,
@@ -4498,7 +4271,8 @@
    "know": "hear",
    "knows": "hears"
   },
-  "why": "«узнать новости» is to learn or hear them; \"know\" is a state and has no such perfect"
+  "why": "«узнать новости» is to learn or hear them; \"know\" is a state and has no such perfect; «новости» are \"wiadomości\"; \"nowiny\" is old-fashioned",
+  "pl": "On jeszcze nie słyszał wiadomości."
  },
  {
   "lesson": 14,
@@ -4511,7 +4285,8 @@
    "know": "hear",
    "knows": "hears"
   },
-  "why": "«узнать новости» is to learn or hear them; \"know\" is a state and has no such perfect"
+  "why": "«узнать новости» is to learn or hear them; \"know\" is a state and has no such perfect; «новости» are \"wiadomości\"; \"nowiny\" is old-fashioned",
+  "pl": "Jeszcze nie słyszałem wiadomości."
  },
  {
   "lesson": 14,
@@ -4524,7 +4299,8 @@
    "know": "hear",
    "knows": "hears"
   },
-  "why": "«узнать новости» is to learn or hear them; \"know\" is a state and has no such perfect"
+  "why": "«узнать новости» is to learn or hear them; \"know\" is a state and has no such perfect; «новости» are \"wiadomości\"; \"nowiny\" is old-fashioned",
+  "pl": "Ona jeszcze nie słyszała wiadomości."
  },
  {
   "lesson": 14,
@@ -4537,7 +4313,8 @@
    "know": "hear",
    "knows": "hears"
   },
-  "why": "«узнать новости» is to learn or hear them; \"know\" is a state and has no such perfect"
+  "why": "«узнать новости» is to learn or hear them; \"know\" is a state and has no such perfect; «новости» are \"wiadomości\"; \"nowiny\" is old-fashioned",
+  "pl": "Oni jeszcze nie słyszeli wiadomości."
  },
  {
   "lesson": 14,
@@ -4550,7 +4327,8 @@
    "know": "hear",
    "knows": "hears"
   },
-  "why": "«узнать новости» is to learn or hear them; \"know\" is a state and has no such perfect"
+  "why": "«узнать новости» is to learn or hear them; \"know\" is a state and has no such perfect; «новости» are \"wiadomości\"; \"nowiny\" is old-fashioned",
+  "pl": "Jeszcze nie słyszeliśmy wiadomości."
  },
  {
   "lesson": 14,
@@ -4563,7 +4341,8 @@
    "know": "hear",
    "knows": "hears"
   },
-  "why": "«узнать новости» is to learn or hear them; \"know\" is a state and has no such perfect"
+  "why": "«узнать новости» is to learn or hear them; \"know\" is a state and has no such perfect; «новости» are \"wiadomości\"; \"nowiny\" is old-fashioned",
+  "pl": "Jeszcze nie słyszałeś wiadomości."
  },
  {
   "lesson": 14,
@@ -4576,7 +4355,8 @@
    "know": "hear",
    "knows": "hears"
   },
-  "why": "«узнать новости» is to learn or hear them; \"know\" is a state and has no such perfect"
+  "why": "«узнать новости» is to learn or hear them; \"know\" is a state and has no such perfect; «новости» are \"wiadomości\"; \"nowiny\" is old-fashioned",
+  "pl": "On już słyszał wiadomości."
  },
  {
   "lesson": 14,
@@ -4589,7 +4369,8 @@
    "know": "hear",
    "knows": "hears"
   },
-  "why": "«узнать новости» is to learn or hear them; \"know\" is a state and has no such perfect"
+  "why": "«узнать новости» is to learn or hear them; \"know\" is a state and has no such perfect; «новости» are \"wiadomości\"; \"nowiny\" is old-fashioned",
+  "pl": "Już słyszałem wiadomości."
  },
  {
   "lesson": 14,
@@ -4602,7 +4383,8 @@
    "know": "hear",
    "knows": "hears"
   },
-  "why": "«узнать новости» is to learn or hear them; \"know\" is a state and has no such perfect"
+  "why": "«узнать новости» is to learn or hear them; \"know\" is a state and has no such perfect; «новости» are \"wiadomości\"; \"nowiny\" is old-fashioned",
+  "pl": "Ona już słyszała wiadomości."
  },
  {
   "lesson": 14,
@@ -4615,7 +4397,8 @@
    "know": "hear",
    "knows": "hears"
   },
-  "why": "«узнать новости» is to learn or hear them; \"know\" is a state and has no such perfect"
+  "why": "«узнать новости» is to learn or hear them; \"know\" is a state and has no such perfect; «новости» are \"wiadomości\"; \"nowiny\" is old-fashioned",
+  "pl": "Oni już słyszeli wiadomości."
  },
  {
   "lesson": 14,
@@ -4628,7 +4411,8 @@
    "know": "hear",
    "knows": "hears"
   },
-  "why": "«узнать новости» is to learn or hear them; \"know\" is a state and has no such perfect"
+  "why": "«узнать новости» is to learn or hear them; \"know\" is a state and has no such perfect; «новости» are \"wiadomości\"; \"nowiny\" is old-fashioned",
+  "pl": "Już słyszeliśmy wiadomości."
  },
  {
   "lesson": 14,
@@ -4641,7 +4425,8 @@
    "know": "hear",
    "knows": "hears"
   },
-  "why": "«узнать новости» is to learn or hear them; \"know\" is a state and has no such perfect"
+  "why": "«узнать новости» is to learn or hear them; \"know\" is a state and has no such perfect; «новости» are \"wiadomości\"; \"nowiny\" is old-fashioned",
+  "pl": "Już słyszałeś wiadomości."
  },
  {
   "lesson": 14,
@@ -4654,7 +4439,8 @@
    "know": "hear",
    "knows": "hears"
   },
-  "why": "«узнать новости» is to learn or hear them; \"know\" is a state and has no such perfect"
+  "why": "«узнать новости» is to learn or hear them; \"know\" is a state and has no such perfect; «новости» are \"wiadomości\"; \"nowiny\" is old-fashioned",
+  "pl": "Czy on już słyszał wiadomości?"
  },
  {
   "lesson": 14,
@@ -4667,7 +4453,8 @@
    "know": "hear",
    "knows": "hears"
   },
-  "why": "«узнать новости» is to learn or hear them; \"know\" is a state and has no such perfect"
+  "why": "«узнать новости» is to learn or hear them; \"know\" is a state and has no such perfect; «новости» are \"wiadomości\"; \"nowiny\" is old-fashioned",
+  "pl": "Czy ona już słyszała wiadomości?"
  },
  {
   "lesson": 14,
@@ -4680,7 +4467,8 @@
    "know": "hear",
    "knows": "hears"
   },
-  "why": "«узнать новости» is to learn or hear them; \"know\" is a state and has no such perfect"
+  "why": "«узнать новости» is to learn or hear them; \"know\" is a state and has no such perfect; «новости» are \"wiadomości\"; \"nowiny\" is old-fashioned",
+  "pl": "Czy oni już słyszeli wiadomości?"
  },
  {
   "lesson": 14,
@@ -4693,7 +4481,8 @@
    "know": "hear",
    "knows": "hears"
   },
-  "why": "«узнать новости» is to learn or hear them; \"know\" is a state and has no such perfect"
+  "why": "«узнать новости» is to learn or hear them; \"know\" is a state and has no such perfect; «новости» are \"wiadomości\"; \"nowiny\" is old-fashioned",
+  "pl": "Czy już słyszałeś wiadomości?"
  },
  {
   "lesson": 14,
@@ -8693,7 +8482,8 @@
   "tiles": {
    "with": "by"
   },
-  "why": "\"excited by the news\""
+  "why": "\"excited by the news\"; «новости» are \"wiadomości\"; \"nowiny\" is old-fashioned",
+  "pl": "Byłem podekscytowany wiadomościami i nie mogłem zasnąć."
  },
  {
   "lesson": 28,
@@ -13933,5 +13723,26 @@
   "prompt": "Пирог был испечен Сэмом?",
   "new_prompt": "Пирог был испечён Сэмом?",
   "why": "ё is written, as the course does elsewhere («возьмёт», «пришёл»)"
+ },
+ {
+  "lesson": [
+   27,
+   28
+  ],
+  "prompt": "Она была шокирована, услышав новости.",
+  "pl": "Była zszokowana, usłyszawszy wiadomości.",
+  "why": "«новости» are \"wiadomości\"; \"nowiny\" is old-fashioned"
+ },
+ {
+  "lesson": 13,
+  "prompt": "Она не тощая.",
+  "pl": "Ona nie jest chuda.",
+  "why": "«тощая» is \"chuda\" (skinny); \"wychudzona\" is emaciated"
+ },
+ {
+  "lesson": 13,
+  "prompt": "Она тощая?",
+  "pl": "Czy ona jest chuda?",
+  "why": "«тощая» is \"chuda\" (skinny); \"wychudzona\" is emaciated"
  }
 ]

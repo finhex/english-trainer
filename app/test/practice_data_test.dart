@@ -72,9 +72,10 @@ void main() {
     expect(find('Они сделали?').answer, 'did they make?');
     // ё is written
     expect(find('Он возьмёт?').answer, 'will he take?');
-    // "those ones" is not English
-    expect(items.where((i) => i.answer.contains('those ones')), isEmpty);
+    // "one/ones" for a repeated noun is what lesson 6 teaches, and the
+    // sentences drill it; «булочки» are buns, not cookies
     expect(find('Эти апельсины не свежее тех.').tokens,
-        ['these', 'oranges', "aren't", 'fresher', 'than', 'those']);
+        ['these', 'oranges', "aren't", 'fresher', 'than', 'those', 'ones']);
+    expect(find('Эти булочки большие?').answer, 'are these buns big?');
   });
 }
