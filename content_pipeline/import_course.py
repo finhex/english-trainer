@@ -513,7 +513,7 @@ def main():
     # of its own - the app derives them from "sentence" - so it only needs a
     # place in the list.
     practices["reverse"] = {
-        "label": "Translate from English", "order": 1, "icon": "translate",
+        "label": "Build the phrase in reverse", "order": 1, "icon": "translate",
         "subtitle": "Build the sentence in your language from its words",
     }
     data["lessons"] = lessons

@@ -38,8 +38,10 @@ class LessonHomeScreen extends StatelessWidget {
             Text(lesson.topicFor(lang),
                 maxLines: 1, overflow: TextOverflow.ellipsis),
             Text('${tr(lang, 'lesson')} ${lesson.displayNo}',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.primary)),
+                style: Theme.of(context)
+                    .textTheme
+                    .bodySmall
+                    ?.copyWith(color: Theme.of(context).colorScheme.primary)),
           ],
         ),
       ),
@@ -110,8 +112,7 @@ class _BigCard extends StatelessWidget {
                     const SizedBox(height: 3),
                     Text(subtitle,
                         style: TextStyle(
-                            fontSize: 13,
-                            color: Theme.of(context).hintColor)),
+                            fontSize: 13, color: Theme.of(context).hintColor)),
                   ],
                 ),
               ),
@@ -167,11 +168,6 @@ class _PracticeCard extends StatelessWidget {
                                 .textTheme
                                 .titleMedium
                                 ?.copyWith(fontWeight: FontWeight.bold)),
-                        const SizedBox(height: 3),
-                        Text(practiceSub(lang, config.type),
-                            style: TextStyle(
-                                fontSize: 13,
-                                color: Theme.of(context).hintColor)),
                       ],
                     ),
                   ),
@@ -188,8 +184,8 @@ class _PracticeCard extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text('${done ? goal : current} / $goal',
-                  style:
-                      TextStyle(fontSize: 12.5, color: Theme.of(context).hintColor)),
+                  style: TextStyle(
+                      fontSize: 12.5, color: Theme.of(context).hintColor)),
             ],
           ),
         ),

@@ -38,8 +38,7 @@ const _shortNegative = {
   'would not': "wouldn't",
   'must not': "mustn't",
 };
-final _fullNegative =
-    RegExp(r'\b(' + _shortNegative.keys.join('|') + r')\b');
+final _fullNegative = RegExp(r'\b(' + _shortNegative.keys.join('|') + r')\b');
 
 /// Marks each placed tile right or wrong, the way the original highlights a
 /// checked answer rather than only passing or failing it: the longest run of
@@ -92,14 +91,11 @@ List<bool> markTiles(List<List<String>> slots, List<String> chosen) {
 class SentenceExercise extends StatefulWidget {
   final PracticeItem item;
   final String lang;
-  /// 'sentence' or 'reverse': which practice this is, for its heading.
-  final String type;
   final void Function(bool correct, String given, List<String> tiles) onResult;
   const SentenceExercise(
       {super.key,
       required this.item,
       required this.lang,
-      this.type = 'sentence',
       required this.onResult});
 
   @override
@@ -181,16 +177,6 @@ class _SentenceExerciseState extends State<SentenceExercise> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(practiceLabel(widget.lang, widget.type),
-            style: Theme.of(context)
-                .textTheme
-                .titleMedium
-                ?.copyWith(fontWeight: FontWeight.bold)),
-        const SizedBox(height: 2),
-        // what to do, in a line: the name alone does not say it
-        Text(practiceSub(widget.lang, widget.type),
-            style: TextStyle(fontSize: 13, color: Theme.of(context).hintColor)),
-        const SizedBox(height: 10),
         // the sentence to build, in the learner's own language
         Text(_prompt,
             style: TextStyle(

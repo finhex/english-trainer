@@ -181,8 +181,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
           children: [
             Text(_lesson.topicFor(lang),
                 maxLines: 1, overflow: TextOverflow.ellipsis),
-            Text(
-                '${tr(lang, 'lesson')} ${_lesson.displayNo} · $_label',
+            Text('${tr(lang, 'lesson')} ${_lesson.displayNo} · $_label',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context)
@@ -246,7 +245,6 @@ class _PracticeScreenState extends State<PracticeScreen> {
             key: key,
             item: item,
             lang: _lang,
-            type: widget.type,
             onResult: (correct, given, tiles) {
               _userTiles = tiles;
               _onResult(correct, given);
@@ -312,10 +310,10 @@ class _PracticeScreenState extends State<PracticeScreen> {
           _isReverse
               ? _item.prompt
               : _item.type == 'word_order'
-              ? tr(lang, 'put_words_order')
-              : _item.type == 'word_type'
-                  ? '${tr(lang, 'select_the')} $_posLoc'
-                  : _item.promptFor(lang),
+                  ? tr(lang, 'put_words_order')
+                  : _item.type == 'word_type'
+                      ? '${tr(lang, 'select_the')} $_posLoc'
+                      : _item.promptFor(lang),
           style: Theme.of(context).textTheme.titleMedium,
         ),
         const SizedBox(height: 16),
@@ -390,7 +388,6 @@ class _AnswerRow extends StatelessWidget {
   }
 }
 
-
 /// The learner's placed tiles, each colored by whether it fits the sentence.
 class _MarkedTiles extends StatelessWidget {
   final String label;
@@ -405,8 +402,8 @@ class _MarkedTiles extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(label,
-            style: TextStyle(
-                fontSize: 12.5, color: Theme.of(context).hintColor)),
+            style:
+                TextStyle(fontSize: 12.5, color: Theme.of(context).hintColor)),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,

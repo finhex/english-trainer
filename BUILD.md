@@ -259,7 +259,7 @@ appear:
 "config": {
   "practices": {
     "sentence": {"label": "Build the phrase", "order": 0, "icon": "reorder", "subtitle": "…"},
-    "reverse":  {"label": "Translate from English", "order": 1, "icon": "translate", "subtitle": "…"}
+    "reverse":  {"label": "Build the phrase in reverse", "order": 1, "icon": "translate", "subtitle": "…"}
   },
   "levels": {"1": "A1 · Beginner", "2": "A2 · Elementary", "…": "…"}
 }

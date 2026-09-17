@@ -117,7 +117,7 @@
  "pos_verb": "czasownik",
  "pos_adjective": "przymiotnik",
  "pos_adverb": "przysłówek",
- "p_reverse": "Przetłumacz z angielskiego",
+ "p_reverse": "Ułóż wyrażenie odwrotnie",
  "p_reverse_sub": "Zdanie po angielsku: ułóż jego tłumaczenie na polski, wybierając po jednym słowie z każdego rzędu po kolei.",
  "pos_preposition": "przyimek",
  "pos_conjunction": "spójnik",

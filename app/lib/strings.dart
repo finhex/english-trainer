@@ -45,7 +45,7 @@ const Map<String, Map<String, String>> _s = {
   },
   // The course exercise the other way round. An English reader builds the
   // Russian, since that is the language the course prompts in.
-  'p_reverse': {'en': 'Translate from English', 'ru': 'Переведите с английского'},
+  'p_reverse': {'en': 'Build the phrase in reverse', 'ru': 'Соберите фразу наоборот'},
   'p_reverse_sub': {
     'en': 'A sentence in English: build it in Russian, choosing one word from '
         'each row in turn.',

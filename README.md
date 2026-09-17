@@ -23,7 +23,7 @@ project, see [Content sources](#content-sources)). Each lesson has:
   Russian, English or Polish
 - **Build the phrase**: pick the right word for each slot, from a prompt in
   your language
-- **Translate from English**: the same sentences reversed, building your
+- **Build the phrase in reverse**: the same sentences reversed, building your
   language's sentence from its words
 
 The prompts are in Russian (10,126 distinct sentences) or Polish. Every
@@ -125,7 +125,7 @@ app/                        the Flutter app
     screens/                lessons, practice, book, words, word page, settings
     widgets/                exercises, Cambridge and diki entries
     dictionary_shards.dart  loads a word's Cambridge/diki file on demand
-    reverse_practice.dart   "Translate from English" from the course sentences
+    reverse_practice.dart   "Build the phrase in reverse" from the course sentences
     strings.dart            interface text (en, ru; Polish in assets/pl/)
   assets/
     content.json            the book (EN + RU) and the course (RU + EN pages)
