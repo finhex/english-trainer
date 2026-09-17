@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -11,7 +13,8 @@ import '../strings.dart';
 import 'practice_screen.dart';
 
 // numbered subsection ("### 15.1 Title", "#### 15.1.1 Title")
-final _subRe = RegExp(r'^#{2,4}\s+(\d+\.\d+(?:\.\d+)*)\s+(.*)$', multiLine: true);
+final _subRe =
+    RegExp(r'^#{2,4}\s+(\d+\.\d+(?:\.\d+)*)\s+(.*)$', multiLine: true);
 // num, display title, and `hay` = lowercased heading + body text (for search)
 final _subsCache = <String, List<({String num, String title, String hay})>>{};
 
@@ -32,15 +35,20 @@ int _roman(String s) {
 
 // a Part's Arabic number + suffix, e.g. "PART XI-B" -> (11, "b"), "PART II" -> (2, "")
 final _partNumCache = <String, (int, String)>{};
-(int, String) _partNum(String rawPart) => _partNumCache.putIfAbsent(rawPart, () {
-      final m = RegExp(r'PART\s+([IVXLCDM]+)(-?[A-Za-z]*)', caseSensitive: false)
-          .firstMatch(rawPart);
+(int, String) _partNum(String rawPart) =>
+    _partNumCache.putIfAbsent(rawPart, () {
+      final m =
+          RegExp(r'PART\s+([IVXLCDM]+)(-?[A-Za-z]*)', caseSensitive: false)
+              .firstMatch(rawPart);
       if (m == null) return (0, '');
-      return (_roman(m.group(1)!),
-          (m.group(2) ?? '').replaceAll('-', '').toLowerCase());
+      return (
+        _roman(m.group(1)!),
+        (m.group(2) ?? '').replaceAll('-', '').toLowerCase()
+      );
     });
 
-List<({String num, String title, String hay})> _subsOf(Lesson ch, String lang) =>
+List<({String num, String title, String hay})> _subsOf(
+        Lesson ch, String lang) =>
     _subsCache.putIfAbsent('${ch.id}_$lang', () {
       final md = ch.grammarFor(lang);
       final ms = _subRe.allMatches(md).toList();
@@ -185,6 +193,61 @@ class _BookScreenState extends State<BookScreen> {
       return Text.rich(TextSpan(style: base, children: spans));
     }
 
+    // Every row is laid out to a height known in advance, so the list can
+    // jump anywhere without laying out the rows in between: flinging or
+    // dragging the scrollbar from the top of the book to its end used to lay
+    // out thousands of rows on the way and stuttered. The heights are the
+    // rows' own text measured once for the width and text size in use; the
+    // text still wraps as before.
+    // above the Scaffold, so the theme's body style, not DefaultTextStyle
+    final base = Theme.of(context).textTheme.bodyMedium!;
+    final scaler = MediaQuery.textScalerOf(context);
+    final hint = Theme.of(context).hintColor;
+    final partStyle = base.merge(Theme.of(context)
+        .textTheme
+        .titleSmall
+        ?.copyWith(color: scheme.primary, fontWeight: FontWeight.bold));
+    final chapterStyle =
+        base.merge(const TextStyle(fontWeight: FontWeight.w600));
+    final numberStyle = base.merge(TextStyle(color: hint, fontSize: 13));
+    final subStyle = base.merge(TextStyle(fontSize: 13, color: hint));
+    // a highlighted match is bold, and may wrap a little sooner
+    final measureBold = q.isNotEmpty && pq == null;
+
+    double textHeight(String text, TextStyle style, double width) {
+      final tp = TextPainter(
+        text: TextSpan(
+            text: text,
+            style: measureBold
+                ? style.copyWith(fontWeight: FontWeight.bold)
+                : style),
+        textDirection: TextDirection.ltr,
+        textScaler: scaler,
+      )..layout(maxWidth: width < 1 ? 1 : width);
+      final h = tp.height;
+      tp.dispose();
+      return h;
+    }
+
+    double? extentsWidth;
+    List<double> extents = const [];
+    double extentOf(int i, double width) {
+      if (extentsWidth != width) {
+        extentsWidth = width;
+        extents = [
+          for (final r in rows)
+            switch (r.kind) {
+              0 => textHeight(r.text, partStyle, width - 32) + 24,
+              1 => math.max(textHeight(r.text, chapterStyle, width - 88),
+                      textHeight('${r.ch!.id}', numberStyle, 40)) +
+                  20,
+              _ => textHeight(r.text, subStyle, width - 78) + 12,
+            }
+        ];
+      }
+      return extents[i];
+    }
+
     Widget buildRow(_Row r) {
       switch (r.kind) {
         case 0: // Part header
@@ -192,34 +255,38 @@ class _BookScreenState extends State<BookScreen> {
             width: double.infinity,
             color: scheme.surfaceContainerHighest,
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-            child: Text(r.text,
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: scheme.primary, fontWeight: FontWeight.bold)),
+            child: Text(r.text, style: partStyle),
           );
         case 1: // chapter
-          return ListTile(
-            dense: true,
-            leading: SizedBox(
-              width: 40,
-              child: Text('${r.ch!.id}',
-                  maxLines: 1,
-                  softWrap: false,
-                  overflow: TextOverflow.visible,
-                  textAlign: TextAlign.right,
-                  style: TextStyle(
-                      color: Theme.of(context).hintColor, fontSize: 13)),
-            ),
-            title: hl(r.text, const TextStyle(fontWeight: FontWeight.w600)),
+          return InkWell(
             onTap: () => open(r.ch!),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: 40,
+                    child: Text('${r.ch!.id}',
+                        maxLines: 1,
+                        softWrap: false,
+                        overflow: TextOverflow.visible,
+                        textAlign: TextAlign.right,
+                        style: numberStyle),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(child: hl(r.text, chapterStyle)),
+                ],
+              ),
+            ),
           );
         default: // subsection
-          return ListTile(
-            dense: true,
-            visualDensity: VisualDensity.compact,
-            contentPadding: const EdgeInsets.only(left: 62, right: 16),
-            title: hl(r.text,
-                TextStyle(fontSize: 13, color: Theme.of(context).hintColor)),
+          return InkWell(
             onTap: () => open(r.ch!, anchor: r.subNum),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(62, 6, 16, 6),
+              child: hl(r.text, subStyle),
+            ),
           );
       }
     }
@@ -256,6 +323,8 @@ class _BookScreenState extends State<BookScreen> {
                     controller: _list,
                     padding: const EdgeInsets.only(bottom: 16),
                     itemCount: rows.length,
+                    itemExtentBuilder: (i, d) =>
+                        i < rows.length ? extentOf(i, d.crossAxisExtent) : null,
                     itemBuilder: (_, i) => buildRow(rows[i]),
                   ),
           ),
@@ -316,9 +385,8 @@ class _ChapterReaderScreenState extends State<ChapterReaderScreen> {
     // An appendix is named by its letter - "Appendix A." - so it is not
     // numbered or called a chapter as well; and a guide or appendix has its
     // Part for a level, which the chip would only repeat.
-    final heading = ch.isAppendix
-        ? ch.topicFor(lang)
-        : '${ch.id}. ${ch.topicFor(lang)}';
+    final heading =
+        ch.isAppendix ? ch.topicFor(lang) : '${ch.id}. ${ch.topicFor(lang)}';
     return Scaffold(
       appBar: AppBar(
         title: Text(heading, maxLines: 1, overflow: TextOverflow.ellipsis),

@@ -101,7 +101,7 @@ developer account. Not provided.
 ```bash
 cd app
 flutter analyze
-flutter test                       # 43 tests, about 2 minutes
+flutter test                       # 47 tests, about 3 minutes
 CAMBRIDGE_ALL=1 DIKI_ALL=1 flutter test test/cambridge_entry_test.dart test/diki_entry_test.dart
 ```
 

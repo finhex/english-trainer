@@ -107,7 +107,7 @@ On a Windows PC with Visual Studio: `flutter build windows --release`, output in
 ```bash
 cd ~/Documents/Claude/_git-backups/apps/words/app
 flutter analyze              # should say "No issues found!"
-flutter test                 # 43 tests, about 2 minutes
+flutter test                 # 47 tests, about 3 minutes
 CAMBRIDGE_ALL=1 DIKI_ALL=1 flutter test test/cambridge_entry_test.dart test/diki_entry_test.dart
 flutter doctor               # environment health
 ```
