@@ -11,6 +11,8 @@ import '../words_store.dart';
 import '../tts_service.dart';
 import '../widgets/cambridge_entry.dart';
 import '../widgets/diki_entry.dart';
+import '../widgets/wooordhunt_entry.dart';
+import '../widgets/yadictionary_entry.dart';
 
 /// FreeDict's Wiktionary data names parts of speech in shorthand; the page
 /// shows them in full.
@@ -83,22 +85,31 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
   // Which dictionary the meanings come from: Cambridge when the word has it
   // (it has by far the most), remembered across words for the session.
   static String _srcChoice =
-      'cambridge'; // 'cambridge' | 'diki' | 'wordnet' | 'freedict'
-  static const _allSources = ['cambridge', 'diki', 'wordnet', 'freedict'];
+      'cambridge'; // one of [_allSources]
+  static const _allSources = [
+    'cambridge',
+    'diki',
+    'wooordhunt',
+    'yadictionary',
+    'wordnet',
+    'freedict'
+  ];
+  // the dictionaries read from files, in the order they are loaded
+  static final _files = [cambridge, diki, wooordhunt, yadictionary];
   // the dictionary tapped on this page - shown even when it lacks the word
   String? _tapped;
 
-  // Cambridge and diki for a word, loaded together, one future per word so
-  // rebuilding the page does not start the load again.
+  // The dictionaries in files for a word, loaded together, one future per
+  // word so rebuilding the page does not start the load again.
   final _dictionaries = <String, Future<List<List<Map<String, dynamic>>>>>{};
 
   Future<List<List<Map<String, dynamic>>>> _dictionariesFor(String word) =>
       _dictionaries.putIfAbsent(word,
-          () => Future.wait([cambridge.entriesFor(word), diki.entriesFor(word)]));
+          () => Future.wait([for (final f in _files) f.entriesFor(word)]));
 
   List<List<Map<String, dynamic>>>? _loadedFor(String word) {
-    final c = cambridge.loaded(word), d = diki.loaded(word);
-    return c == null || d == null ? null : [c, d];
+    final all = [for (final f in _files) f.loaded(word)];
+    return all.contains(null) ? null : [for (final d in all) d!];
   }
 
   @override
@@ -415,9 +426,13 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
             final failed = snap.data == null && snap.hasError;
             final cambridgeData = snap.data?[0] ?? const <Map<String, dynamic>>[];
             final dikiData = snap.data?[1] ?? const <Map<String, dynamic>>[];
+            final whData = snap.data?[2] ?? const <Map<String, dynamic>>[];
+            final yaData = snap.data?[3] ?? const <Map<String, dynamic>>[];
             final has = {
               'cambridge': cambridgeData.isNotEmpty,
               'diki': dikiData.isNotEmpty,
+              'wooordhunt': whData.isNotEmpty,
+              'yadictionary': yaData.isNotEmpty,
               'wordnet': hasWordNet,
               'freedict': hasRich,
             };
@@ -428,7 +443,7 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
                         orElse: () => _srcChoice));
             final chooser = Padding(
               padding: const EdgeInsets.only(bottom: 14),
-              // chips that wrap, not a segmented bar: four dictionaries
+              // chips that wrap, not a segmented bar: six dictionaries
               // do not fit across a phone
               child: Wrap(
                 crossAxisAlignment: WrapCrossAlignment.center,
@@ -458,7 +473,12 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
                   child: Text(text,
                       style: TextStyle(color: Theme.of(context).hintColor)),
                 );
-            final fromFiles = shown == 'cambridge' || shown == 'diki';
+            final fromFiles = const {
+              'cambridge',
+              'diki',
+              'wooordhunt',
+              'yadictionary'
+            }.contains(shown);
             if (fromFiles && loading) {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -517,6 +537,32 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
                 ? DikiEntry(
                     word: w.word,
                     sections: dikiData,
+                    lang: lang,
+                    onSpeak: _tts.speak,
+                    canOpen: (x) => repo.wordNamed(x) != null,
+                    onOpenWord: (x) => Navigator.of(context).push(
+                        MaterialPageRoute(
+                            builder: (_) =>
+                                WordDetailScreen(word: repo.wordNamed(x)!))),
+                    posColor: _posColor,
+                  )
+                : shown == 'wooordhunt'
+                ? WooordHuntEntry(
+                    word: w.word,
+                    entries: whData,
+                    lang: lang,
+                    onSpeak: _tts.speak,
+                    canOpen: (x) => repo.wordNamed(x) != null,
+                    onOpenWord: (x) => Navigator.of(context).push(
+                        MaterialPageRoute(
+                            builder: (_) =>
+                                WordDetailScreen(word: repo.wordNamed(x)!))),
+                    posColor: _posColor,
+                  )
+                : shown == 'yadictionary'
+                ? YaDictionaryEntry(
+                    word: w.word,
+                    entries: yaData,
                     lang: lang,
                     onSpeak: _tts.speak,
                     canOpen: (x) => repo.wordNamed(x) != null,

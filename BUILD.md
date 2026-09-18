@@ -70,7 +70,7 @@ flutter build apk --release
 cp build/app/outputs/flutter-apk/app-release.apk ../dist/english_trainer.apk
 ```
 
-About 104 MB (the Cambridge and diki dictionaries are most of it). The first
+About 138 MB (the four split dictionaries are most of it). The first
 build takes several minutes; later ones about 2.
 
 ### Install on a phone
@@ -108,12 +108,13 @@ On a Windows PC with Visual Studio: `flutter build windows --release`, output in
 ```bash
 cd ~/Documents/Claude/_git-backups/apps/words/app
 flutter analyze              # should say "No issues found!"
-flutter test                 # 47 tests, about 3 minutes
+flutter test                 # 57 tests, about 3 minutes
 CAMBRIDGE_ALL=1 DIKI_ALL=1 flutter test test/cambridge_entry_test.dart test/diki_entry_test.dart
+WOOORDHUNT_ALL=1 YADICTIONARY_ALL=1 flutter test test/wooordhunt_entry_test.dart test/yadictionary_entry_test.dart
 flutter doctor               # environment health
 ```
 
-The `*_ALL=1` run renders every word of both dictionaries instead of a sample
+The `*_ALL=1` runs render every word of those dictionaries instead of a sample
 and takes much longer. Run the tests after any content change, not only after
 code changes: most of them read the real assets.
 
@@ -199,14 +200,18 @@ python3 content_pipeline/course_pl/build.py
 
 Check `git diff app/assets/content.json` afterwards.
 
-### 5c. New Cambridge or diki exports
+### 5c. New dictionary exports
 
-Put the new `wordso.ready.json` / `wordsp.ready.json` in `vocab_pipeline/`, then:
+Put the new `wordso.ready.json` (Cambridge), `wordsp.ready.json` (diki),
+`wordh.ready.json` (WooordHunt) or `wordy.ready.json` (Yandex Dictionary) in
+`vocab_pipeline/`, then run the matching script:
 
 ```bash
 cd ~/Documents/Claude/_git-backups/apps/words
-python3 vocab_pipeline/build_cambridge.py       # → app/assets/cambridge/ (256 files)
-python3 vocab_pipeline/build_diki.py            # → app/assets/diki/      (256 files)
+python3 vocab_pipeline/build_cambridge.py       # → app/assets/cambridge/    (256 files)
+python3 vocab_pipeline/build_diki.py            # → app/assets/diki/         (256 files)
+python3 vocab_pipeline/build_wooordhunt.py      # → app/assets/wooordhunt/   (256 files)
+python3 vocab_pipeline/build_yadictionary.py    # → app/assets/yadictionary/ (256 files)
 
 # words the exports have and the vocabulary does not
 vocab_pipeline/.venv/bin/python vocab_pipeline/add_dictionary_words.py \

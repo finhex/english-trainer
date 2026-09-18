@@ -6,10 +6,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// The app finds a word's file by hashing the word; the build scripts put it
 /// there by the same hash (vocab_pipeline/shard_name.py). If the two ever
-/// disagreed, the word would silently have no Cambridge or diki entry - so
-/// every word of both dictionaries must sit in the file the app will open.
+/// disagreed, the word would silently have no entry in that dictionary - so
+/// every word of every split dictionary must sit in the file the app opens.
 void main() {
-  for (final folder in ['cambridge', 'diki']) {
+  for (final folder in ['cambridge', 'diki', 'wooordhunt', 'yadictionary']) {
     test('$folder: every word is in the file the app looks in', () {
       final files = Directory('assets/$folder').listSync().whereType<File>().toList();
       expect(files.length, DictionaryShards.buckets);

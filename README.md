@@ -6,8 +6,9 @@ An **offline** app for learning English grammar and vocabulary, in **English,
 Built with Flutter. Runs on **Android**, **Windows** and **Linux**.
 
 > **This repo is private, and builds are for personal use only.** It bundles
-> the Cambridge dictionaries, the diki.pl dictionary and a third-party course,
-> none of which is licensed to this project. See [Content sources](#content-sources).
+> the Cambridge dictionaries, the diki.pl, WooordHunt and Yandex Dictionary
+> data and a third-party course, none of which is licensed to this project.
+> See [Content sources](#content-sources).
 
 ---
 
@@ -51,13 +52,15 @@ know, or page through **random words**. Each word page has:
 - **IPA**, British and American, for 17,540 words, and **pronunciation** by
   text-to-speech
 - word forms, irregular verbs, etymology, synonyms and common pairings
-- **four dictionaries**, all available on every page:
+- **six dictionaries**, all available on every page:
 
 | Dictionary | Words | What it gives |
 |---|---|---|
 | **Cambridge** | 18,123 | Advanced Learner's, Academic Content and Business English dictionaries: senses, CEFR levels, grammar, examples, word family, collocations |
 | **Diki** | 18,383 | the diki.pl English-Polish dictionary: translations, collocations, conjugation, example sentences |
 | **WordNet** | 18,235 | 49,043 senses, with Russian for 37,324 definitions and 21,038 examples |
+| **WooordHunt** | 18,368 | English-Russian: meanings by part of speech with examples, 119k translated phrases, example sentences, idioms, phrasal verbs, word forms, frequency rank, UK and US IPA, and WordNet's English meanings |
+| **YaDictionary** | 18,166 | Yandex Dictionary, English-Russian: translations with their English synonyms, 90k example sentences with their sources (books, films, the UN), synonyms, antonyms, related words, conjugation and declension tables |
 | **FreeDict** | 18,406 | Wiktionary-based entries: senses, Russian, synonyms, forms, etymology |
 
 A dictionary that does not have the word says so. Loading is instant: each
@@ -77,7 +80,7 @@ Builds are not in the repo (`dist/` is git-ignored); make them as below.
 
 | Platform | Build | Run |
 |---|---|---|
-| **Android** | `flutter build apk --release` | install `dist/english_trainer.apk` (≈104 MB) |
+| **Android** | `flutter build apk --release` | install `dist/english_trainer.apk` (≈138 MB) |
 | **Linux** | `flutter build linux --release` | `app/build/linux/x64/release/bundle/english_trainer`, or unzip `dist/english_trainer-linux.zip` |
 | **Windows** | GitHub Actions, on every push to `main` | download `EnglishTrainer-Windows.zip` from the **windows-latest** release, unzip, double-click `english_trainer.exe` (portable) |
 
@@ -101,13 +104,15 @@ developer account. Not provided.
 ```bash
 cd app
 flutter analyze
-flutter test                       # 47 tests, about 3 minutes
+flutter test                       # 57 tests, about 3 minutes
 CAMBRIDGE_ALL=1 DIKI_ALL=1 flutter test test/cambridge_entry_test.dart test/diki_entry_test.dart
+WOOORDHUNT_ALL=1 YADICTIONARY_ALL=1 flutter test test/wooordhunt_entry_test.dart test/yadictionary_entry_test.dart
 ```
 
 The tests render the real pages from the real data:
 
-- every string of the Cambridge and diki data appears on screen
+- every string of the Cambridge, diki, WooordHunt and Yandex Dictionary data
+  appears on screen
 - every dictionary is offered on the word page, in all three languages
 - every word sits in the dictionary file the app looks in
 - word forms stay correct, and the settings dialog works
@@ -123,8 +128,8 @@ The `*_ALL=1` runs check every word instead of a sample.
 app/                        the Flutter app
   lib/
     screens/                lessons, practice, book, words, word page, settings
-    widgets/                exercises, Cambridge and diki entries
-    dictionary_shards.dart  loads a word's Cambridge/diki file on demand
+    widgets/                exercises, and the Cambridge, diki, WooordHunt and Yandex Dictionary entries
+    dictionary_shards.dart  loads a word's file of a split dictionary on demand
     reverse_practice.dart   "Build the phrase in reverse" from the course sentences
     strings.dart            interface text (en, ru; Polish in assets/pl/)
   assets/
@@ -135,10 +140,12 @@ app/                        the Flutter app
     ipa.json  pairings.json  top3000.json  irregular_verbs.json  parts_ru.json
     cambridge/ 00…ff.json   Cambridge, 256 files by a hash of the word (30 MB)
     diki/      00…ff.json   diki.pl, 256 files by a hash of the word (64 MB)
+    wooordhunt/ 00…ff.json  WooordHunt, 256 files by a hash of the word (66 MB)
+    yadictionary/ 00…ff.json  Yandex Dictionary, 256 files by a hash of the word (61 MB)
     pl/                     the Polish pack: interface, lessons, prompts, words
   test/
 content_pipeline/           the book and the course → content.json, Polish, English
-vocab_pipeline/             the vocabulary and dictionaries → words.json, cambridge/, diki/
+vocab_pipeline/             the vocabulary and dictionaries → words.json, cambridge/, diki/, wooordhunt/, yadictionary/
 docs/                       stand-alone illustrated pages (tenses, passive, prepositions…), EN + RU
 dist/                       local builds (git-ignored)
 ```
@@ -172,6 +179,7 @@ without `--write`.
 | `build_vocab.py`, `add_graded.py`, `add_bnc.py`, `add_missing.py` | the word list and its CEFR levels |
 | `add_dictionary_words.py` | adds the words Cambridge and diki have that the list did not (1,725) |
 | `build_cambridge.py`, `build_diki.py` | `wordso.ready.json` / `wordsp.ready.json` → `assets/cambridge/`, `assets/diki/`, split by `shard_name.py` (the same hash as `dictionary_shards.dart`), read back and compared word by word |
+| `build_wooordhunt.py`, `build_yadictionary.py` | `wordh.ready.json` / `wordy.ready.json` → `assets/wooordhunt/`, `assets/yadictionary/`, the same way (`dictionary_files.py`) |
 | `rederive_senses.py`, `add_oewn_senses.py` | WordNet senses: a word's own senses with the right part of speech, and Open English WordNet for words NLTK's WordNet lacks |
 | `clean_named_entities.py` → `clean_case_clashes.py` | *report*. Drop WordNet senses that are someone else's: named entities, and abbreviations or names spelled like a common word ("it" as IT, "me" as Maine) |
 | `audit_forms.py` | *report*. Word forms checked against Cambridge and diki |
@@ -180,7 +188,7 @@ without `--write`.
 | `ru/translate_deepl.py`, `ru/translate_words.py` | Russian for definitions, examples and words with DeepL; `translate_words.py --hand` applies only its hand-written table without calling DeepL |
 
 Python needs `vocab_pipeline/.venv` (NLTK, Morfeusz2). The raw exports
-`wordso.json` / `wordsp.json` (over 100 MB) are git-ignored; the `*.ready.json`
+`wordso.json`, `wordsp.json`, `wordh.json`, `wordy.json` (over 100 MB) are git-ignored; the `*.ready.json`
 files hold everything the app uses.
 
 **The DeepL key** goes in `vocab_pipeline/ru/deepl_key.txt`, or in the
@@ -219,6 +227,13 @@ update instructions, and the scripts not to re-run, are in [BUILD.md](BUILD.md).
 - **diki.pl:** the English-Polish dictionary from [diki.pl](https://www.diki.pl/)
   (`vocab_pipeline/wordsp.ready.json`). Taken from the site, whose terms do not
   allow that or any reuse: for personal use only, like the Cambridge data.
+- **WooordHunt:** the English-Russian dictionary from
+  [wooordhunt.ru](https://wooordhunt.ru/) (`vocab_pipeline/wordh.ready.json`),
+  whose English meanings it takes from WordNet and Wiktionary. Not licensed to
+  this project: for personal use only.
+- **Yandex Dictionary:** English-Russian entries and examples from Yandex
+  Dictionary (`vocab_pipeline/wordy.ready.json`); the examples name their own
+  sources. Not licensed to this project: for personal use only.
 - **WordNet:** Princeton WordNet 3.0 (via NLTK) and
   [Open English WordNet](https://en-word.net/) 2025.
 - **FreeDict:** [FreeDict](https://freedict.org/) eng-eng, eng-rus (2025.11.23)

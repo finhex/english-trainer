@@ -7,7 +7,8 @@ import 'package:flutter/services.dart' show rootBundle;
 /// scripts put it in assets/<folder>/: for each word, a list of objects
 /// exactly as the source gave them.
 ///
-/// Both are too big to read at start-up (Cambridge 30 MB, diki 64 MB), and a
+/// Each is too big to read at start-up (Cambridge 30 MB, diki 64 MB,
+/// WooordHunt 66 MB, Yandex Dictionary 61 MB), and a
 /// file per letter was too big to wait for (diki's "s" is 7.5 MB). So each is
 /// split into [buckets] files by a hash of the word - a few hundred KB each -
 /// and a word page loads only its word's file, off the UI thread.
@@ -95,3 +96,9 @@ final cambridge = DictionaryShards('cambridge');
 
 /// The diki.pl English-Polish dictionary (vocab_pipeline/build_diki.py).
 final diki = DictionaryShards('diki');
+
+/// WooordHunt, English-Russian (vocab_pipeline/build_wooordhunt.py).
+final wooordhunt = DictionaryShards('wooordhunt');
+
+/// Yandex Dictionary, English-Russian (vocab_pipeline/build_yadictionary.py).
+final yadictionary = DictionaryShards('yadictionary');

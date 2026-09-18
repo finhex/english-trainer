@@ -159,5 +159,22 @@
  "form_superlative": "stopień najwyższy",
  "not_in_dictionary": "Słownik {name} nie ma tego słowa.",
  "dictionary_failed": "Nie udało się wczytać tego słownika.",
- "retry": "Spróbuj ponownie"
+ "retry": "Spróbuj ponownie",
+ "src_wooordhunt": "WooordHunt",
+ "src_yadictionary": "YaDictionary",
+ "wh_frequency": "częstość: {n}. miejsce",
+ "wh_ai_translation": "Tłumaczenie AI",
+ "wh_word_forms": "Formy wyrazu",
+ "wh_other_forms": "Inne pisownie",
+ "wh_phrasal_verbs": "Czasowniki frazowe",
+ "wh_idioms": "Idiomy",
+ "wh_phrases": "Wyrażenia",
+ "wh_examples": "Przykładowe zdania",
+ "wh_untranslated": "Przykłady bez tłumaczenia",
+ "wh_related": "Wyrazy pokrewne",
+ "wh_word_by_word": "Tłumaczenie słowo po słowie",
+ "wh_songs": "W piosenkach",
+ "wh_english": "Po angielsku",
+ "ya_synonyms": "synonimy",
+ "ya_machine": "Tłumaczenie maszynowe"
 }

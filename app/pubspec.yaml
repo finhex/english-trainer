@@ -53,6 +53,10 @@ flutter:
     - assets/cambridge/
     # diki.pl English-Polish, 256 files by a hash of the word (vocab_pipeline/build_diki.py)
     - assets/diki/
+    # WooordHunt English-Russian, 256 files by a hash of the word (vocab_pipeline/build_wooordhunt.py)
+    - assets/wooordhunt/
+    # Yandex Dictionary English-Russian, 256 files by a hash of the word (vocab_pipeline/build_yadictionary.py)
+    - assets/yadictionary/
     # The Polish layer. Delete assets/pl/ together with this line to remove
     # Polish entirely; nothing else in the app depends on it.
     - assets/pl/

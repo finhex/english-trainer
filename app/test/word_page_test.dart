@@ -8,6 +8,8 @@ import 'package:english_trainer/vocab_repository.dart';
 import 'package:english_trainer/words_store.dart';
 import 'package:english_trainer/widgets/cambridge_entry.dart';
 import 'package:english_trainer/widgets/diki_entry.dart';
+import 'package:english_trainer/widgets/wooordhunt_entry.dart';
+import 'package:english_trainer/widgets/yadictionary_entry.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -52,8 +54,9 @@ void main() {
     // loaded ahead, off the test clock, so the page draws them at once
     await tester.runAsync(() async {
       for (final w in words) {
-        await cambridge.entriesFor(w);
-        await diki.entriesFor(w);
+        for (final d in [cambridge, diki, wooordhunt, yadictionary]) {
+          await d.entriesFor(w);
+        }
       }
     });
 
@@ -80,17 +83,22 @@ void main() {
         // the dictionary chooser's chips, by name: each tab adds chips of
         // its own, so counting them would shift under the taps
         final tabs = [
-          for (final name in ['Cambridge', 'Diki', 'WordNet', 'FreeDict'])
+          for (final name in [
+            'Cambridge', 'Diki', 'WooordHunt', 'YaDictionary', 'WordNet',
+            'FreeDict'
+          ])
             if (find.widgetWithText(ChoiceChip, name).evaluate().isNotEmpty) name
         ];
         // every dictionary can be chosen on every page
-        if (tabs.length != 4) bad.add('$lang $w: dictionaries offered $tabs');
-        final inFiles = await tester.runAsync(() async =>
-            [await cambridge.entriesFor(w), await diki.entriesFor(w)]);
-        // everyday words are in both: an empty answer means the files failed
+        if (tabs.length != 6) bad.add('$lang $w: dictionaries offered $tabs');
+        final inFiles = await tester.runAsync(() async => [
+              for (final d in [cambridge, diki, wooordhunt, yadictionary])
+                await d.entriesFor(w)
+            ]);
+        // everyday words are in all four: an empty answer means a file failed
         if (['abandon', 'set', 'be', 'into', 'bloodshed'].contains(w) &&
-            (inFiles![0].isEmpty || inFiles[1].isEmpty)) {
-          bad.add('$lang $w: Cambridge ${inFiles[0].length}, diki ${inFiles[1].length}');
+            inFiles!.any((d) => d.isEmpty)) {
+          bad.add('$lang $w: ${[for (final d in inFiles) d.length]} entries');
         }
         for (final tab in tabs) {
           await tester.tap(find.widgetWithText(ChoiceChip, tab).first,
@@ -106,6 +114,16 @@ void main() {
               inFiles![1].isNotEmpty &&
               find.byType(DikiEntry).evaluate().isEmpty) {
             bad.add('$lang $w: diki has it, but it is not drawn');
+          }
+          if (tab == 'WooordHunt' &&
+              inFiles![2].isNotEmpty &&
+              find.byType(WooordHuntEntry).evaluate().isEmpty) {
+            bad.add('$lang $w: WooordHunt has it, but it is not drawn');
+          }
+          if (tab == 'YaDictionary' &&
+              inFiles![3].isNotEmpty &&
+              find.byType(YaDictionaryEntry).evaluate().isEmpty) {
+            bad.add('$lang $w: YaDictionary has it, but it is not drawn');
           }
           final ex = tester.takeException();
           if (ex != null) bad.add('$lang $w $tab: $ex');
