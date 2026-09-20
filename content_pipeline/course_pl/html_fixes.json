@@ -313,12 +313,6 @@
  },
  {
   "lesson": "17",
-  "old": "niedawno, tymi dniami",
-  "new": "niedawno, w ostatnich dniach",
-  "why": "'на днях' calque"
- },
- {
-  "lesson": "17",
   "old": "Ja <b>już zrobił</b> to.",
   "new": "<b>Już</b> to <b>zrobiłem</b>.",
   "why": "first person, Polish word order"
@@ -400,12 +394,6 @@
   "old": "Ja <b>nigdy nie widział</b> ten film.",
   "new": "<b>Nigdy nie widziałem</b> tego filmu.",
   "why": "first person; genitive after negation"
- },
- {
-  "lesson": "20",
-  "old": "niedawno, tymi dniami",
-  "new": "niedawno, w ostatnich dniach",
-  "why": "'на днях' calque"
  },
  {
   "lesson": "20",
@@ -592,6 +580,36 @@
   "old": "List <b>jest napisana</b> długopisem.",
   "new": "List <b>jest napisany</b> długopisem.",
   "why": "list is masculine"
+ },
+ {
+  "lesson": "32",
+  "old": "o 3 godzinie.",
+  "new": "o godzinie 3.",
+  "why": "'o godzinie 3', as in lesson 30"
+ },
+ {
+  "lesson": "32",
+  "old": "czasownikiem dokonanym z końcówką <b>-się</b>",
+  "new": "czasownikiem dokonanym w formie bezosobowej na <b>-no</b>",
+  "why": "Polish has no perfective -się passive; the -no form, as in lesson 31"
+ },
+ {
+  "lesson": "32",
+  "old": "(buduje się, budowało się)</ru></li>\n<li>czasownikiem być",
+  "new": "(zbudowano)</ru></li>\n<li>czasownikiem być",
+  "why": "the perfect passive: the example of the -no form, as in lesson 31"
+ },
+ {
+  "lesson": "32",
+  "old": "Mój dom <b>już się zbudował</b> do zeszłego roku.",
+  "new": "Mój dom <b>zbudowano już</b> do zeszłego roku.",
+  "why": "a house cannot build itself; the impersonal -no form, as in lesson 31"
+ },
+ {
+  "lesson": "32",
+  "old": "(zbuduje się, zbudowało się)",
+  "new": "(buduje się, budowało się)",
+  "why": "the Present Simple passive takes the imperfective, as in lesson 29"
  },
  {
   "lesson": "5",
