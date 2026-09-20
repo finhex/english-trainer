@@ -188,6 +188,21 @@ It writes `app/assets/pl/` and stops if a fix in `html_fixes.json` no longer
 matches, so nothing is dropped quietly, and warns when a fix's text is still
 standing in another lesson.
 
+Then check the Polish prompts it wrote. The rules a machine can hold — spelling
+and punctuation, two Russian sentences collapsing into one Polish prompt,
+subject-verb agreement, the genitive after `nie`, the case a preposition takes,
+an imperfective verb for a continuous answer — are checked at once, and nothing
+found means all six passed:
+
+```bash
+vocab_pipeline/.venv/bin/python content_pipeline/course_pl/check.py
+vocab_pipeline/.venv/bin/python content_pipeline/course_pl/check.py --self-test
+```
+
+It needs Morfeusz2, hence the venv. `--self-test` feeds each check a sentence
+with its own mistake in it, because a check that says nothing may be broken
+rather than satisfied.
+
 Re-importing the course from the «1st English» database
 (`~/Documents/Claude/eng1stApp/desktop/assets/content.db`) replaces the whole
 course section. The English pages and their Russian glosses then have to be
