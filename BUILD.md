@@ -169,7 +169,10 @@ because ids 912-943 belong to the course.
   It stops if an entry matches no sentence, and a second run changes nothing.
   A corrected Russian prompt takes its Polish translation with it.
 - **Polish lessons:** add `{lesson, old, new, why}` to
-  `content_pipeline/course_pl/html_fixes.json`.
+  `content_pipeline/course_pl/html_fixes.json`. Lessons 12, 16, 20, 24, 28 and
+  32 repeat earlier lessons word for word, so a fix usually belongs to both;
+  the build says so when the text a fix looked for is still on another page.
+  Add `"elsewhere": "<why>"` where those same words are right there.
 - **Polish practice sentences:** edit `content_pipeline/course_pl/prompts.json`
   (keyed by the Russian prompt).
 - **Polish string table:** `course_pl/translations.json`, or
@@ -182,7 +185,8 @@ python3 content_pipeline/course_pl/build.py
 ```
 
 It writes `app/assets/pl/` and stops if a fix in `html_fixes.json` no longer
-matches, so nothing is dropped quietly.
+matches, so nothing is dropped quietly, and warns when a fix's text is still
+standing in another lesson.
 
 Re-importing the course from the «1st English» database
 (`~/Documents/Claude/eng1stApp/desktop/assets/content.db`) replaces the whole

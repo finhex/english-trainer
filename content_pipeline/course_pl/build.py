@@ -138,6 +138,22 @@ def main():
         elif entry.get("light"):
             partial += 1
 
+    # Lessons 12, 16, 20, 24, 28 and 32 repeat earlier lessons word for word,
+    # so a correction written for one of those lessons leaves the same mistake
+    # standing in its summary. Whatever a fix looked for that is still on
+    # another page is named here. Where the same words are right there - the
+    # "-się" passive belongs in lesson 29 and not in 31 - the fix says so with
+    # "elsewhere".
+    for fix in html_fixes:
+        if fix.get("elsewhere"):
+            continue
+        left = [no for no, e in lessons.items()
+                if no != fix["lesson"] and fix["old"] in "\n".join(e["light"])]
+        if left:
+            print(f"  ! lesson {fix['lesson']} fix still matches lesson"
+                  f"{'s' if len(left) > 1 else ''} {', '.join(sorted(left, key=int))}"
+                  f": {fix['old'][:60]!r}")
+
     prompts = {ru: pl for ru, pl in prompts_tr.items() if pl}
     words = {w.lower(): v for w, v in words_tr.items() if v}
 
