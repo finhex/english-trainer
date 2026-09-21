@@ -69,9 +69,23 @@ void main() {
         items.firstWhere((i) => i.prompt == prompt);
     // a finished action is perfective: "They made" is «Они сделали»
     expect(items.any((i) => i.prompt == 'Они делали?'), isFalse);
-    expect(find('Они сделали?').answer, 'did they make?');
+    expect(find('Они сделали это?').answer, 'did they make / do it?');
     // ё is written
-    expect(find('Он возьмёт?').answer, 'will he take?');
+    expect(find('Он возьмёт это?').answer, 'will he take it?');
+    // "put" cannot end an English sentence: the drill says what is put
+    expect(find('Ей не хочется класть это.').answer,
+        "she doesn't want to put it.");
+    expect(items.any((i) => i.prompt == 'Ей не хочется класть.'), isFalse);
+    // a yes/no question takes "somebody" as well as "anybody": both are
+    // English, and neither «кто-нибудь» nor "ktoś" says which is meant
+    final understood = find('Кто-нибудь понял тебя?');
+    expect(understood.slots[1], containsAll(['anybody', 'somebody']));
+    expect(markTiles(understood.slots, ['did', 'somebody', 'understand', 'you']),
+        everyElement(isTrue));
+    // a negative does not: "I didn't see somebody" is another sentence
+    expect(items.where((i) => i.answer.contains("n't") &&
+        i.slots.any((s) => s.contains('anybody') && s.contains('somebody'))),
+        isEmpty);
     // "one/ones" for a repeated noun is what lesson 6 teaches, and the
     // sentences drill it; «булочки» are buns, not cookies
     expect(find('Эти апельсины не свежее тех.').tokens,

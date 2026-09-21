@@ -17,7 +17,11 @@ back). Re-running it is safe: what is already corrected is left alone.
    auxiliary, they stay as they are. The app treats the two forms as the same
    answer either way (sentence_exercise.dart).
 
-2. The per-sentence corrections in practice_fixes.json, each with its reason:
+2. Some and any in a yes/no question: "Did anybody understand you?" also
+   takes "somebody", which is English too and which the Polish "ktoś" names
+   (some_or_any below). Negatives and statements stay strict.
+
+3. The per-sentence corrections in practice_fixes.json, each with its reason:
 
    {"lesson": 7,                     one lesson, a list of them, or left out
     "prompt": "Мы никому не читаем.", the Russian prompt, as the course has it
@@ -29,6 +33,8 @@ back). Re-running it is safe: what is already corrected is left alone.
     "decoys": {"makes": "does"},     and the wrong ones offered beside it
     "insert": [{"after": "read", "tile": "to", "row": ["to", "at", "for"]}],
                                       a position the sentence is missing
+    "also": {"made": ["did"]},       more words right in that position; each
+                                      joins the row if it is not offered yet
     "drop": ["decided"],             an accepted tile that is wrong; it stays
                                       in its row as a decoy
     "remove": ["ones"],              a word the sentence should not have: the
@@ -101,6 +107,56 @@ def _nth(key):
     return (word, int(n)) if word and n.isdigit() else (key, None)
 
 
+def accept_also(it, key, extra, answer):
+    """Adds [extra] to the words accepted where [key] stands, offers them in
+    that position's row, and shows them in the answer: "made" -> "made / did".
+    Returns the answer."""
+    old, n = _nth(key)
+    rows = rows_of(it)
+    seen = 0
+    for i, slot in enumerate(it["slots"]):
+        if old not in slot:
+            continue
+        seen += 1
+        if n is not None and seen != n:
+            continue
+        new = [w for w in extra if w not in slot]
+        if not new:
+            continue
+        it["slots"][i] = slot + new
+        if rows[i] is not None:
+            it["rows"][rows[i]] += [w for w in new if w not in it["rows"][rows[i]]]
+        if n is None:
+            answer = re.sub(_word(old) + r"(?!\s*/)", old + "".join(f" / {w}" for w in new),
+                            answer, count=1)
+    return answer
+
+
+# Some and any in a yes/no question. The lessons teach that questions mostly
+# take "any", and the course accepts only that - but "Did somebody understand
+# you?" is English too, and neither the Russian "кто-нибудь" nor the Polish
+# "ktoś" says which one is meant ("ktoś" is the lesson's own word for
+# "somebody"). Negatives and statements stay as they are: there the two say
+# different things.
+QUESTION = re.compile(r"^(do|does|did|will|would|can|could|should|shall|may|must|"
+                      r"have|has|had|is|are|was|were|am)\b", re.I)
+ANY = {f"any{e}": f"some{e}" for e in ("body", "one", "thing", "where")}
+
+
+def some_or_any(it):
+    """Returns whether the question now takes both."""
+    answer = it["answer"].strip()
+    if not answer.endswith("?") or not QUESTION.match(answer):
+        return False
+    if re.search(r"n't\b|\bnot\b|\bnever\b", answer):
+        return False
+    before = json.dumps(it, ensure_ascii=False)
+    for w, other in ANY.items():
+        if any(w in s for s in it["slots"]):
+            it["answer"] = accept_also(it, w, [other], it["answer"])
+    return json.dumps(it, ensure_ascii=False) != before
+
+
 def apply_fix(it, f):
     """Applies one fix to one item; returns whether anything changed."""
     before = json.dumps(it, ensure_ascii=False)
@@ -136,6 +192,8 @@ def apply_fix(it, f):
                 it["rows"][rows[i]] = [o for k, o in enumerate(row) if o and o not in row[:k]]
             if n is None:
                 answer = re.sub(_word(old), new, answer, count=1)
+    for key, extra in f.get("also", {}).items():
+        answer = accept_also(it, key, extra, answer)
     for key in f.get("drop", []):
         old, n = _nth(key)
         seen = 0
@@ -205,13 +263,33 @@ def main():
             if json.dumps(it, ensure_ascii=False) != before:
                 counts["contracted sentences"] += 1
 
+    counts["some/any questions"] = 0
+    for lesson in course.values():
+        for it in lesson["practices"]["sentence"]["items"]:
+            counts["some/any questions"] += some_or_any(it)
+
     fixes = json.loads(FIXES.read_text(encoding="utf-8")) if FIXES.exists() else []
     pl = json.loads(PROMPTS_PL.read_text(encoding="utf-8"))
     missing = []
+    # A prompt a fix renamed may be renamed again by a later one - «Ты брал?»
+    # became «Ты взял?», which became «Ты взял это?». The earlier fix still
+    # finds its sentence at the end of that chain, but leaves the prompt and
+    # its Polish to the fix that renamed it last.
+    renamed = {f["prompt"]: f["new_prompt"] for f in fixes
+               if f.get("new_prompt") and f["new_prompt"] != f["prompt"]}
+
+    def latest(p):
+        seen = set()
+        while p in renamed and p not in seen:
+            seen.add(p)
+            p = renamed[p]
+        return p
+
     for f in fixes:
         lessons = f.get("lesson", sorted(course))
         lessons = lessons if isinstance(lessons, list) else [lessons]
-        prompts = {f["prompt"], f.get("new_prompt") or f["prompt"]}
+        own = {f["prompt"], f.get("new_prompt") or f["prompt"]}
+        prompts = own | {latest(f.get("new_prompt") or f["prompt"])}
         asked = [it for no in lessons for it in course[no]["practices"]["sentence"]["items"]
                  if it["prompt"] in prompts]
         items = [it for it in asked
@@ -222,7 +300,13 @@ def main():
         # a prompt the course asks twice, told apart by a word the fix itself
         # replaces, has nothing left to match once it is applied
         for it in items:
-            counts["fixed sentences"] += apply_fix(it, f)
+            if it["prompt"] in own:
+                counts["fixed sentences"] += apply_fix(it, f)
+            else:
+                later = {k: v for k, v in f.items() if k not in ("new_prompt", "pl")}
+                counts["fixed sentences"] += apply_fix(it, later)
+        if latest(f.get("new_prompt") or f["prompt"]) not in own:
+            continue  # a later fix owns the prompt and its Polish
         new_key = f.get("new_prompt") or f["prompt"]
         text = f.get("pl") or pl.get(new_key) or pl.get(f["prompt"])
         if text and pl.get(new_key) != text:

@@ -62,6 +62,16 @@ class PracticeItem {
     return '${words[0].toUpperCase()}${words.substring(1)}$end';
   }
 
+  /// The mark the finished sentence ends with, when it says something the
+  /// words alone do not: "?" or "!". Tiles carry no punctuation, and a
+  /// Russian or Polish yes/no question is the statement's own words, so
+  /// without it «они уже узнали новости» reads as an answer to "Have they
+  /// heard the news yet?" rather than the question itself.
+  String get endMark {
+    final end = answer.trimRight();
+    return end.endsWith('?') ? '?' : end.endsWith('!') ? '!' : '';
+  }
+
   static final _edge = RegExp(r'''^[\s,.;:!?"„”«»()–—-]+|[\s,.;:!?"„”«»()–—-]+$''');
 
   /// The words of the learner's own sentence, as written, without the

@@ -32,6 +32,24 @@ void main() {
         [true, false, true, true]);
   });
 
+  test('a word left out is named where it belongs', () {
+    // the reported screen: Incorrect, four green tiles, and no «не» anywhere
+    final nowhere = [['он'], ['не'], ['увидит'], ['её'], ['нигде']];
+    final chosen = ['он', 'увидит', 'её', 'нигде'];
+    expect(markTiles(nowhere, chosen), [true, true, true, true]);
+    expect(missingTiles(nowhere, chosen), [(1, 'не')]);
+    // at the end, too
+    expect(missingTiles(nowhere, ['он', 'не', 'увидит', 'её']), [(4, 'нигде')]);
+  });
+
+  test('only a shortfall is named, not a wrong word or a word that may go', () {
+    // a wrong word in the right place is the red tile already
+    expect(missingTiles([['he'], ['is'], ['here']], ['she', 'is', 'here']), isEmpty);
+    // a position the sentence may do without is not missing
+    expect(missingTiles([['I'], [''], ['love'], ['you']], ['I', 'love', 'you']),
+        isEmpty);
+  });
+
   test('the full and the short negative are the same tile', () {
     expect(markTiles([['he'], ["won't be"], ['here']], ['he', 'will not be', 'here']),
         [true, true, true]);
