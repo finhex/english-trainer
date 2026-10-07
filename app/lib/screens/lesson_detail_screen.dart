@@ -10,6 +10,7 @@ import '../models.dart';
 import '../progress_store.dart';
 import '../strings.dart';
 import 'practice_screen.dart';
+import '../widgets/selectable_page.dart';
 
 /// Grammar explanation (always readable) + the lesson's practices. Which
 /// practices exist, their labels/icons/order and target numbers all come from
@@ -42,7 +43,8 @@ class LessonDetailScreen extends StatelessWidget {
             .toList()
         : const <PracticeConfig>[];
 
-    return Scaffold(
+    return SelectablePage(
+        child: Scaffold(
       appBar: AppBar(
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -105,7 +107,7 @@ class LessonDetailScreen extends StatelessWidget {
                 ],
               ],
             ),
-    );
+    ));
   }
 }
 

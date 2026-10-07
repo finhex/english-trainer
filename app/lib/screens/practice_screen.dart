@@ -14,6 +14,7 @@ import '../tts_service.dart';
 import '../widgets/word_order_exercise.dart';
 import '../widgets/gap_fill_exercise.dart';
 import '../widgets/sentence_exercise.dart';
+import '../widgets/selectable_page.dart';
 
 /// The practice engine for ONE practice mode (word_order OR gap_fill).
 ///
@@ -49,6 +50,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
   String _userAnswer = '';
   List<String> _userTiles = const [];
 
+  late final bool _finished; // the practice was already done before this run
   late final int _goal;
   late final String _rawPos; // English POS key ('noun'…) for word_type
 
@@ -61,6 +63,12 @@ class _PracticeScreenState extends State<PracticeScreen> {
     _rawPos = _lesson.posFor(widget.type); // word_type part of speech
     _pool = _lesson.itemsOfType(widget.type);
     _tts = TtsService();
+    // Already finished: this run is review. The count stays at the goal, so
+    // the lesson keeps the number it was finished on and the green mark, and
+    // the run never "completes" a second time.
+    _finished = context
+        .read<ProgressStore>()
+        .isPracticeCompleted(widget.lessonId, widget.type);
     // resume from saved progress if the user left mid-practice
     _correct = context
         .read<ProgressStore>()
@@ -113,12 +121,9 @@ class _PracticeScreenState extends State<PracticeScreen> {
       _userAnswer = given;
       _lastWasCorrect = correct;
       _showingFeedback = true;
-      if (correct) {
-        _correct = min(_goal, _correct + 1);
-      } else {
-        _correct = max(0, _correct - 1);
-        _tts.speak(_spoken);
-      }
+      if (!correct) _tts.speak(_spoken);
+      if (_finished) return; // review: the number stays where it was
+      _correct = correct ? min(_goal, _correct + 1) : max(0, _correct - 1);
     });
     // persist after every answer so closing the app keeps your place
     context
@@ -127,10 +132,10 @@ class _PracticeScreenState extends State<PracticeScreen> {
   }
 
   void _next() {
-    if (_correct >= _goal) {
+    if (!_finished && _correct >= _goal) {
       context
           .read<ProgressStore>()
-          .markPracticeCompleted(_lesson.id, widget.type);
+          .markPracticeCompleted(_lesson.id, widget.type, goal: _goal);
       _showComplete();
       return;
     }
@@ -171,7 +176,8 @@ class _PracticeScreenState extends State<PracticeScreen> {
   Widget build(BuildContext context) {
     context.watch<LocaleStore>(); // rebuild on language change
     final lang = _lang;
-    return Scaffold(
+    return SelectablePage(
+        child: Scaffold(
       appBar: AppBar(
         // two-line title needs the extra height, or the subtitle is clipped
         toolbarHeight: 68,
@@ -233,7 +239,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
           ),
         ),
       ),
-    );
+    ));
   }
 
   Widget _exercise() {

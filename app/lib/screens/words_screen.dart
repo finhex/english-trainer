@@ -6,6 +6,7 @@ import '../strings.dart';
 import '../vocab_repository.dart';
 import '../words_store.dart';
 import 'word_list_screen.dart';
+import '../widgets/selectable_page.dart';
 
 /// Vocabulary home: the 10k words grouped by CEFR level, with a known counter.
 class WordsScreen extends StatelessWidget {
@@ -17,7 +18,8 @@ class WordsScreen extends StatelessWidget {
     final store = context.watch<WordsStore>();
     final lang = context.watch<LocaleStore>().lang;
 
-    return Scaffold(
+    return SelectablePage(
+        child: Scaffold(
       appBar: AppBar(title: Text(tr(lang, 'nav_vocab'))),
       body: ListView(
         padding: const EdgeInsets.all(12),
@@ -27,8 +29,8 @@ class WordsScreen extends StatelessWidget {
               name: vocab.levelNames[level] ?? '',
               learnedLabel: tr(lang, 'learned'),
               total: vocab.countForLevel(level),
-              known: store.knownCount(
-                  vocab.wordsForLevel(level).map((w) => w.word)),
+              known: store
+                  .knownCount(vocab.wordsForLevel(level).map((w) => w.word)),
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (_) => WordListScreen(level: level),
@@ -65,7 +67,7 @@ class WordsScreen extends StatelessWidget {
           ),
         ],
       ),
-    );
+    ));
   }
 }
 

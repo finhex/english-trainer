@@ -11,6 +11,7 @@ import '../app_config.dart';
 import '../progress_store.dart';
 import '../strings.dart';
 import 'practice_screen.dart';
+import '../widgets/selectable_page.dart';
 
 // numbered subsection ("### 15.1 Title", "#### 15.1.1 Title")
 final _subRe =
@@ -291,7 +292,8 @@ class _BookScreenState extends State<BookScreen> {
       }
     }
 
-    return Scaffold(
+    return SelectablePage(
+        child: Scaffold(
       appBar: AppBar(title: Text(tr(lang, 'nav_book'))),
       body: Column(
         children: [
@@ -330,7 +332,7 @@ class _BookScreenState extends State<BookScreen> {
           ),
         ],
       ),
-    );
+    ));
   }
 }
 
@@ -387,7 +389,8 @@ class _ChapterReaderScreenState extends State<ChapterReaderScreen> {
     // Part for a level, which the chip would only repeat.
     final heading =
         ch.isAppendix ? ch.topicFor(lang) : '${ch.id}. ${ch.topicFor(lang)}';
-    return Scaffold(
+    return SelectablePage(
+        child: Scaffold(
       appBar: AppBar(
         title: Text(heading, maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
@@ -430,7 +433,7 @@ class _ChapterReaderScreenState extends State<ChapterReaderScreen> {
           ),
         ),
       ),
-    );
+    ));
   }
 }
 

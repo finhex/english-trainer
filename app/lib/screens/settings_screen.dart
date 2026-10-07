@@ -7,6 +7,7 @@ import '../strings.dart';
 import '../text_scale_store.dart';
 import '../theme_store.dart';
 import '../words_store.dart';
+import '../widgets/selectable_page.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -53,36 +54,38 @@ class SettingsScreen extends StatelessWidget {
         final scheme = Theme.of(dialog).colorScheme;
         final dark = Theme.of(dialog).brightness == Brightness.dark;
         return AlertDialog(
-        title: Text(tr(lang, titleKey)),
-        content: Text(tr(lang, messageKey)),
-        // Two solid buttons of one height, as the design has them: a blue
-        // "Yes" and a red "No" twice its width - the safe answer is the one a
-        // quick tap lands on.
-        actions: [
-          Row(
-            children: [
-              Expanded(
-                child: _dialogButton(
-                    tr(lang, 'yes'),
-                    dark
-                        ? scheme.secondaryContainer
-                        : scheme.secondaryFixedDim,
-                    dark ? scheme.onSecondaryContainer : scheme.onSecondaryFixed,
-                    () => Navigator.of(dialog).pop(true)),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                flex: 2,
-                child: _dialogButton(
-                    tr(lang, 'no'),
-                    dark ? _redOnDark : _redOnLight,
-                    dark ? Colors.white : _redTextOnLight,
-                    () => Navigator.of(dialog).pop(false)),
-              ),
-            ],
-          ),
-        ],
-      );
+          title: Text(tr(lang, titleKey)),
+          content: Text(tr(lang, messageKey)),
+          // Two solid buttons of one height, as the design has them: a blue
+          // "Yes" and a red "No" twice its width - the safe answer is the one a
+          // quick tap lands on.
+          actions: [
+            Row(
+              children: [
+                Expanded(
+                  child: _dialogButton(
+                      tr(lang, 'yes'),
+                      dark
+                          ? scheme.secondaryContainer
+                          : scheme.secondaryFixedDim,
+                      dark
+                          ? scheme.onSecondaryContainer
+                          : scheme.onSecondaryFixed,
+                      () => Navigator.of(dialog).pop(true)),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  flex: 2,
+                  child: _dialogButton(
+                      tr(lang, 'no'),
+                      dark ? _redOnDark : _redOnLight,
+                      dark ? Colors.white : _redTextOnLight,
+                      () => Navigator.of(dialog).pop(false)),
+                ),
+              ],
+            ),
+          ],
+        );
       },
     );
     return yes ?? false;
@@ -97,7 +100,8 @@ class SettingsScreen extends StatelessWidget {
     final themeStore = context.watch<ThemeStore>();
     final lang = locale.lang;
 
-    return Scaffold(
+    return SelectablePage(
+        child: Scaffold(
       appBar: AppBar(title: Text(tr(lang, 'nav_settings'))),
       body: ListView(
         children: [
@@ -211,8 +215,8 @@ class SettingsScreen extends StatelessWidget {
             title: Text(tr(lang, 'reset_grammar')),
             subtitle: Text(tr(lang, 'reset_grammar_sub')),
             onTap: () async {
-              if (!await _confirm(context, lang, 'reset_grammar',
-                  'confirm_reset_grammar')) {
+              if (!await _confirm(
+                  context, lang, 'reset_grammar', 'confirm_reset_grammar')) {
                 return;
               }
               await progress.reset();
@@ -245,6 +249,6 @@ class SettingsScreen extends StatelessWidget {
           ),
         ],
       ),
-    );
+    ));
   }
 }

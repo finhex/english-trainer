@@ -6,6 +6,7 @@ import '../locale_store.dart';
 import '../markdown_style.dart';
 import '../models.dart';
 import '../strings.dart';
+import '../widgets/selectable_page.dart';
 
 /// Read-only reference material — every book chapter that isn't a practice
 /// grammar lesson (phonetics, morphology, spelling, punctuation, study skills,
@@ -40,10 +41,12 @@ class GuidesScreen extends StatelessWidget {
       }
     });
 
-    return Scaffold(
+    return SelectablePage(
+        child: Scaffold(
       appBar: AppBar(title: Text(tr(lang, 'nav_guides'))),
-      body: ListView(padding: const EdgeInsets.only(bottom: 16), children: rows),
-    );
+      body:
+          ListView(padding: const EdgeInsets.only(bottom: 16), children: rows),
+    ));
   }
 }
 

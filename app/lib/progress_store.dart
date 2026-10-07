@@ -25,13 +25,20 @@ class ProgressStore extends ChangeNotifier {
 
   String _progKey(int lessonId, String type) => 'prog:$lessonId:$type';
 
-  /// Saved net-correct count for an in-progress practice (0 if none/completed).
+  /// Saved net-correct count for a practice: the goal once it is finished,
+  /// what was reached so far while it is not, 0 before it is begun.
   int practiceProgress(int lessonId, String type) =>
       _prefs.getInt(_progKey(lessonId, type)) ?? 0;
 
   /// Persist mid-practice progress so it survives closing the app.
+  ///
+  /// A finished practice keeps its count: it is done, and going through it
+  /// again is review. Without this a wrong answer in a practice already
+  /// finished counted down from the goal, so a lesson sat at "138 / 140" with
+  /// the green mark still on it.
   Future<void> setPracticeProgress(
       int lessonId, String type, int count) async {
+    if (isPracticeCompleted(lessonId, type)) return;
     await _prefs.setInt(_progKey(lessonId, type), count);
     notifyListeners();
   }
@@ -48,10 +55,14 @@ class ProgressStore extends ChangeNotifier {
     return lessonHasAnyCompleted(prevLessonId);
   }
 
-  Future<void> markPracticeCompleted(int lessonId, String type) async {
+  /// Marks a practice finished, and leaves its count standing at [goal]
+  /// instead of clearing it, so the screens that show a number show the one
+  /// it was finished on.
+  Future<void> markPracticeCompleted(int lessonId, String type,
+      {required int goal}) async {
     final set = _completed..add(_key(lessonId, type));
     await _prefs.setStringList(_kCompleted, set.toList());
-    await _prefs.remove(_progKey(lessonId, type)); // clear the in-progress count
+    await _prefs.setInt(_progKey(lessonId, type), goal);
     notifyListeners();
   }
 

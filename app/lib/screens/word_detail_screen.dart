@@ -13,6 +13,7 @@ import '../widgets/cambridge_entry.dart';
 import '../widgets/diki_entry.dart';
 import '../widgets/wooordhunt_entry.dart';
 import '../widgets/yadictionary_entry.dart';
+import '../widgets/selectable_page.dart';
 
 /// FreeDict's Wiktionary data names parts of speech in shorthand; the page
 /// shows them in full.
@@ -84,8 +85,7 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
 
   // Which dictionary the meanings come from: Cambridge when the word has it
   // (it has by far the most), remembered across words for the session.
-  static String _srcChoice =
-      'cambridge'; // one of [_allSources]
+  static String _srcChoice = 'cambridge'; // one of [_allSources]
   static const _allSources = [
     'cambridge',
     'diki',
@@ -184,7 +184,8 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
       byPos.putIfAbsent(s.pos, () => []).add(s);
     }
 
-    return Scaffold(
+    return SelectablePage(
+        child: Scaffold(
       appBar: AppBar(
         title: Text(isRandom ? tr(lang, 'random_word') : w.word),
         actions: [
@@ -246,13 +247,14 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
               final one = uk.isNotEmpty ? uk : us;
               return Padding(
                 padding: const EdgeInsets.only(top: 2),
-                child: Text('/$one/',
-                    style: TextStyle(color: hint, fontSize: 15)),
+                child:
+                    Text('/$one/', style: TextStyle(color: hint, fontSize: 15)),
               );
             }
             return Padding(
               padding: const EdgeInsets.only(top: 2),
-              child: Text.rich(TextSpan(children: [part('UK', uk), part('US', us)])),
+              child: Text.rich(
+                  TextSpan(children: [part('UK', uk), part('US', us)])),
             );
           }),
           // Polish translations, when the pack has this word
@@ -280,8 +282,7 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
                       TextSpan(
                         text: entry.value.join(', '),
                         style: TextStyle(
-                            color: scheme.primary,
-                            fontWeight: FontWeight.w600),
+                            color: scheme.primary, fontWeight: FontWeight.w600),
                       ),
                     ],
                   ),
@@ -307,7 +308,8 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
 
           // irregular verb forms (V1 · V2 · V3), when the word is one
           Builder(builder: (context) {
-            final forms = context.read<VocabRepository>().irregularForms(w.word);
+            final forms =
+                context.read<VocabRepository>().irregularForms(w.word);
             if (forms == null || forms.length < 3) {
               return const SizedBox.shrink();
             }
@@ -332,7 +334,8 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
             return Padding(
               padding: const EdgeInsets.only(bottom: 16),
               child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                padding:
+                    const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
                 decoration: BoxDecoration(
                   color: scheme.secondaryContainer,
                   borderRadius: BorderRadius.circular(12),
@@ -414,209 +417,226 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
               future: _dictionariesFor(w.word),
               initialData: _loadedFor(w.word),
               builder: (context, snap) {
-            final repo = context.read<VocabRepository>();
-            final full = repo.fullFor(w.word);
-            final richSenses = (full?['senses'] as List?) ?? const [];
-            final hasRich = richSenses.isNotEmpty;
-            final hasWordNet = w.senses.isNotEmpty;
-            // Every dictionary can be chosen at any time, loaded or not, and
-            // whether or not it has the word; the page opens on the one last
-            // chosen, or else the first that has the word.
-            final loading = snap.data == null && !snap.hasError;
-            final failed = snap.data == null && snap.hasError;
-            final cambridgeData = snap.data?[0] ?? const <Map<String, dynamic>>[];
-            final dikiData = snap.data?[1] ?? const <Map<String, dynamic>>[];
-            final whData = snap.data?[2] ?? const <Map<String, dynamic>>[];
-            final yaData = snap.data?[3] ?? const <Map<String, dynamic>>[];
-            final has = {
-              'cambridge': cambridgeData.isNotEmpty,
-              'diki': dikiData.isNotEmpty,
-              'wooordhunt': whData.isNotEmpty,
-              'yadictionary': yaData.isNotEmpty,
-              'wordnet': hasWordNet,
-              'freedict': hasRich,
-            };
-            final shown = _tapped ??
-                (loading || has[_srcChoice]!
-                    ? _srcChoice
-                    : _allSources.firstWhere((s) => has[s]!,
-                        orElse: () => _srcChoice));
-            final chooser = Padding(
-              padding: const EdgeInsets.only(bottom: 14),
-              // chips that wrap, not a segmented bar: six dictionaries
-              // do not fit across a phone
-              child: Wrap(
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  Text('${tr(lang, 'dictionary')}:',
-                      style: TextStyle(
-                          color: Theme.of(context).hintColor,
-                          fontSize: 13)),
-                  for (final s in _allSources)
-                    ChoiceChip(
-                      label: Text(tr(lang, 'src_$s')),
-                      selected: s == shown,
-                      showCheckmark: false,
-                      onSelected: (_) => setState(() {
-                        _srcChoice = s;
-                        _tapped = s;
-                      }),
-                    ),
-                ],
-              ),
-            );
-
-            Widget note(String text) => Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  child: Text(text,
-                      style: TextStyle(color: Theme.of(context).hintColor)),
+                final repo = context.read<VocabRepository>();
+                final full = repo.fullFor(w.word);
+                final richSenses = (full?['senses'] as List?) ?? const [];
+                final hasRich = richSenses.isNotEmpty;
+                final hasWordNet = w.senses.isNotEmpty;
+                // Every dictionary can be chosen at any time, loaded or not, and
+                // whether or not it has the word; the page opens on the one last
+                // chosen, or else the first that has the word.
+                final loading = snap.data == null && !snap.hasError;
+                final failed = snap.data == null && snap.hasError;
+                final cambridgeData =
+                    snap.data?[0] ?? const <Map<String, dynamic>>[];
+                final dikiData =
+                    snap.data?[1] ?? const <Map<String, dynamic>>[];
+                final whData = snap.data?[2] ?? const <Map<String, dynamic>>[];
+                final yaData = snap.data?[3] ?? const <Map<String, dynamic>>[];
+                final has = {
+                  'cambridge': cambridgeData.isNotEmpty,
+                  'diki': dikiData.isNotEmpty,
+                  'wooordhunt': whData.isNotEmpty,
+                  'yadictionary': yaData.isNotEmpty,
+                  'wordnet': hasWordNet,
+                  'freedict': hasRich,
+                };
+                final shown = _tapped ??
+                    (loading || has[_srcChoice]!
+                        ? _srcChoice
+                        : _allSources.firstWhere((s) => has[s]!,
+                            orElse: () => _srcChoice));
+                final chooser = Padding(
+                  padding: const EdgeInsets.only(bottom: 14),
+                  // chips that wrap, not a segmented bar: six dictionaries
+                  // do not fit across a phone
+                  child: Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      Text('${tr(lang, 'dictionary')}:',
+                          style: TextStyle(
+                              color: Theme.of(context).hintColor,
+                              fontSize: 13)),
+                      for (final s in _allSources)
+                        ChoiceChip(
+                          label: Text(tr(lang, 'src_$s')),
+                          selected: s == shown,
+                          showCheckmark: false,
+                          onSelected: (_) => setState(() {
+                            _srcChoice = s;
+                            _tapped = s;
+                          }),
+                        ),
+                    ],
+                  ),
                 );
-            final fromFiles = const {
-              'cambridge',
-              'diki',
-              'wooordhunt',
-              'yadictionary'
-            }.contains(shown);
-            if (fromFiles && loading) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  chooser,
-                  const Padding(
-                    padding: EdgeInsets.all(24),
-                    child: Center(child: CircularProgressIndicator()),
-                  ),
-                ],
-              );
-            }
-            if (fromFiles && failed) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  chooser,
-                  note(tr(lang, 'dictionary_failed')),
-                  OutlinedButton.icon(
-                    icon: const Icon(Icons.refresh),
-                    label: Text(tr(lang, 'retry')),
-                    onPressed: () =>
-                        setState(() => _dictionaries.remove(w.word)),
-                  ),
-                ],
-              );
-            }
-            if (!has[shown]!) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  chooser,
-                  note(tr(lang, 'not_in_dictionary')
-                      .replaceAll('{name}', tr(lang, 'src_$shown'))),
-                ],
-              );
-            }
 
-            final Widget meanings = shown == 'cambridge'
-                ? CambridgeEntry(
-                    word: w.word,
-                    dictionaries: cambridgeData,
-                    lang: lang,
-                    onSpeak: _tts.speak,
-                    canOpen: (x) => repo.wordNamed(x) != null,
-                    onOpenWord: (x) => Navigator.of(context).push(
-                        MaterialPageRoute(
-                            builder: (_) =>
-                                WordDetailScreen(word: repo.wordNamed(x)!))),
-                    ruDefinition: repo.ruDefinition,
-                    ruExample: repo.ruExample,
-                    posLabel: (p) => _posLabel(lang, p),
-                    posColor: _posColor,
-                  )
-                : shown == 'diki'
-                ? DikiEntry(
-                    word: w.word,
-                    sections: dikiData,
-                    lang: lang,
-                    onSpeak: _tts.speak,
-                    canOpen: (x) => repo.wordNamed(x) != null,
-                    onOpenWord: (x) => Navigator.of(context).push(
-                        MaterialPageRoute(
-                            builder: (_) =>
-                                WordDetailScreen(word: repo.wordNamed(x)!))),
-                    posColor: _posColor,
-                  )
-                : shown == 'wooordhunt'
-                ? WooordHuntEntry(
-                    word: w.word,
-                    entries: whData,
-                    lang: lang,
-                    onSpeak: _tts.speak,
-                    canOpen: (x) => repo.wordNamed(x) != null,
-                    onOpenWord: (x) => Navigator.of(context).push(
-                        MaterialPageRoute(
-                            builder: (_) =>
-                                WordDetailScreen(word: repo.wordNamed(x)!))),
-                    posColor: _posColor,
-                  )
-                : shown == 'yadictionary'
-                ? YaDictionaryEntry(
-                    word: w.word,
-                    entries: yaData,
-                    lang: lang,
-                    onSpeak: _tts.speak,
-                    canOpen: (x) => repo.wordNamed(x) != null,
-                    onOpenWord: (x) => Navigator.of(context).push(
-                        MaterialPageRoute(
-                            builder: (_) =>
-                                WordDetailScreen(word: repo.wordNamed(x)!))),
-                    posColor: _posColor,
-                  )
-                : shown == 'freedict'
-                ? _RichEntry(word: w.word, full: full!, lang: lang, tts: _tts)
-                : Column(
+                Widget note(String text) => Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      child: Text(text,
+                          style: TextStyle(color: Theme.of(context).hintColor)),
+                    );
+                final fromFiles = const {
+                  'cambridge',
+                  'diki',
+                  'wooordhunt',
+                  'yadictionary'
+                }.contains(shown);
+                if (fromFiles && loading) {
+                  return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (hasWordNet)
-                        Text(tr(lang, 'dictionary_meanings'),
-                            style: Theme.of(context)
-                                .textTheme
-                                .labelMedium
-                                ?.copyWith(
-                                    color: Theme.of(context).hintColor)),
-                      const SizedBox(height: 6),
-                      for (final entry in byPos.entries) ...[
-                        Text(_posLabel(lang, entry.key),
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleMedium
-                                ?.copyWith(
-                                    color: _posColor(entry.key),
-                                    fontWeight: FontWeight.bold,
-                                    fontStyle: FontStyle.italic)),
-                        const SizedBox(height: 6),
-                        for (var i = 0; i < entry.value.length; i++)
-                          _SenseTile(
-                              index: i + 1,
-                              sense: entry.value[i],
-                              lang: lang,
-                              ruExample: context
-                                  .read<VocabRepository>()
-                                  .ruExample(entry.value[i].example),
-                              ruDefinition: context
-                                  .read<VocabRepository>()
-                                  .ruDefinition(entry.value[i].definition),
-                              tts: _tts),
-                        const SizedBox(height: 14),
-                      ],
+                      chooser,
+                      const Padding(
+                        padding: EdgeInsets.all(24),
+                        child: Center(child: CircularProgressIndicator()),
+                      ),
                     ],
                   );
+                }
+                if (fromFiles && failed) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      chooser,
+                      note(tr(lang, 'dictionary_failed')),
+                      OutlinedButton.icon(
+                        icon: const Icon(Icons.refresh),
+                        label: Text(tr(lang, 'retry')),
+                        onPressed: () =>
+                            setState(() => _dictionaries.remove(w.word)),
+                      ),
+                    ],
+                  );
+                }
+                if (!has[shown]!) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      chooser,
+                      note(tr(lang, 'not_in_dictionary')
+                          .replaceAll('{name}', tr(lang, 'src_$shown'))),
+                    ],
+                  );
+                }
 
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [chooser, meanings],
-            );
-          }),
+                final Widget meanings = shown == 'cambridge'
+                    ? CambridgeEntry(
+                        word: w.word,
+                        dictionaries: cambridgeData,
+                        lang: lang,
+                        onSpeak: _tts.speak,
+                        canOpen: (x) => repo.wordNamed(x) != null,
+                        onOpenWord: (x) => Navigator.of(context).push(
+                            MaterialPageRoute(
+                                builder: (_) => WordDetailScreen(
+                                    word: repo.wordNamed(x)!))),
+                        ruDefinition: repo.ruDefinition,
+                        ruExample: repo.ruExample,
+                        posLabel: (p) => _posLabel(lang, p),
+                        posColor: _posColor,
+                      )
+                    : shown == 'diki'
+                        ? DikiEntry(
+                            word: w.word,
+                            sections: dikiData,
+                            lang: lang,
+                            onSpeak: _tts.speak,
+                            canOpen: (x) => repo.wordNamed(x) != null,
+                            onOpenWord: (x) => Navigator.of(context).push(
+                                MaterialPageRoute(
+                                    builder: (_) => WordDetailScreen(
+                                        word: repo.wordNamed(x)!))),
+                            posColor: _posColor,
+                          )
+                        : shown == 'wooordhunt'
+                            ? WooordHuntEntry(
+                                word: w.word,
+                                entries: whData,
+                                lang: lang,
+                                onSpeak: _tts.speak,
+                                canOpen: (x) => repo.wordNamed(x) != null,
+                                onOpenWord: (x) => Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                        builder: (_) => WordDetailScreen(
+                                            word: repo.wordNamed(x)!))),
+                                posColor: _posColor,
+                              )
+                            : shown == 'yadictionary'
+                                ? YaDictionaryEntry(
+                                    word: w.word,
+                                    entries: yaData,
+                                    lang: lang,
+                                    onSpeak: _tts.speak,
+                                    canOpen: (x) => repo.wordNamed(x) != null,
+                                    onOpenWord: (x) => Navigator.of(context)
+                                        .push(MaterialPageRoute(
+                                            builder: (_) => WordDetailScreen(
+                                                word: repo.wordNamed(x)!))),
+                                    posColor: _posColor,
+                                  )
+                                : shown == 'freedict'
+                                    ? _RichEntry(
+                                        word: w.word,
+                                        full: full!,
+                                        lang: lang,
+                                        tts: _tts)
+                                    : Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          if (hasWordNet)
+                                            Text(
+                                                tr(lang, 'dictionary_meanings'),
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .labelMedium
+                                                    ?.copyWith(
+                                                        color: Theme.of(context)
+                                                            .hintColor)),
+                                          const SizedBox(height: 6),
+                                          for (final entry
+                                              in byPos.entries) ...[
+                                            Text(_posLabel(lang, entry.key),
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .titleMedium
+                                                    ?.copyWith(
+                                                        color: _posColor(
+                                                            entry.key),
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                        fontStyle:
+                                                            FontStyle.italic)),
+                                            const SizedBox(height: 6),
+                                            for (var i = 0;
+                                                i < entry.value.length;
+                                                i++)
+                                              _SenseTile(
+                                                  index: i + 1,
+                                                  sense: entry.value[i],
+                                                  lang: lang,
+                                                  ruExample: context
+                                                      .read<VocabRepository>()
+                                                      .ruExample(entry
+                                                          .value[i].example),
+                                                  ruDefinition: context
+                                                      .read<VocabRepository>()
+                                                      .ruDefinition(entry
+                                                          .value[i].definition),
+                                                  tts: _tts),
+                                            const SizedBox(height: 14),
+                                          ],
+                                        ],
+                                      );
+
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [chooser, meanings],
+                );
+              }),
         ],
       ),
       bottomNavigationBar: SafeArea(
@@ -631,8 +651,10 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
                           backgroundColor: const Color(0xFF3CA84B),
                           foregroundColor: Colors.white)
                       : null,
-                  icon: Icon(known ? Icons.check_circle : Icons.school_outlined),
-                  label: Text(known ? tr(lang, 'known') : tr(lang, 'mark_known')),
+                  icon:
+                      Icon(known ? Icons.check_circle : Icons.school_outlined),
+                  label:
+                      Text(known ? tr(lang, 'known') : tr(lang, 'mark_known')),
                   onPressed: () => store.setKnown(w.word, !known),
                 ),
               ),
@@ -650,7 +672,7 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
           ),
         ),
       ),
-    );
+    ));
   }
 }
 
@@ -684,8 +706,10 @@ class _SenseTile extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 1),
               child: Text(ruDefinition,
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      color: Theme.of(context).colorScheme.primary)),
+                  style: Theme.of(context)
+                      .textTheme
+                      .bodyLarge
+                      ?.copyWith(color: Theme.of(context).colorScheme.primary)),
             ),
           if (sense.example.isNotEmpty)
             Padding(
@@ -706,7 +730,8 @@ class _SenseTile extends StatelessWidget {
                           Text('“$ruExample”',
                               style: TextStyle(
                                   fontStyle: FontStyle.italic,
-                                  color: Theme.of(context).colorScheme.primary)),
+                                  color:
+                                      Theme.of(context).colorScheme.primary)),
                       ],
                     ),
                   ),
@@ -848,8 +873,8 @@ class _RichEntry extends StatelessWidget {
               Wrap(spacing: 8, runSpacing: 6, children: [
                 for (final t in all)
                   Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 11, vertical: 4),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
                     decoration: BoxDecoration(
                         color: scheme.secondaryContainer,
                         borderRadius: BorderRadius.circular(20)),
@@ -943,8 +968,8 @@ class _RichEntry extends StatelessWidget {
               Wrap(spacing: 8, runSpacing: 6, children: [
                 for (final p in pairs)
                   Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 11, vertical: 4),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
                     decoration: BoxDecoration(
                         color: scheme.surfaceContainerHighest,
                         borderRadius: BorderRadius.circular(8)),
@@ -986,7 +1011,8 @@ class _RichEntry extends StatelessWidget {
           for (final e in ex)
             Padding(
               padding: const EdgeInsets.only(left: 18, top: 4),
-              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              child:
+                  Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Expanded(child: _highlight('“$e”', targets, scheme)),
                 InkWell(
                     onTap: () => tts.speak(e),
