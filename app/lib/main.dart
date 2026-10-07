@@ -84,13 +84,24 @@ class EnglishTrainerApp extends StatelessWidget {
           theme: buildAppTheme(Brightness.light),
           darkTheme: buildAppTheme(Brightness.dark),
           themeMode: context.watch<ThemeStore>().mode,
-          // apply the chosen text-size mode to the whole app
+          // The chosen text size, and selectable text everywhere.
+          //
+          // Flutter's Text is not selectable on its own, so a lesson, a word
+          // page or a practice sentence could be read but never copied out.
+          // One SelectionArea around the Navigator covers every screen and
+          // every dialog, and leaves the words that open their own page
+          // tappable - which turning each Text into a SelectableText would
+          // not. SelectionArea needs an Overlay above it and this builder
+          // runs outside the Navigator that would provide one, so it gets an
+          // Overlay of its own, holding the app as its single entry.
           builder: (context, child) {
             final scale = context.watch<TextScaleStore>().scale;
             return MediaQuery(
               data: MediaQuery.of(context)
                   .copyWith(textScaler: TextScaler.linear(scale)),
-              child: child!,
+              child: Overlay(initialEntries: [
+                OverlayEntry(builder: (_) => SelectionArea(child: child!)),
+              ]),
             );
           },
           home: const HomeScreen(),
