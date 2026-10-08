@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'widgets/copyable.dart';
 import 'package:markdown/markdown.dart' as md;
@@ -669,31 +670,51 @@ class ReadingView extends StatefulWidget {
   State<ReadingView> createState() => _ReadingViewState();
 }
 
-/// A chapter, a guide or a lesson's text, as a list that lays out only the
-/// pieces on screen (buildMarkdownBlocks cuts the text into one piece per
-/// subsection). The whole text in one column was laid out and painted in full
-/// on every frame: a long appendix took seconds to open and stuttered as it
-/// scrolled.
+/// A chapter, a guide or a lesson's text.
 ///
-/// A long text still takes a moment, so it opens on a spinner and is built
-/// once it is on screen - after the page has slid in, when it is a new route,
-/// so the slide is not the frame it is built on. A short one shows at once,
-/// where a spinner would only flash.
+/// The text is cut into one piece per subsection (buildMarkdownBlocks) and
+/// shown in a list, so scrolling repaints only what is on screen: the whole
+/// text in one column was repainted on every frame, and a long appendix
+/// stuttered.
+///
+/// The list knows its real length, though, or its scrollbar is no good: a
+/// list that lays out only what is near the screen ESTIMATES its length from
+/// the pieces it has measured, re-estimates with every piece it meets, and
+/// the thumb resized and jumped as the reader scrolled. So the text is laid
+/// out whole - at once for an ordinary chapter, and for a long one (Appendix
+/// M is 138 KB) the first screen at once and the rest a few screens a frame
+/// behind it, which takes a fraction of a second. Until then a long one
+/// opens on a spinner, built after the page has slid in when it is a new
+/// route. Opened at a subsection, it is laid out whole behind the spinner and
+/// then scrolled straight to it - no guessing where it is and correcting.
 class _ReadingViewState extends State<ReadingView> {
   static const _heavy = 30000; // characters; below this the build is a blink
+  static const _whole = 1e7; // a cache extent that covers any text whole
   final _scroll = ScrollController();
   final _anchorKey = GlobalKey();
   bool _ready = false;
-  int _anchorIndex = -1; // where the anchor sits in the list, once built
-  int _count = 0;
+  late double _cacheExtent;
+
+  // the text's pieces, made once: rebuilding them on every frame of the
+  // layout catching up would parse the whole Markdown again each time
+  List<Widget>? _blocks;
+  Object? _blocksFor;
+
+  bool get _isHeavy => widget.markdown.length > _heavy;
+
+  @override
+  void initState() {
+    super.initState();
+    _cacheExtent = !_isHeavy || widget.anchor != null ? _whole : 0;
+  }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_ready) return;
-    if (widget.markdown.length <= _heavy) {
+    if (!_isHeavy) {
       _ready = true;
-      _seekAnchorSoon();
+      _afterShown();
       return;
     }
     final opening = ModalRoute.of(context)?.animation;
@@ -720,33 +741,50 @@ class _ReadingViewState extends State<ReadingView> {
   void _showSoon() => WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         setState(() => _ready = true);
-        _seekAnchorSoon();
+        _afterShown();
       });
 
-  void _seekAnchorSoon() {
-    if (widget.anchor == null) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) => _seek(0));
+  /// Once the text is on screen: scroll to the subsection it was opened at,
+  /// or lay out the rest of a long text.
+  void _afterShown() => WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        if (widget.anchor != null) {
+          final ctx = _anchorKey.currentContext;
+          if (ctx != null) {
+            Scrollable.ensureVisible(ctx,
+                duration: const Duration(milliseconds: 350), alignment: 0.02);
+          }
+          return;
+        }
+        _layOutTheRest();
+      });
+
+  /// A few screens more each frame, until the whole text is laid out and the
+  /// list - and its scrollbar - knows how long it is.
+  void _layOutTheRest() {
+    if (!mounted || _cacheExtent >= _whole || !_scroll.hasClients) return;
+    final p = _scroll.position;
+    final covered = _cacheExtent >= p.maxScrollExtent + p.viewportDimension;
+    setState(() => _cacheExtent =
+        covered ? _whole : _cacheExtent + p.viewportDimension * 4);
+    if (!covered) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _layOutTheRest());
+    }
   }
 
-  /// Scrolls to the subsection the reader came for. The list builds only what
-  /// is near the screen, so the subsection is usually not built yet: jump to
-  /// where it should be by its place in the list, look again on the next
-  /// frame - each jump lays out more of the text and sharpens the estimate -
-  /// and once it exists, bring it into view exactly.
-  void _seek(int attempt) {
-    if (!mounted || _anchorIndex < 0) return;
-    final ctx = _anchorKey.currentContext;
-    if (ctx != null) {
-      Scrollable.ensureVisible(ctx,
-          duration: const Duration(milliseconds: 350), alignment: 0.02);
-      return;
+  List<Widget> _textBlocks(BuildContext context) {
+    final key = (
+      widget.markdown,
+      widget.anchor,
+      Theme.of(context).brightness,
+      MediaQuery.textScalerOf(context),
+    );
+    if (_blocks == null || _blocksFor != key) {
+      _blocksFor = key;
+      _blocks = buildMarkdownBlocks(context, widget.markdown,
+          anchor: widget.anchor, anchorKey: _anchorKey);
     }
-    if (attempt > 12 || !_scroll.hasClients) return;
-    final p = _scroll.position;
-    final total = p.maxScrollExtent + p.viewportDimension;
-    final at = total * _anchorIndex / _count - p.viewportDimension * 0.3;
-    _scroll.jumpTo(at.clamp(0.0, p.maxScrollExtent));
-    WidgetsBinding.instance.addPostFrameCallback((_) => _seek(attempt + 1));
+    return _blocks!;
   }
 
   @override
@@ -791,14 +829,11 @@ class _ReadingViewState extends State<ReadingView> {
       const SizedBox(height: 14),
       const Divider(height: 1),
       const SizedBox(height: 14),
-      ...buildMarkdownBlocks(context, widget.markdown,
-          anchor: widget.anchor, anchorKey: _anchorKey),
+      ..._textBlocks(context),
       // what follows the text - a lesson's practice buttons - is pressed,
       // not read
       for (final w in widget.trailing) NotCopyable(child: w),
     ];
-    _count = items.length;
-    _anchorIndex = items.indexWhere((w) => w.key == _anchorKey);
     // the text can be selected and copied (Copyable): this is the screen it
     // is read on
     return Copyable(
@@ -809,6 +844,7 @@ class _ReadingViewState extends State<ReadingView> {
         notificationPredicate: (n) => n.depth == 0,
         child: ListView.builder(
           controller: _scroll,
+          scrollCacheExtent: ScrollCacheExtent.pixels(_cacheExtent),
           padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + bottomInset),
           itemCount: items.length,
           itemBuilder: (_, i) => items[i],

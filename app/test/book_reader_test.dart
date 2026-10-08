@@ -57,7 +57,8 @@ void main() {
     expect(find.textContaining('Appendix M', findRichText: true), findsWidgets);
   });
 
-  testWidgets('only the text on screen is laid out', (tester) async {
+  testWidgets('a long chapter shows its first screen, then lays out the rest',
+      (tester) async {
     final stores = await load(tester);
     final book = (stores[0] as ContentRepository).bookOrder;
     final heavy = book.firstWhere((l) => l.grammarMd.length > 100000);
@@ -69,16 +70,47 @@ void main() {
           .length;
       return const SizedBox();
     })));
+    expect(pieces, greaterThan(100), reason: 'the text is cut finely');
+    int laidOut() =>
+        find.byType(MarkdownBody, skipOffstage: false).evaluate().length;
 
     await tester.pumpWidget(app(stores,
         ChapterReaderScreen(chapters: book, index: book.indexOf(heavy))));
+    await tester.pump(); // the first frame with text
+    // the first screen at once - not the whole appendix on that frame
+    expect(laidOut(), greaterThan(0));
+    expect(laidOut(), lessThan(pieces ~/ 5));
+    // and the rest behind it, until the list knows how long it is
     await tester.pumpAndSettle();
-    // a handful of the appendix's pieces, not all of them: the whole text in
-    // one column is what made it slow to open and stutter on every scroll
-    final built = find.byType(MarkdownBody).evaluate().length;
-    expect(pieces, greaterThan(100), reason: 'the text is cut finely');
-    expect(built, greaterThan(0));
-    expect(built, lessThan(pieces ~/ 5));
+    expect(laidOut(), pieces);
+  });
+
+  testWidgets('scrolling does not change how long the text is', (tester) async {
+    // the reported scrollbar: a list that measured only what was near the
+    // screen re-estimated its length on every scroll, and the thumb jumped
+    final stores = await load(tester);
+    final book = (stores[0] as ContentRepository).bookOrder;
+    for (final chapter in [
+      book.firstWhere((l) => l.grammarMd.length > 100000), // Appendix M
+      book.firstWhere((l) =>
+          l.grammarMd.length > 15000 &&
+          l.grammarMd.length < 30000), // an ordinary long chapter
+    ]) {
+      await tester.pumpWidget(app(
+          stores,
+          ChapterReaderScreen(
+              key: UniqueKey(), chapters: book, index: book.indexOf(chapter))));
+      await tester.pumpAndSettle();
+      final position =
+          tester.state<ScrollableState>(find.byType(Scrollable).first).position;
+      final length = position.maxScrollExtent;
+      expect(length, greaterThan(0));
+      for (final at in [0.3, 0.9, 0.1, 1.0, 0.5]) {
+        position.jumpTo(length * at);
+        await tester.pump();
+        expect(position.maxScrollExtent, length, reason: chapter.title);
+      }
+    }
   });
 
   testWidgets('a subsection far down a long chapter is scrolled to',
@@ -98,8 +130,8 @@ void main() {
     await tester.pumpAndSettle();
     // the list builds only what is near the screen, so the heading exists
     // only if the reader actually went there - and it has to be on screen
-    final heading = find.textContaining(last[2]!.split(' ').first,
-        findRichText: true);
+    final heading =
+        find.textContaining(last[2]!.split(' ').first, findRichText: true);
     expect(heading, findsWidgets);
     final y = tester.getTopLeft(heading.first).dy;
     expect(y, inInclusiveRange(0, tester.view.physicalSize.height));
