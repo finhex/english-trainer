@@ -6,7 +6,6 @@ import '../locale_store.dart';
 import '../markdown_style.dart';
 import '../models.dart';
 import '../strings.dart';
-import '../widgets/selectable_page.dart';
 
 /// Read-only reference material — every book chapter that isn't a practice
 /// grammar lesson (phonetics, morphology, spelling, punctuation, study skills,
@@ -41,12 +40,11 @@ class GuidesScreen extends StatelessWidget {
       }
     });
 
-    return SelectablePage(
-        child: Scaffold(
+    return Scaffold(
       appBar: AppBar(title: Text(tr(lang, 'nav_guides'))),
       body:
           ListView(padding: const EdgeInsets.only(bottom: 16), children: rows),
-    ));
+    );
   }
 }
 
@@ -86,8 +84,11 @@ class GuideDetailScreen extends StatelessWidget {
       body: ReadingView(
         title: guide.topicFor(lang),
         levelName: guide.levelName,
-        meta:
-            '${tr(lang, 'guide')} ${guide.ord}  ·  ${tr(lang, 'chapter')} ${guide.id}',
+        // an appendix is named by its letter in its own title; its id
+        // (944 for Appendix L) is no chapter number to show
+        meta: guide.isAppendix
+            ? ''
+            : '${tr(lang, 'guide')} ${guide.ord}  ·  ${tr(lang, 'chapter')} ${guide.id}',
         markdown: guide.grammarFor(lang),
       ),
     );

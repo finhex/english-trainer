@@ -11,13 +11,33 @@ import '../app_config.dart';
 import '../progress_store.dart';
 import '../strings.dart';
 import 'practice_screen.dart';
-import '../widgets/selectable_page.dart';
 
 // numbered subsection ("### 15.1 Title", "#### 15.1.1 Title")
 final _subRe =
     RegExp(r'^#{2,4}\s+(\d+\.\d+(?:\.\d+)*)\s+(.*)$', multiLine: true);
-// num, display title, and `hay` = lowercased heading + body text (for search)
-final _subsCache = <String, List<({String num, String title, String hay})>>{};
+
+/// A numbered subsection: its number, its title, and - for the search - its
+/// text, lowercased only once somebody searches. Lowercasing every
+/// subsection of the book up front was 5 MB of English or 9 MB of Russian
+/// strings made on the frame the Book tab opened, whether or not anybody
+/// meant to search.
+class _Sub {
+  final String num;
+  final String title;
+  final String _md;
+  final int _start, _end;
+  _Sub(this.num, this.title, this._md, this._start, this._end);
+
+  String? _hay;
+  String get hay => _hay ??= _md.substring(_start, _end).toLowerCase();
+}
+
+final _subsCache = <String, List<_Sub>>{};
+
+/// Row heights, measured once for a list, a width and a text size, and kept
+/// for the next visit: measuring every row of the contents is the bulk of
+/// what the Book tab costs to open.
+final _extentCache = <String, List<double>>{};
 
 int _roman(String s) {
   const m = {'I': 1, 'V': 5, 'X': 10, 'L': 50, 'C': 100, 'D': 500, 'M': 1000};
@@ -48,22 +68,15 @@ final _partNumCache = <String, (int, String)>{};
       );
     });
 
-List<({String num, String title, String hay})> _subsOf(
-        Lesson ch, String lang) =>
+List<_Sub> _subsOf(Lesson ch, String lang) =>
     _subsCache.putIfAbsent('${ch.id}_$lang', () {
       final md = ch.grammarFor(lang);
       final ms = _subRe.allMatches(md).toList();
       return [
         for (var k = 0; k < ms.length; k++)
-          (
-            num: ms[k].group(1)!,
-            title: ms[k].group(2)!.trim(),
-            // this subsection's text (heading → next subsection heading)
-            hay: md
-                .substring(ms[k].start,
-                    k + 1 < ms.length ? ms[k + 1].start : md.length)
-                .toLowerCase(),
-          )
+          // its text runs from its heading to the next subsection heading
+          _Sub(ms[k].group(1)!, ms[k].group(2)!.trim(), md, ms[k].start,
+              k + 1 < ms.length ? ms[k + 1].start : md.length),
       ];
     });
 
@@ -86,6 +99,22 @@ class BookScreen extends StatefulWidget {
 
 class _BookScreenState extends State<BookScreen> {
   String _query = '';
+  // Whether the contents have been built yet. The first time the tab is
+  // opened they take a moment - every chapter's subsections found, every row
+  // measured - and on that frame the tab did not switch at all: the tap on
+  // "Book" seemed to do nothing. It switches now, shows a spinner where the
+  // book will be, and builds the contents on the frame after. They are kept
+  // (see _extentCache), so a later visit is immediate.
+  bool _warm = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() => _warm = true);
+    });
+  }
+
   final TextEditingController _search = TextEditingController();
   final ScrollController _list = ScrollController();
 
@@ -105,10 +134,41 @@ class _BookScreenState extends State<BookScreen> {
     super.dispose();
   }
 
+  Widget _searchField(String lang) => Padding(
+        padding: const EdgeInsets.all(12),
+        child: TextField(
+          controller: _search,
+          decoration: InputDecoration(
+            prefixIcon: const Icon(Icons.search),
+            hintText: tr(lang, 'search_book'),
+            border: const OutlineInputBorder(),
+            isDense: true,
+            suffixIcon: _query.isEmpty
+                ? null
+                : IconButton(
+                    icon: const Icon(Icons.clear),
+                    onPressed: () {
+                      _search.clear();
+                      _resetQuery('');
+                    }),
+          ),
+          onChanged: _resetQuery,
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     final repo = context.read<ContentRepository>();
     final lang = context.watch<LocaleStore>().lang;
+    if (!_warm) {
+      return Scaffold(
+        appBar: AppBar(title: Text(tr(lang, 'nav_book'))),
+        body: Column(children: [
+          _searchField(lang),
+          const Expanded(child: Center(child: CircularProgressIndicator())),
+        ]),
+      );
+    }
     final order = repo.bookOrder;
     final scheme = Theme.of(context).colorScheme;
     final q = _query.toLowerCase();
@@ -136,7 +196,7 @@ class _BookScreenState extends State<BookScreen> {
     for (final ch in order) {
       final subs = _subsOf(ch, lang);
       bool include;
-      List<({String num, String title, String hay})> subShow;
+      List<_Sub> subShow;
       if (q.isEmpty) {
         include = true;
         subShow = subs;
@@ -235,16 +295,22 @@ class _BookScreenState extends State<BookScreen> {
     double extentOf(int i, double width) {
       if (extentsWidth != width) {
         extentsWidth = width;
-        extents = [
-          for (final r in rows)
-            switch (r.kind) {
-              0 => textHeight(r.text, partStyle, width - 32) + 24,
-              1 => math.max(textHeight(r.text, chapterStyle, width - 88),
-                      textHeight('${r.ch!.id}', numberStyle, 40)) +
-                  20,
-              _ => textHeight(r.text, subStyle, width - 78) + 12,
-            }
-        ];
+        // the same rows, width and text size measure the same: a second visit
+        // to the tab, or a rebuild, reuses them
+        final key = '$lang|$q|$width|${scaler.scale(100)}|${rows.length}';
+        extents = _extentCache.putIfAbsent(
+            key,
+            () => [
+                  for (final r in rows)
+                    switch (r.kind) {
+                      0 => textHeight(r.text, partStyle, width - 32) + 24,
+                      1 => math.max(
+                              textHeight(r.text, chapterStyle, width - 88),
+                              textHeight(r.ch!.number, numberStyle, 40)) +
+                          20,
+                      _ => textHeight(r.text, subStyle, width - 78) + 12,
+                    }
+                ]);
       }
       return extents[i];
     }
@@ -268,7 +334,7 @@ class _BookScreenState extends State<BookScreen> {
                 children: [
                   SizedBox(
                     width: 40,
-                    child: Text('${r.ch!.id}',
+                    child: Text(r.ch!.number,
                         maxLines: 1,
                         softWrap: false,
                         overflow: TextOverflow.visible,
@@ -292,32 +358,13 @@ class _BookScreenState extends State<BookScreen> {
       }
     }
 
-    return SelectablePage(
-        child: Scaffold(
+    // the contents are for finding a chapter, not for copying: only the
+    // search field takes a selection here (the chapters themselves do)
+    return Scaffold(
       appBar: AppBar(title: Text(tr(lang, 'nav_book'))),
       body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: TextField(
-              controller: _search,
-              decoration: InputDecoration(
-                prefixIcon: const Icon(Icons.search),
-                hintText: tr(lang, 'search_book'),
-                border: const OutlineInputBorder(),
-                isDense: true,
-                suffixIcon: _query.isEmpty
-                    ? null
-                    : IconButton(
-                        icon: const Icon(Icons.clear),
-                        onPressed: () {
-                          _search.clear();
-                          _resetQuery('');
-                        }),
-              ),
-              onChanged: _resetQuery,
-            ),
-          ),
+          _searchField(lang),
           Expanded(
             child: rows.isEmpty
                 ? Center(child: Text(tr(lang, 'no_words')))
@@ -332,7 +379,7 @@ class _BookScreenState extends State<BookScreen> {
           ),
         ],
       ),
-    ));
+    );
   }
 }
 
@@ -349,70 +396,18 @@ class ChapterReaderScreen extends StatefulWidget {
 
 class _ChapterReaderScreenState extends State<ChapterReaderScreen> {
   late int _i = widget.index;
-  String? _anchor; // only for the initial chapter, cleared after use / nav
-  final GlobalKey _anchorKey = GlobalKey();
-
-  // A long chapter - Appendix M is 138 KB of Markdown - takes a moment to lay
-  // out, and until it is laid out the tap looks as if it did nothing: the
-  // contents list just sits there. The page opens straight away with a
-  // spinner instead, and the text is built once it is on screen (and, when a
-  // route is opening, once its animation has finished, so the slide in is not
-  // the frame the whole chapter is built on).
-  static const _heavy = 30000; // characters; below this the build is a blink
-  bool _ready = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _anchor = widget.anchor;
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_ready) return;
-    final opening = ModalRoute.of(context)?.animation;
-    if (opening == null || opening.isCompleted) {
-      _buildAfterFrame();
-      return;
-    }
-    void whenOpen(AnimationStatus status) {
-      if (status == AnimationStatus.completed) {
-        opening.removeStatusListener(whenOpen);
-        _buildAfterFrame();
-      }
-    }
-
-    opening.addStatusListener(whenOpen);
-  }
-
-  /// Shows the text on the frame after this one, then scrolls to the
-  /// subsection the reader came for - which can only be found once the text
-  /// it is in exists.
-  void _buildAfterFrame() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      setState(() => _ready = true);
-      if (_anchor == null) return;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        final ctx = _anchorKey.currentContext;
-        if (ctx != null) {
-          Scrollable.ensureVisible(ctx,
-              duration: const Duration(milliseconds: 350), alignment: 0.02);
-        }
-      });
-    });
-  }
+  // only for the chapter the reader was opened on; another chapter starts at
+  // its top. ReadingView shows the spinner a long chapter needs and scrolls to
+  // the subsection.
+  late String? _anchor = widget.anchor;
 
   void _go(int delta) {
     final n = _i + delta;
     if (n >= 0 && n < widget.chapters.length) {
       setState(() {
         _i = n;
-        _anchor = null; // navigating to a new chapter: start at the top
-        _ready = false; // the next chapter is built the same way
+        _anchor = null;
       });
-      _buildAfterFrame();
     }
   }
 
@@ -428,29 +423,25 @@ class _ChapterReaderScreenState extends State<ChapterReaderScreen> {
     // Part for a level, which the chip would only repeat.
     final heading =
         ch.isAppendix ? ch.topicFor(lang) : '${ch.id}. ${ch.topicFor(lang)}';
-    return SelectablePage(
-        child: Scaffold(
+    return Scaffold(
       appBar: AppBar(
         title: Text(heading, maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
-      body: !_ready && ch.grammarFor(lang).length > _heavy
-          ? const Center(child: CircularProgressIndicator())
-          : ReadingView(
-              key: ValueKey(ch.id),
-              title: heading,
-              levelName: ch.levelName == ch.part ? '' : ch.levelName,
-              meta: ch.isAppendix
-                  ? ''
-                  : '${repo.partName(ch.part, lang)}  ·  '
-                      '${tr(lang, 'chapter')} ${ch.id}',
-              markdown: ch.grammarFor(lang),
-              anchor: _anchor,
-              anchorKey: _anchor != null ? _anchorKey : null,
-              // the book chapters keep their own practices (fill the gap,
-              // word types, build the sentence) - they are not listed under
-              // Lessons
-              trailing: _chapterPractices(context, ch, lang),
-            ),
+      body: ReadingView(
+        key: ValueKey(ch.id),
+        title: heading,
+        levelName: ch.levelName == ch.part ? '' : ch.levelName,
+        meta: ch.isAppendix
+            ? ''
+            : '${repo.partName(ch.part, lang)}  ·  '
+                '${tr(lang, 'chapter')} ${ch.id}',
+        markdown: ch.grammarFor(lang),
+        anchor: _anchor,
+        // the book chapters keep their own practices (fill the gap,
+        // word types, build the sentence) - they are not listed under
+        // Lessons
+        trailing: _chapterPractices(context, ch, lang),
+      ),
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
@@ -475,7 +466,7 @@ class _ChapterReaderScreenState extends State<ChapterReaderScreen> {
           ),
         ),
       ),
-    ));
+    );
   }
 }
 

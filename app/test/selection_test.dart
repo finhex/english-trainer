@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:english_trainer/content_repository.dart';
 import 'package:english_trainer/locale_store.dart';
 import 'package:english_trainer/main.dart';
@@ -7,11 +9,9 @@ import 'package:english_trainer/progress_store.dart';
 import 'package:english_trainer/text_scale_store.dart';
 import 'package:english_trainer/theme_store.dart';
 import 'package:english_trainer/vocab_repository.dart';
-import 'package:english_trainer/widgets/selectable_page.dart';
+import 'package:english_trainer/widgets/copyable.dart';
 import 'package:english_trainer/widgets/sentence_exercise.dart';
 import 'package:english_trainer/words_store.dart';
-import 'dart:io';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -21,14 +21,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Text anywhere in the app can be selected and copied.
+/// What is there to be read can be copied - a lesson's text, a chapter, a
+/// word's page - and what is there to be pressed cannot: the lists of lessons
+/// and chapters, buttons, tiles.
 ///
-/// Copying is checked by what reaches the clipboard, not by the menu
-/// appearing, and on a phone and on a desktop alike, because the two select
-/// in different ways: a long press and then Copy, or a drag and then Ctrl+C.
+/// Copying is checked by what reaches the clipboard, on a phone and on a
+/// desktop alike, because the two select in different ways: a long press and
+/// then Copy, or a drag and then Ctrl+C (⌘C on a Mac).
 void main() {
   /// What the app put on the clipboard during [body].
-  Future<String?> copied(
+  Future<String?> clipboardAfter(
       WidgetTester tester, Future<void> Function() body) async {
     String? text;
     tester.binding.defaultBinaryMessenger
@@ -44,19 +46,29 @@ void main() {
     return text;
   }
 
-  /// Selects the word [finder] starts with and copies it, the way the
-  /// platform in hand does it.
-  Future<String?> selectAndCopy(WidgetTester tester, Finder finder,
-      {required bool mobile, bool apple = false}) async {
+  /// Lets a second of frames go by. pumpAndSettle waits for everything to be
+  /// still, and a word page is never still in a test: it spins while its
+  /// dictionary files load, which they do not on the test's clock.
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  /// Tries to select the word [finder] starts with and copy it, the way the
+  /// platform does; returns what was copied, or null when nothing was.
+  Future<String?> tryCopy(WidgetTester tester, Finder finder,
+      {required bool mobile, required bool apple}) async {
     final box = tester.getRect(finder);
     final at = Offset(box.left + 8, box.center.dy);
-    return copied(tester, () async {
+    final copied = await clipboardAfter(tester, () async {
       if (mobile) {
         final press = await tester.startGesture(at);
         await tester.pump(const Duration(milliseconds: 700));
         await press.up();
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Copy'));
+        await settle(tester);
+        final copy = find.text('Copy');
+        if (copy.evaluate().isNotEmpty) await tester.tap(copy);
       } else {
         final drag =
             await tester.startGesture(at, kind: PointerDeviceKind.mouse);
@@ -64,17 +76,21 @@ void main() {
         await drag.moveTo(Offset(box.right - 2, box.center.dy));
         await tester.pump(const Duration(milliseconds: 100));
         await drag.up();
-        await tester.pumpAndSettle();
-        // ⌘C on a Mac, Ctrl+C everywhere else
-        final copyKey = apple
+        await settle(tester);
+        final key = apple
             ? LogicalKeyboardKey.metaLeft
             : LogicalKeyboardKey.controlLeft;
-        await tester.sendKeyDownEvent(copyKey);
+        await tester.sendKeyDownEvent(key);
         await tester.sendKeyEvent(LogicalKeyboardKey.keyC);
-        await tester.sendKeyUpEvent(copyKey);
+        await tester.sendKeyUpEvent(key);
       }
-      await tester.pumpAndSettle();
+      await settle(tester);
     });
+    // leave nothing selected for the next try
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.tapAt(const Offset(1, 1));
+    await settle(tester);
+    return copied;
   }
 
   Future<void> pumpApp(WidgetTester tester) async {
@@ -106,12 +122,15 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// The text on the page in front, not on the one it was pushed over.
-  Finder onTop(String contains) => find
-      .descendant(
-          of: find.byType(SelectablePage).last,
-          matching: find.textContaining(contains, findRichText: true))
-      .first;
+  /// The text on the page in front: not on a page it was pushed over, not
+  /// on a tab that is kept but hidden.
+  Finder shown(String contains) =>
+      find.textContaining(contains, findRichText: true).hitTestable().first;
+
+  Future<void> back(WidgetTester tester) async {
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+  }
 
   for (final platform in TargetPlatform.values) {
     final mobile = platform == TargetPlatform.android ||
@@ -119,53 +138,77 @@ void main() {
         platform == TargetPlatform.fuchsia;
     final apple = platform == TargetPlatform.macOS;
 
-    testWidgets('a lesson, its text and a word page copy on $platform',
+    testWidgets('text that is read copies, lists do not, on $platform',
         (tester) async {
       // reset inside the body: the framework checks this before a tearDown
       // would run, and reports the leftover instead of what the test found
       debugDefaultTargetPlatformOverride = platform;
       try {
         await pumpApp(tester);
+        Future<String?> copy(Finder f) =>
+            tryCopy(tester, f, mobile: mobile, apple: apple);
 
-        // the lessons list
-        expect(
-            await selectAndCopy(tester, onTop('The base form'),
-                mobile: mobile, apple: apple),
-            contains('The'));
+        // what is pressed does not copy: its own words never reach the
+        // clipboard (Ctrl+C on a desktop still copies an earlier selection)
+        Future<void> notCopied(Finder f, String label) async =>
+            expect(await copy(f) ?? '', isNot(contains(label)));
 
-        // the lesson's own screen, and the lesson text itself - which is HTML,
-        // drawn by another package
-        await tester.tap(find.textContaining('The base form').first);
+        // the lessons list is for choosing one
+        await notCopied(shown('The base form'), 'base form');
+
+        // a lesson's own text copies
+        await tester.tap(shown('The base form'));
         await tester.pumpAndSettle();
-        expect(
-            await selectAndCopy(tester, onTop('Read'),
-                mobile: mobile, apple: apple),
-            isNotEmpty);
-        await tester.tap(find.textContaining('Read').first);
+        await tester.tap(shown('Read'));
         await tester.pumpAndSettle();
-        expect(
-            await selectAndCopy(tester, onTop('verb'),
-                mobile: mobile, apple: apple),
-            isNotEmpty);
+        expect(await copy(shown('verb')), isNotEmpty);
+        await back(tester);
+        await back(tester);
 
-        // back to the list, then over to the vocabulary
-        for (var i = 0; i < 2; i++) {
-          Navigator.of(tester.element(find.byType(SelectablePage).last)).pop();
-          await tester.pumpAndSettle();
-        }
-        await tester.tap(find.byIcon(Icons.style_outlined));
-        await tester.pumpAndSettle();
-        expect(
-            await selectAndCopy(tester, onTop('A1'),
-                mobile: mobile, apple: apple),
-            isNotEmpty);
-
-        // and the book
+        // the book's contents are for finding a chapter...
         await tester.tap(find.byIcon(Icons.auto_stories_outlined));
         await tester.pumpAndSettle();
+        await notCopied(shown('What Phonetics Is'), 'What Phonetics');
+        // ...and the chapter itself copies, while its buttons do not
+        await tester.tap(shown('What Phonetics Is'));
+        await tester.pumpAndSettle();
+        expect(await copy(shown('phonetics')), isNotEmpty);
+        final button = find.byType(OutlinedButton).first;
+        final label = tester
+            .widget<Text>(
+                find.descendant(of: button, matching: find.byType(Text)))
+            .data!;
+        await notCopied(button, label);
+        await back(tester);
+
+        // a word's page copies
+        await tester.tap(find.byIcon(Icons.style_outlined));
+        await tester.pumpAndSettle();
+        await tester.tap(shown('A1'));
+        await tester.pumpAndSettle();
+        // the first word of the list - past the To learn / Known / All
+        // filters and the row's number
+        final word = find
+            .descendant(of: find.byType(InkWell), matching: find.byType(Text))
+            .hitTestable()
+            .evaluate()
+            .map((e) => find.byWidget(e.widget))
+            .firstWhere((f) {
+          final t = tester.widget<Text>(f).data ?? '';
+          return RegExp(r'^[A-Za-z]').hasMatch(t) &&
+              !const {'To learn', 'Known', 'All'}.contains(t);
+        });
+        final headword = (tester.widget<Text>(word).data ?? '').trim();
+        await tester.tap(word);
+        await settle(tester);
+        // the headword in the page, not the same word in the app bar
         expect(
-            await selectAndCopy(tester, onTop('PHONETICS'),
-                mobile: mobile, apple: apple),
+            await copy(find
+                .descendant(
+                    of: find.byType(Copyable),
+                    matching: find.textContaining(headword))
+                .hitTestable()
+                .first),
             isNotEmpty);
       } finally {
         debugDefaultTargetPlatformOverride = null;
@@ -173,19 +216,28 @@ void main() {
     });
   }
 
-  test('every screen is a SelectablePage', () {
-    // A screen that forgets it is a screen whose text cannot be copied, and
-    // only using it would say so. The shell that holds the four tabs is the
-    // exception: each tab is a SelectablePage of its own, and nesting them
-    // would put two selections over the same words.
-    final missing = [
-      for (final f in Directory('lib/screens').listSync().whereType<File>())
-        if (f.path.endsWith('.dart') &&
-            !f.path.endsWith('home_screen.dart') &&
-            !f.readAsStringSync().contains('SelectablePage'))
-          f.uri.pathSegments.last
-    ];
-    expect(missing, isEmpty);
+  test('lists are not Copyable, and what is read is', () {
+    // A screen for choosing - lessons, chapters, words, settings - would only
+    // select its labels; the screens that show text to read must offer it.
+    String src(String f) => File('lib/$f').readAsStringSync();
+    for (final list in [
+      'screens/lessons_screen.dart',
+      'screens/words_screen.dart',
+      'screens/word_list_screen.dart',
+      'screens/settings_screen.dart',
+      'screens/lesson_home_screen.dart',
+      'screens/home_screen.dart',
+    ]) {
+      expect(src(list), isNot(contains('Copyable(')), reason: list);
+    }
+    for (final read in [
+      'markdown_style.dart', // ReadingView: the book, the guides, lessons
+      'screens/lesson_detail_screen.dart', // the course lessons' HTML
+      'screens/word_detail_screen.dart',
+      'widgets/sentence_exercise.dart', // the sentence to build
+    ]) {
+      expect(src(read), contains('Copyable('), reason: read);
+    }
   });
 
   // The two packages that draw the longest texts in the app have to take part
@@ -194,36 +246,37 @@ void main() {
   testWidgets('the HTML of a lesson takes part in the selection',
       (tester) async {
     await tester.pumpWidget(const MaterialApp(
-      home: SelectablePage(
-        child: Scaffold(
-          body: HtmlWidget('<p>The verb <b>to be</b> has its own pattern.</p>'),
+      home: Scaffold(
+        body: Copyable(
+          child:
+              HtmlWidget('<p>The verb <b>to be</b> has its own pattern.</p>'),
         ),
       ),
     ));
     await tester.pumpAndSettle();
     expect(
-        await selectAndCopy(
+        await tryCopy(
             tester, find.textContaining('pattern', findRichText: true),
-            mobile: true),
+            mobile: true, apple: false),
         isNotEmpty);
   });
 
   testWidgets('the Markdown of the book takes part in the selection',
       (tester) async {
     await tester.pumpWidget(const MaterialApp(
-      home: SelectablePage(
-        child: Scaffold(body: MarkdownBody(data: 'A sentence from the book.')),
+      home: Scaffold(
+        body: Copyable(child: MarkdownBody(data: 'A sentence from the book.')),
       ),
     ));
     await tester.pumpAndSettle();
     expect(
-        await selectAndCopy(
+        await tryCopy(
             tester, find.textContaining('sentence', findRichText: true),
-            mobile: true),
+            mobile: true, apple: false),
         isNotEmpty);
   });
 
-  testWidgets('a practice tile is still tapped, not selected', (tester) async {
+  testWidgets('a practice tile is tapped, never selected', (tester) async {
     var given = '';
     final item = PracticeItem(
       type: 'sentence',
@@ -242,17 +295,23 @@ void main() {
         ['understand', 'understood'],
       ],
     );
-    await tester.pumpWidget(MaterialApp(
-      home: SelectablePage(
-        child: Scaffold(
-          body: SentenceExercise(
-            item: item,
-            lang: 'en',
-            onResult: (correct, answer, tiles) => given = answer,
+    Future<void> fresh() => tester.pumpWidget(MaterialApp(
+          home: Scaffold(
+            body: SentenceExercise(
+              key: UniqueKey(),
+              item: item,
+              lang: 'en',
+              onResult: (correct, answer, tiles) => given = answer,
+            ),
           ),
-        ),
-      ),
-    ));
+        ));
+    await fresh();
+    // the sentence to build can be copied
+    expect(
+        await tryCopy(tester, find.text('Ты понял?'),
+            mobile: true, apple: false),
+        isNotEmpty);
+    // the tiles answer taps
     for (final word in ['did', 'you', 'understand']) {
       await tester.tap(find.text(word));
       await tester.pumpAndSettle();
@@ -260,5 +319,10 @@ void main() {
     await tester.tap(find.text('Check'));
     await tester.pumpAndSettle();
     expect(given, 'did you understand');
+    // and a long press on a tile copies nothing: with nothing to select it
+    // is just a press, and the tile goes into the answer
+    await fresh();
+    expect(await tryCopy(tester, find.text('does'), mobile: true, apple: false),
+        isNull);
   });
 }

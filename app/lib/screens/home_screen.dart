@@ -24,11 +24,24 @@ class _HomeScreenState extends State<HomeScreen> {
     SettingsScreen(),
   ];
 
+  // A tab is built the first time it is opened and kept from then on, so
+  // going back to it is instant and finds it as it was left - the book at
+  // the same place, the search still typed. Built afresh on every switch,
+  // the Book tab paid its whole set-up again each time it was tapped.
+  final _opened = <int>{0};
+
   @override
   Widget build(BuildContext context) {
     final lang = context.watch<LocaleStore>().lang;
+    _opened.add(_index);
     return Scaffold(
-      body: _screens[_index],
+      body: IndexedStack(
+        index: _index,
+        children: [
+          for (var i = 0; i < _screens.length; i++)
+            _opened.contains(i) ? _screens[i] : const SizedBox.shrink(),
+        ],
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (i) => setState(() => _index = i),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models.dart';
 import '../strings.dart';
+import 'copyable.dart';
 
 // Polish letters have to be kept: stripped, "łóżko" and "żko" both come out
 // as "ko", and a wrong tile in the reverse practice would be marked right.
@@ -54,7 +55,8 @@ List<bool> markTiles(List<List<String>> slots, List<String> chosen) =>
 /// green and nothing to say why. Only a shortfall is shown: a wrong word in
 /// a right place is already the red tile, and naming the right one beside
 /// it would say the same thing twice.
-List<(int, String)> missingTiles(List<List<String>> slots, List<String> chosen) {
+List<(int, String)> missingTiles(
+    List<List<String>> slots, List<String> chosen) {
   final needed = slots.where((s) => s.isNotEmpty && !s.contains('')).length;
   if (chosen.length >= needed) return const [];
   return _align(slots, chosen).missing;
@@ -205,14 +207,16 @@ class _SentenceExerciseState extends State<SentenceExercise> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // the sentence to build, in the learner's own language
-        Text(_prompt,
-            style: TextStyle(
-                fontSize: 17,
-                height: 1.3,
-                color: scheme.onSurface,
-                decoration: TextDecoration.underline,
-                decorationStyle: TextDecorationStyle.dotted)),
+        // the sentence to build, in the learner's own language - the one
+        // thing here worth copying; the tiles are pressed, not selected
+        Copyable(
+            child: Text(_prompt,
+                style: TextStyle(
+                    fontSize: 17,
+                    height: 1.3,
+                    color: scheme.onSurface,
+                    decoration: TextDecoration.underline,
+                    decorationStyle: TextDecorationStyle.dotted))),
         const SizedBox(height: 12),
         // the answer so far — tap a tile to take it back
         Wrap(

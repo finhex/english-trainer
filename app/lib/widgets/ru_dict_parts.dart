@@ -3,19 +3,26 @@ import 'package:flutter/material.dart';
 import '../cambridge_text.dart' show cleanText;
 import '../ru_dict_text.dart';
 import '../strings.dart';
+import 'copyable.dart';
 
 /// The pieces the WooordHunt and Yandex Dictionary entries are drawn from,
 /// in the look of the diki entry: labels, folded lists, examples, word
 /// chips, "phrase — translation" pairs.
 
 List<String> dictStrs(dynamic v) => v is List
-    ? [for (final x in v) if (x is String) x]
+    ? [
+        for (final x in v)
+          if (x is String) x
+      ]
     : v is String
         ? [v]
         : const [];
 
 List<Map<String, dynamic>> dictMaps(dynamic v) => v is List
-    ? [for (final x in v) if (x is Map) x.cast<String, dynamic>()]
+    ? [
+        for (final x in v)
+          if (x is Map) x.cast<String, dynamic>()
+      ]
     : const [];
 
 class DictParts {
@@ -46,7 +53,8 @@ class DictParts {
 
   /// A folded list, built only when it is opened.
   Widget fold(String title, int count, List<Widget> Function() build) =>
-      DictFold(title: '$title ($count)', initiallyOpen: expandAll, build: build);
+      DictFold(
+          title: '$title ($count)', initiallyOpen: expandAll, build: build);
 
   Widget tag(String text, {Color? bg, Color? fg}) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
@@ -68,7 +76,8 @@ class DictParts {
           borderRadius: BorderRadius.circular(8),
         ),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(Icons.info_outline, size: 16, color: scheme.onSecondaryContainer),
+          Icon(Icons.info_outline,
+              size: 16, color: scheme.onSecondaryContainer),
           const SizedBox(width: 6),
           Expanded(
             child: Text(cleanText(text),
@@ -93,7 +102,8 @@ class DictParts {
   Widget example(Map<String, dynamic> x) {
     final en = cleanText((x['en'] as String?) ?? '');
     final ru = x['ru'] is String ? cleanText(x['ru'] as String) : '';
-    final source = x['source'] is String ? cleanText(x['source'] as String) : '';
+    final source =
+        x['source'] is String ? cleanText(x['source'] as String) : '';
     return Padding(
       padding: const EdgeInsets.only(left: 18, top: 5),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -153,11 +163,13 @@ class DictParts {
               fontSize: 13,
               color: open ? scheme.onPrimaryContainer : scheme.onSurface)),
     );
+    // a word that opens its own page is pressed, not selected
     return open
-        ? InkWell(
-            borderRadius: BorderRadius.circular(12),
-            onTap: () => onOpenWord!(w),
-            child: chip)
+        ? NotCopyable(
+            child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () => onOpenWord!(w),
+                child: chip))
         : chip;
   }
 

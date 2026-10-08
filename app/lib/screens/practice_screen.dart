@@ -14,7 +14,7 @@ import '../tts_service.dart';
 import '../widgets/word_order_exercise.dart';
 import '../widgets/gap_fill_exercise.dart';
 import '../widgets/sentence_exercise.dart';
-import '../widgets/selectable_page.dart';
+import '../widgets/copyable.dart';
 
 /// The practice engine for ONE practice mode (word_order OR gap_fill).
 ///
@@ -176,8 +176,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
   Widget build(BuildContext context) {
     context.watch<LocaleStore>(); // rebuild on language change
     final lang = _lang;
-    return SelectablePage(
-        child: Scaffold(
+    return Scaffold(
       appBar: AppBar(
         // two-line title needs the extra height, or the subtitle is clipped
         toolbarHeight: 68,
@@ -239,7 +238,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
           ),
         ),
       ),
-    ));
+    );
   }
 
   Widget _exercise() {
@@ -310,7 +309,10 @@ class _PracticeScreenState extends State<PracticeScreen> {
                 .labelMedium
                 ?.copyWith(color: Theme.of(context).hintColor)),
         const SizedBox(height: 2),
-        Text(
+        // the question and the right answer can be copied; the tiles and the
+        // buttons around them cannot
+        Copyable(
+            child: Text(
           // the reverse practice asked with an English sentence, so that is
           // the question to show, not the generic "put the words in order"
           _isReverse
@@ -321,7 +323,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
                       ? '${tr(lang, 'select_the')} $_posLoc'
                       : _item.promptFor(lang),
           style: Theme.of(context).textTheme.titleMedium,
-        ),
+        )),
         const SizedBox(height: 16),
         // What the learner answered. For the course exercise each placed tile
         // is marked right or wrong, the way the original highlights a checked
@@ -341,10 +343,11 @@ class _PracticeScreenState extends State<PracticeScreen> {
           ),
         if (!ok) ...[
           const SizedBox(height: 12),
-          _AnswerRow(
-              label: tr(lang, 'correct_answer'),
-              text: _item.answer,
-              good: true),
+          Copyable(
+              child: _AnswerRow(
+                  label: tr(lang, 'correct_answer'),
+                  text: _item.answer,
+                  good: true)),
         ],
         const Spacer(),
         FilledButton(

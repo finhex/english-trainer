@@ -69,10 +69,15 @@ class PracticeItem {
   /// heard the news yet?" rather than the question itself.
   String get endMark {
     final end = answer.trimRight();
-    return end.endsWith('?') ? '?' : end.endsWith('!') ? '!' : '';
+    return end.endsWith('?')
+        ? '?'
+        : end.endsWith('!')
+            ? '!'
+            : '';
   }
 
-  static final _edge = RegExp(r'''^[\s,.;:!?"„”«»()–—-]+|[\s,.;:!?"„”«»()–—-]+$''');
+  static final _edge =
+      RegExp(r'''^[\s,.;:!?"„”«»()–—-]+|[\s,.;:!?"„”«»()–—-]+$''');
 
   /// The words of the learner's own sentence, as written, without the
   /// punctuation around them. Whether the first one keeps its capital is
@@ -200,6 +205,12 @@ class Lesson {
   /// "Appendix A. …": a book appendix, which is named by its letter, not
   /// numbered as a chapter.
   bool get isAppendix => RegExp(r'^Appendix [A-Z]\.').hasMatch(title);
+
+  /// What the contents list puts in front of the title: a chapter's number,
+  /// an appendix's letter. The id is no number to show for an appendix -
+  /// A-K are 901-911 and L-O 944-947, because the course took the ids
+  /// between - and the list printed exactly that.
+  String get number => isAppendix ? title.substring(9, 10) : '$id';
 
   /// Grammar explanation in the given UI language (Russian when available).
   String grammarFor(String lang) =>

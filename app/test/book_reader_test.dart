@@ -1,9 +1,11 @@
 import 'package:english_trainer/content_repository.dart';
 import 'package:english_trainer/locale_store.dart';
+import 'package:english_trainer/markdown_style.dart';
 import 'package:english_trainer/polish_pack.dart';
 import 'package:english_trainer/progress_store.dart';
 import 'package:english_trainer/screens/book_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -53,6 +55,54 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(find.textContaining('Appendix M', findRichText: true), findsWidgets);
+  });
+
+  testWidgets('only the text on screen is laid out', (tester) async {
+    final stores = await load(tester);
+    final book = (stores[0] as ContentRepository).bookOrder;
+    final heavy = book.firstWhere((l) => l.grammarMd.length > 100000);
+    // how many pieces the reader cuts the appendix into
+    var pieces = 0;
+    await tester.pumpWidget(MaterialApp(home: Builder(builder: (context) {
+      pieces = buildMarkdownBlocks(context, heavy.grammarMd)
+          .whereType<MarkdownBody>()
+          .length;
+      return const SizedBox();
+    })));
+
+    await tester.pumpWidget(app(stores,
+        ChapterReaderScreen(chapters: book, index: book.indexOf(heavy))));
+    await tester.pumpAndSettle();
+    // a handful of the appendix's pieces, not all of them: the whole text in
+    // one column is what made it slow to open and stutter on every scroll
+    final built = find.byType(MarkdownBody).evaluate().length;
+    expect(pieces, greaterThan(100), reason: 'the text is cut finely');
+    expect(built, greaterThan(0));
+    expect(built, lessThan(pieces ~/ 5));
+  });
+
+  testWidgets('a subsection far down a long chapter is scrolled to',
+      (tester) async {
+    final stores = await load(tester);
+    final book = (stores[0] as ContentRepository).bookOrder;
+    final heavy = book.firstWhere((l) => l.grammarMd.length > 100000);
+    // the last numbered subsection of the appendix, and its heading
+    final last = RegExp(r'^###\s+([A-Z]\.\d+)\s+(.*)$', multiLine: true)
+        .allMatches(heavy.grammarMd)
+        .last;
+
+    await tester.pumpWidget(app(
+        stores,
+        ChapterReaderScreen(
+            chapters: book, index: book.indexOf(heavy), anchor: last[1])));
+    await tester.pumpAndSettle();
+    // the list builds only what is near the screen, so the heading exists
+    // only if the reader actually went there - and it has to be on screen
+    final heading = find.textContaining(last[2]!.split(' ').first,
+        findRichText: true);
+    expect(heading, findsWidgets);
+    final y = tester.getTopLeft(heading.first).dy;
+    expect(y, inInclusiveRange(0, tester.view.physicalSize.height));
   });
 
   testWidgets('a short chapter shows its text straight away', (tester) async {

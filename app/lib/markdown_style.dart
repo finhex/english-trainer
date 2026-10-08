@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
+import 'widgets/copyable.dart';
 import 'package:markdown/markdown.dart' as md;
 
 /// Builders for `Markdown`/`MarkdownBody`. Fenced/indented CODE BLOCKS get our
@@ -94,9 +95,13 @@ List<Widget> buildMarkdownBlocks(BuildContext context, String src,
       ? null
       : RegExp('^#{2,6}\\s+${RegExp.escape(anchor)}(\\D|\$)');
   var anchored = false;
+  // Whether the last thing added was text: two pieces of text in a row get
+  // the space MarkdownBody would have put between them as one block.
+  var lastWasText = false;
 
   void flush() {
     if (buf.isNotEmpty) {
+      if (lastWasText) out.add(SizedBox(height: style.blockSpacing ?? 8));
       out.add(MarkdownBody(
           data: buf.join('\n'),
           styleSheet: style,
@@ -104,13 +109,32 @@ List<Widget> buildMarkdownBlocks(BuildContext context, String src,
           extensionSet: appExtensionSet,
           selectable: false));
       buf.clear();
+      lastWasText = true;
     }
   }
+
+  // Text is cut into one piece per subsection, and a long run of paragraphs
+  // into pieces of about [_run] lines. The reader lays out only the pieces on
+  // screen, and that is worth nothing if a chapter is one piece: plain text
+  // used to collect until a table or a code block, so an appendix of word
+  // entries - Appendix M is 138 KB - was a single widget laid out and painted
+  // whole, which made it slow to open and stutter on every scroll.
+  const run = 40;
+  bool startsParagraph(String line) =>
+      line.isNotEmpty &&
+      !line.startsWith(RegExp(r'\s')) &&
+      !RegExp(r'^([-*+]\s|\d+[.)]\s|>|\|)').hasMatch(line);
 
   final lines = src.split('\n');
   var i = 0;
   while (i < lines.length) {
     final trimmed = lines[i].trimLeft();
+    if (RegExp(r'^#{1,6}\s').hasMatch(trimmed) ||
+        (buf.length >= run &&
+            buf.last.trim().isEmpty &&
+            startsParagraph(lines[i]))) {
+      flush();
+    }
     // target subsection heading → flush and drop a keyed marker to scroll to
     if (!anchored && anchorRe != null && anchorRe.hasMatch(trimmed)) {
       flush();
@@ -134,12 +158,14 @@ List<Widget> buildMarkdownBlocks(BuildContext context, String src,
         try {
           final data = json.decode(code.join('\n')) as Map<String, dynamic>;
           out.add(ConjBox(data: data));
+          lastWasText = false;
           continue;
         } catch (_) {
           // fall through and show it as a code block
         }
       }
       out.add(_CodeBlock(text: code.join('\n'), scheme: scheme));
+      lastWasText = false;
       continue;
     }
     final next = i + 1 < lines.length ? lines[i + 1] : '';
@@ -158,6 +184,7 @@ List<Widget> buildMarkdownBlocks(BuildContext context, String src,
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: _MdTable(rows: _parseTable(block), scheme: scheme),
       ));
+      lastWasText = false;
     } else {
       buf.add(lines[i]);
       i++;
@@ -621,14 +648,13 @@ class HScrollState extends State<HScroll> {
 /// (full title + level + chapter), the markdown body (adaptive tables +
 /// full-width code blocks + justified prose) and optional trailing widgets
 /// (e.g. the practice cards), all in one smooth vertical scroll.
-class ReadingView extends StatelessWidget {
+class ReadingView extends StatefulWidget {
   final String title;
   final String levelName; // '' → no level chip (guides)
   final String meta; // already-localized "Lesson 5 · Chapter 33"
   final String markdown;
   final List<Widget> trailing;
   final String? anchor; // subsection number to scroll to (e.g. "15.1")
-  final Key? anchorKey;
   const ReadingView({
     super.key,
     required this.title,
@@ -637,64 +663,155 @@ class ReadingView extends StatelessWidget {
     required this.markdown,
     this.trailing = const [],
     this.anchor,
-    this.anchorKey,
   });
 
   @override
+  State<ReadingView> createState() => _ReadingViewState();
+}
+
+/// A chapter, a guide or a lesson's text, as a list that lays out only the
+/// pieces on screen (buildMarkdownBlocks cuts the text into one piece per
+/// subsection). The whole text in one column was laid out and painted in full
+/// on every frame: a long appendix took seconds to open and stuttered as it
+/// scrolled.
+///
+/// A long text still takes a moment, so it opens on a spinner and is built
+/// once it is on screen - after the page has slid in, when it is a new route,
+/// so the slide is not the frame it is built on. A short one shows at once,
+/// where a spinner would only flash.
+class _ReadingViewState extends State<ReadingView> {
+  static const _heavy = 30000; // characters; below this the build is a blink
+  final _scroll = ScrollController();
+  final _anchorKey = GlobalKey();
+  bool _ready = false;
+  int _anchorIndex = -1; // where the anchor sits in the list, once built
+  int _count = 0;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_ready) return;
+    if (widget.markdown.length <= _heavy) {
+      _ready = true;
+      _seekAnchorSoon();
+      return;
+    }
+    final opening = ModalRoute.of(context)?.animation;
+    if (opening == null || opening.isCompleted) {
+      _showSoon();
+      return;
+    }
+    void whenOpen(AnimationStatus status) {
+      if (status == AnimationStatus.completed) {
+        opening.removeStatusListener(whenOpen);
+        _showSoon();
+      }
+    }
+
+    opening.addStatusListener(whenOpen);
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _showSoon() => WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        setState(() => _ready = true);
+        _seekAnchorSoon();
+      });
+
+  void _seekAnchorSoon() {
+    if (widget.anchor == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _seek(0));
+  }
+
+  /// Scrolls to the subsection the reader came for. The list builds only what
+  /// is near the screen, so the subsection is usually not built yet: jump to
+  /// where it should be by its place in the list, look again on the next
+  /// frame - each jump lays out more of the text and sharpens the estimate -
+  /// and once it exists, bring it into view exactly.
+  void _seek(int attempt) {
+    if (!mounted || _anchorIndex < 0) return;
+    final ctx = _anchorKey.currentContext;
+    if (ctx != null) {
+      Scrollable.ensureVisible(ctx,
+          duration: const Duration(milliseconds: 350), alignment: 0.02);
+      return;
+    }
+    if (attempt > 12 || !_scroll.hasClients) return;
+    final p = _scroll.position;
+    final total = p.maxScrollExtent + p.viewportDimension;
+    final at = total * _anchorIndex / _count - p.viewportDimension * 0.3;
+    _scroll.jumpTo(at.clamp(0.0, p.maxScrollExtent));
+    WidgetsBinding.instance.addPostFrameCallback((_) => _seek(attempt + 1));
+  }
+
+  @override
   Widget build(BuildContext context) {
+    if (!_ready) return const Center(child: CircularProgressIndicator());
     final scheme = Theme.of(context).colorScheme;
     // keep the last lines clear of the Android system nav bar (3 buttons)
     final bottomInset = MediaQuery.of(context).padding.bottom;
-    return Scrollbar(
-      // ignore notifications bubbling up from inner horizontal scrolls so the
-      // vertical scroll never jumps when a table/code block is swiped
-      notificationPredicate: (n) => n.depth == 0,
-      child: SingleChildScrollView(
-        primary: true,
-        padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + bottomInset),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(title,
+    final items = <Widget>[
+      Text(widget.title,
+          style: Theme.of(context)
+              .textTheme
+              .headlineSmall
+              ?.copyWith(fontWeight: FontWeight.bold)),
+      const SizedBox(height: 8),
+      Wrap(
+        spacing: 8,
+        runSpacing: 6,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          if (widget.levelName.isNotEmpty)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: scheme.primaryContainer,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Text(widget.levelName,
+                  style: TextStyle(
+                      color: scheme.onPrimaryContainer,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 12)),
+            ),
+          if (widget.meta.isNotEmpty)
+            Text(widget.meta,
                 style: Theme.of(context)
                     .textTheme
-                    .headlineSmall
-                    ?.copyWith(fontWeight: FontWeight.bold)),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 6,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                if (levelName.isNotEmpty)
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: scheme.primaryContainer,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(levelName,
-                        style: TextStyle(
-                            color: scheme.onPrimaryContainer,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 12)),
-                  ),
-                if (meta.isNotEmpty)
-                  Text(meta,
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodyMedium
-                          ?.copyWith(color: scheme.primary)),
-              ],
-            ),
-            const SizedBox(height: 14),
-            const Divider(height: 1),
-            const SizedBox(height: 14),
-            ...buildMarkdownBlocks(context, markdown,
-                anchor: anchor, anchorKey: anchorKey),
-            ...trailing,
-          ],
+                    .bodyMedium
+                    ?.copyWith(color: scheme.primary)),
+        ],
+      ),
+      const SizedBox(height: 14),
+      const Divider(height: 1),
+      const SizedBox(height: 14),
+      ...buildMarkdownBlocks(context, widget.markdown,
+          anchor: widget.anchor, anchorKey: _anchorKey),
+      // what follows the text - a lesson's practice buttons - is pressed,
+      // not read
+      for (final w in widget.trailing) NotCopyable(child: w),
+    ];
+    _count = items.length;
+    _anchorIndex = items.indexWhere((w) => w.key == _anchorKey);
+    // the text can be selected and copied (Copyable): this is the screen it
+    // is read on
+    return Copyable(
+      child: Scrollbar(
+        controller: _scroll,
+        // ignore notifications bubbling up from inner horizontal scrolls so
+        // the vertical scroll never jumps when a table/code block is swiped
+        notificationPredicate: (n) => n.depth == 0,
+        child: ListView.builder(
+          controller: _scroll,
+          padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + bottomInset),
+          itemCount: items.length,
+          itemBuilder: (_, i) => items[i],
         ),
       ),
     );

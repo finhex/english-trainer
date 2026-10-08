@@ -8,7 +8,6 @@ import '../progress_store.dart';
 import '../strings.dart';
 import 'lesson_detail_screen.dart';
 import 'practice_screen.dart';
-import '../widgets/selectable_page.dart';
 
 /// What to do with a lesson — read the explanation, or run one of its
 /// practices. A full screen rather than a sheet, so each choice gets room for
@@ -29,8 +28,7 @@ class LessonHomeScreen extends StatelessWidget {
         .where((p) => lesson.itemsOfType(p.type).isNotEmpty)
         .toList();
 
-    return SelectablePage(
-        child: Scaffold(
+    return Scaffold(
       appBar: AppBar(
         toolbarHeight: 68,
         title: Column(
@@ -73,7 +71,7 @@ class LessonHomeScreen extends StatelessWidget {
             ),
         ],
       ),
-    ));
+    );
   }
 }
 

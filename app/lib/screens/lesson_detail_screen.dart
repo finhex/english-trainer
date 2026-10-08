@@ -10,7 +10,7 @@ import '../models.dart';
 import '../progress_store.dart';
 import '../strings.dart';
 import 'practice_screen.dart';
-import '../widgets/selectable_page.dart';
+import '../widgets/copyable.dart';
 
 /// Grammar explanation (always readable) + the lesson's practices. Which
 /// practices exist, their labels/icons/order and target numbers all come from
@@ -43,8 +43,7 @@ class LessonDetailScreen extends StatelessWidget {
             .toList()
         : const <PracticeConfig>[];
 
-    return SelectablePage(
-        child: Scaffold(
+    return Scaffold(
       appBar: AppBar(
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -107,7 +106,7 @@ class LessonDetailScreen extends StatelessWidget {
                 ],
               ],
             ),
-    ));
+    );
   }
 }
 
@@ -211,7 +210,10 @@ class _CourseHtmlState extends State<_CourseHtml> {
           padding: EdgeInsets.fromLTRB(gutter, 8, gutter, gutter + bottomInset),
           child: Card(
             margin: EdgeInsets.zero,
-            child: Scrollbar(
+            // the lesson's text can be selected and copied; its practice
+            // cards below are pressed, not read (NotCopyable)
+            child: Copyable(
+                child: Scrollbar(
               controller: _scroll,
               thumbVisibility: true,
               child: SingleChildScrollView(
@@ -234,13 +236,16 @@ class _CourseHtmlState extends State<_CourseHtml> {
                       const SizedBox(height: 20),
                       const Divider(height: 1),
                       const SizedBox(height: 12),
-                      Padding(
-                        padding: const EdgeInsets.only(left: 4, bottom: 8),
-                        child: Text(tr(lang, 'practice'),
-                            style: theme.textTheme.titleMedium),
+                      NotCopyable(
+                        child: Padding(
+                          padding: const EdgeInsets.only(left: 4, bottom: 8),
+                          child: Text(tr(lang, 'practice'),
+                              style: theme.textTheme.titleMedium),
+                        ),
                       ),
                       for (final p in practices)
-                        Card(
+                        NotCopyable(
+                            child: Card(
                           margin: const EdgeInsets.symmetric(vertical: 4),
                           child: ListTile(
                             leading: Icon(iconFor(p.icon),
@@ -260,12 +265,12 @@ class _CourseHtmlState extends State<_CourseHtml> {
                                   lessonId: lesson.id, type: p.type),
                             )),
                           ),
-                        ),
+                        )),
                     ],
                   ],
                 ),
               ),
-            ),
+            )),
           ),
         ),
       ),

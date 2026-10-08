@@ -84,11 +84,11 @@ class EnglishTrainerApp extends StatelessWidget {
           theme: buildAppTheme(Brightness.light),
           darkTheme: buildAppTheme(Brightness.dark),
           themeMode: context.watch<ThemeStore>().mode,
-          // apply the chosen text-size mode to the whole app. Selectable text
-          // is per screen, in SelectablePage (lib/widgets/selectable_page.dart),
-          // and not one SelectionArea here around the Navigator: the page a
-          // route covers stays mounted, and one selection across both reaches
-          // for the text underneath instead of the text in front of you.
+          // apply the chosen text-size mode to the whole app. Copying is not
+          // set up here for the whole app but around the text that is read
+          // (lib/widgets/copyable.dart): one selection over every screen
+          // reached for the page underneath a pushed one, and selected the
+          // labels of lists and buttons, which nobody wants to copy.
           builder: (context, child) {
             final scale = context.watch<TextScaleStore>().scale;
             return MediaQuery(

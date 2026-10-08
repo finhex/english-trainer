@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../cambridge_text.dart' show cleanText;
 import '../diki_text.dart';
 import '../strings.dart';
+import 'copyable.dart';
 
 /// Everything the diki.pl data has for one word, laid out as diki lays it
 /// out: English → Polish (and, for some words, Polish → English), each with
@@ -96,19 +97,28 @@ class _DikiEntryState extends State<DikiEntry> {
 }
 
 List<String> _strs(dynamic v) => v is List
-    ? [for (final x in v) if (x is String) x]
+    ? [
+        for (final x in v)
+          if (x is String) x
+      ]
     : v is String
         ? [v]
         : const [];
 
 List<Map<String, dynamic>> _maps(dynamic v) => v is List
-    ? [for (final x in v) if (x is Map) x.cast<String, dynamic>()]
+    ? [
+        for (final x in v)
+          if (x is Map) x.cast<String, dynamic>()
+      ]
     : const [];
 
 /// [_maps] without the repeats the source sometimes has.
 List<Map<String, dynamic>> _unique(dynamic v) {
   final seen = <String>{};
-  return [for (final m in _maps(v)) if (seen.add(jsonEncode(m))) m];
+  return [
+    for (final m in _maps(v))
+      if (seen.add(jsonEncode(m))) m
+  ];
 }
 
 class _Section extends StatelessWidget {
@@ -144,8 +154,13 @@ class _Section extends StatelessWidget {
           p.fold('diki_similar', similar.length,
               () => [for (final r in similar) p.phrase(r)]),
         if (seeAlso.isNotEmpty)
-          p.fold('diki_see_also', seeAlso.length,
-              () => [for (final r in seeAlso) p.pair(r['phrase'], r['translation'])]),
+          p.fold(
+              'diki_see_also',
+              seeAlso.length,
+              () => [
+                    for (final r in seeAlso)
+                      p.pair(r['phrase'], r['translation'])
+                  ]),
       ],
     );
   }
@@ -168,8 +183,7 @@ class _Parts {
       );
 
   /// A folded list, built only when it is opened.
-  Widget fold(String key, int count, List<Widget> Function() build) =>
-      _Fold(
+  Widget fold(String key, int count, List<Widget> Function() build) => _Fold(
         title: '${tr(lang, key)} ($count)',
         initiallyOpen: entry.expandAll,
         build: build,
@@ -345,7 +359,8 @@ class _Parts {
         children.add(Padding(
           padding: const EdgeInsets.only(top: 6),
           child: Text(group,
-              style: TextStyle(color: scheme.primary, fontWeight: FontWeight.bold)),
+              style: TextStyle(
+                  color: scheme.primary, fontWeight: FontWeight.bold)),
         ));
       }
       children.add(Padding(
@@ -357,7 +372,8 @@ class _Parts {
               Text(t['tense'] as String,
                   style: TextStyle(color: hint, fontStyle: FontStyle.italic)),
             for (final row in (t['forms'] as List?) ?? const [])
-              Text(_strs(row).join(' '), style: const TextStyle(fontSize: 14.5)),
+              Text(_strs(row).join(' '),
+                  style: const TextStyle(fontSize: 14.5)),
           ],
         ),
       ));
@@ -506,11 +522,13 @@ class _Parts {
               fontSize: 13,
               color: open ? scheme.onPrimaryContainer : scheme.onSurface)),
     );
+    // a word that opens its own page is pressed, not selected
     return open
-        ? InkWell(
-            borderRadius: BorderRadius.circular(12),
-            onTap: () => entry.onOpenWord!(w),
-            child: chip)
+        ? NotCopyable(
+            child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () => entry.onOpenWord!(w),
+                child: chip))
         : chip;
   }
 
@@ -618,7 +636,8 @@ class _Parts {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (g['pos'] is String) posTitle(g['pos'] as String),
-          for (final i in _unique(g['items'])) pair(i['phrase'], i['translation']),
+          for (final i in _unique(g['items']))
+            pair(i['phrase'], i['translation']),
         ],
       );
 
@@ -693,14 +712,18 @@ class _Parts {
             Text(dikiStrength(lang, m['strength'] as String),
                 style: TextStyle(color: hint, fontSize: 12.5)),
           if (sentences.isNotEmpty)
-            fold('diki_sentences', sentences.length, () => [
-                  for (final s in sentences) example({'en': s}),
-                ]),
+            fold(
+                'diki_sentences',
+                sentences.length,
+                () => [
+                      for (final s in sentences) example({'en': s}),
+                    ]),
           if (_maps(m['similar']).isNotEmpty) ...[
             label('diki_similar_collocations'),
             Wrap(spacing: 6, runSpacing: 4, children: [
               for (final s in {
-                for (final x in _maps(m['similar'])) (x['phrase'] as String?) ?? ''
+                for (final x in _maps(m['similar']))
+                  (x['phrase'] as String?) ?? ''
               })
                 _wordChip(s),
             ]),

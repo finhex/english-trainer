@@ -13,7 +13,7 @@ import '../widgets/cambridge_entry.dart';
 import '../widgets/diki_entry.dart';
 import '../widgets/wooordhunt_entry.dart';
 import '../widgets/yadictionary_entry.dart';
-import '../widgets/selectable_page.dart';
+import '../widgets/copyable.dart';
 
 /// FreeDict's Wiktionary data names parts of speech in shorthand; the page
 /// shows them in full.
@@ -184,8 +184,7 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
       byPos.putIfAbsent(s.pos, () => []).add(s);
     }
 
-    return SelectablePage(
-        child: Scaffold(
+    return Scaffold(
       appBar: AppBar(
         title: Text(isRandom ? tr(lang, 'random_word') : w.word),
         actions: [
@@ -204,7 +203,8 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
             ),
         ],
       ),
-      body: ListView(
+      body: Copyable(
+          child: ListView(
         controller: _scroll,
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
         children: [
@@ -269,8 +269,11 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
             for (final entry in w.ruByPos.entries)
               Padding(
                 padding: const EdgeInsets.only(bottom: 2),
-                child: RichText(
-                  text: TextSpan(
+                // Text.rich, not RichText: a bare RichText takes no part in a
+                // selection, so this one line - the Russian translations -
+                // was the only text on the page that could not be copied
+                child: Text.rich(
+                  TextSpan(
                     style: Theme.of(context).textTheme.titleMedium,
                     children: [
                       TextSpan(
@@ -290,7 +293,8 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
               ),
           ],
           const SizedBox(height: 8),
-          Wrap(
+          NotCopyable(
+              child: Wrap(
             spacing: 8,
             children: [
               Chip(label: Text(w.levelName)),
@@ -303,7 +307,7 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
                   side: BorderSide.none,
                 ),
             ],
-          ),
+          )),
           const SizedBox(height: 16),
 
           // irregular verb forms (V1 · V2 · V3), when the word is one
@@ -450,7 +454,8 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
                   padding: const EdgeInsets.only(bottom: 14),
                   // chips that wrap, not a segmented bar: six dictionaries
                   // do not fit across a phone
-                  child: Wrap(
+                  child: NotCopyable(
+                      child: Wrap(
                     crossAxisAlignment: WrapCrossAlignment.center,
                     spacing: 6,
                     runSpacing: 6,
@@ -470,7 +475,7 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
                           }),
                         ),
                     ],
-                  ),
+                  )),
                 );
 
                 Widget note(String text) => Padding(
@@ -502,12 +507,13 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
                     children: [
                       chooser,
                       note(tr(lang, 'dictionary_failed')),
-                      OutlinedButton.icon(
+                      NotCopyable(
+                          child: OutlinedButton.icon(
                         icon: const Icon(Icons.refresh),
                         label: Text(tr(lang, 'retry')),
                         onPressed: () =>
                             setState(() => _dictionaries.remove(w.word)),
-                      ),
+                      )),
                     ],
                   );
                 }
@@ -638,7 +644,7 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
                 );
               }),
         ],
-      ),
+      )),
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(12),
@@ -672,7 +678,7 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
           ),
         ),
       ),
-    ));
+    );
   }
 }
 

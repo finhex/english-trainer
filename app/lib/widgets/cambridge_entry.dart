@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../cambridge_text.dart';
 import '../strings.dart';
+import 'copyable.dart';
 
 /// The dictionaries in the Cambridge data, by its codes. The tab they sit
 /// under already says Cambridge, so the names do not repeat it.
@@ -139,20 +140,29 @@ class _CambridgeEntryState extends State<CambridgeEntry> {
 }
 
 List<String> _strs(dynamic v) => v is List
-    ? [for (final x in v) if (x is String) x]
+    ? [
+        for (final x in v)
+          if (x is String) x
+      ]
     : v is String
         ? [v]
         : const [];
 
 List<Map<String, dynamic>> _maps(dynamic v) => v is List
-    ? [for (final x in v) if (x is Map) x.cast<String, dynamic>()]
+    ? [
+        for (final x in v)
+          if (x is Map) x.cast<String, dynamic>()
+      ]
     : const [];
 
 /// [_maps] with the repeats left out: the source sometimes gives the same
 /// definition twice in a row.
 List<Map<String, dynamic>> _unique(dynamic v) {
   final seen = <String>{};
-  return [for (final m in _maps(v)) if (seen.add(jsonEncode(m))) m];
+  return [
+    for (final m in _maps(v))
+      if (seen.add(jsonEncode(m))) m
+  ];
 }
 
 /// The examples a sense's definitions already show, so its "more examples"
@@ -241,8 +251,7 @@ class _Entry extends StatelessWidget {
           if (data['grammar'] is String)
             parts.line(grammarText(entry.lang, data['grammar'] as String)),
           if (data['inflections'] is String)
-            parts.line(
-                '${tr(entry.lang, 'cam_forms')}: '
+            parts.line('${tr(entry.lang, 'cam_forms')}: '
                 '${inflectionText(data['inflections'] as String)}'),
           for (final v in _strs(data['variants'])) parts.line(variantText(v)),
           // Cambridge marks a word's weak forms - "be" said /bi/ in "I'll be
@@ -258,7 +267,9 @@ class _Entry extends StatelessWidget {
               children: [
                 parts.tags(
                     labels: weak
-                        ? _strs(data['labels']).where((l) => l != 'weak').toList()
+                        ? _strs(data['labels'])
+                            .where((l) => l != 'weak')
+                            .toList()
                         : data['labels'],
                     domains: data['domains']),
                 parts.pronunciations(data['pronunciations'], weak: weak),
@@ -508,7 +519,10 @@ class _Parts {
   Widget crossReferences(dynamic v) {
     // a reference whose words the source lost ("Compare" and nothing) is
     // left out
-    final refs = [for (final r in _maps(v)) if (_strs(r['words']).isNotEmpty) r];
+    final refs = [
+      for (final r in _maps(v))
+        if (_strs(r['words']).isNotEmpty) r
+    ];
     if (refs.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(left: 18, top: 6),
@@ -550,11 +564,13 @@ class _Parts {
               fontSize: 13,
               color: open ? scheme.onPrimaryContainer : scheme.onSurface)),
     );
+    // a word that opens its own page is pressed, not selected
     return open
-        ? InkWell(
-            borderRadius: BorderRadius.circular(12),
-            onTap: () => entry.onOpenWord!(w),
-            child: chip)
+        ? NotCopyable(
+            child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () => entry.onOpenWord!(w),
+                child: chip))
         : chip;
   }
 
@@ -565,12 +581,15 @@ class _Parts {
       if (cefr is String)
         _tag(cefrText(cefr), scheme.primary, scheme.onPrimary, bold: true),
       if (grammar is String)
-        _tag(grammarText(entry.lang, grammar), scheme.surfaceContainerHighest, scheme.onSurface),
+        _tag(grammarText(entry.lang, grammar), scheme.surfaceContainerHighest,
+            scheme.onSurface),
       for (final l in _strs(labels).where((l) => !danglingLabel(l)).toSet())
-        _tag(labelText(entry.lang, l), scheme.secondaryContainer, scheme.onSecondaryContainer,
+        _tag(labelText(entry.lang, l), scheme.secondaryContainer,
+            scheme.onSecondaryContainer,
             italic: true),
       for (final d in _strs(domains).toSet())
-        _tag(domainText(d), scheme.tertiaryContainer, scheme.onTertiaryContainer),
+        _tag(domainText(d), scheme.tertiaryContainer,
+            scheme.onTertiaryContainer),
     ];
     if (items.isEmpty) return const SizedBox.shrink();
     return Padding(

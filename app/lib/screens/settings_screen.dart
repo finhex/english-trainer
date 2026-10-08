@@ -7,7 +7,6 @@ import '../strings.dart';
 import '../text_scale_store.dart';
 import '../theme_store.dart';
 import '../words_store.dart';
-import '../widgets/selectable_page.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -100,8 +99,7 @@ class SettingsScreen extends StatelessWidget {
     final themeStore = context.watch<ThemeStore>();
     final lang = locale.lang;
 
-    return SelectablePage(
-        child: Scaffold(
+    return Scaffold(
       appBar: AppBar(title: Text(tr(lang, 'nav_settings'))),
       body: ListView(
         children: [
@@ -249,6 +247,6 @@ class SettingsScreen extends StatelessWidget {
           ),
         ],
       ),
-    ));
+    );
   }
 }
