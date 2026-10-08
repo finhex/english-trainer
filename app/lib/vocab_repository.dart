@@ -11,13 +11,22 @@ class VocabRepository {
   final Map<String, String> definitionRu; // english definition -> russian
   final Map<String, Map<String, String>> ipa; // word -> {uk, us} IPA
   final Map<String, List<String>> irregular; // base verb -> [v1, v2, v3]
-  final Map<String, dynamic> full; // word -> rich entry (ipa/forms/etymology/senses)
+  final Map<String, dynamic>
+      full; // word -> rich entry (ipa/forms/etymology/senses)
   final List<String> top3000; // the ~3000 most frequent words (freq order)
   final Map<String, List<String>> pairings; // word -> common collocations
   final Map<String, List<String>> freedictRu; // word -> ALL FreeDict Russian
-  VocabRepository(this.words, this.levelNames, this.exampleRu,
-      this.definitionRu, this.ipa, this.irregular, this.full, this.top3000,
-      this.pairings, this.freedictRu);
+  VocabRepository(
+      this.words,
+      this.levelNames,
+      this.exampleRu,
+      this.definitionRu,
+      this.ipa,
+      this.irregular,
+      this.full,
+      this.top3000,
+      this.pairings,
+      this.freedictRu);
 
   /// Frequency-ranked common collocations for a word (e.g. spot -> "parking
   /// spot", "sweet spot"), empty if none.
@@ -54,9 +63,8 @@ class VocabRepository {
         if (o != null) m['ru'] = o;
       }
     }
-    final words = wlist
-        .map((e) => Word.fromJson(e as Map<String, dynamic>))
-        .toList();
+    final words =
+        wlist.map((e) => Word.fromJson(e as Map<String, dynamic>)).toList();
     final names = <int, String>{};
     for (final w in words) {
       names[w.level] = w.levelName;
@@ -67,16 +75,14 @@ class VocabRepository {
     var ipa = <String, Map<String, String>>{};
     try {
       final raw = await rootBundle.loadString('assets/ipa.json');
-      ipa = (json.decode(raw) as Map<String, dynamic>).map((k, v) => MapEntry(
-          k,
-          (v as Map<String, dynamic>)
-              .map((a, b) => MapEntry(a, b as String))));
+      ipa = (json.decode(raw) as Map<String, dynamic>).map((k, v) => MapEntry(k,
+          (v as Map<String, dynamic>).map((a, b) => MapEntry(a, b as String))));
     } catch (_) {}
     var irregular = <String, List<String>>{};
     try {
       final raw = await rootBundle.loadString('assets/irregular_verbs.json');
-      irregular = (json.decode(raw) as Map<String, dynamic>).map(
-          (k, v) => MapEntry(k, (v as List).cast<String>()));
+      irregular = (json.decode(raw) as Map<String, dynamic>)
+          .map((k, v) => MapEntry(k, (v as List).cast<String>()));
     } catch (_) {}
     var full = <String, dynamic>{};
     try {
@@ -130,9 +136,16 @@ class VocabRepository {
   List<String>? irregularForms(String word) => irregular[word];
 
   late final Map<String, Word> _byWord = {for (final w in words) w.word: w};
+  // A dictionary writes a related word in whatever case its entry uses, and
+  // the word list keeps the case the headword is written in ("London", "APB"),
+  // so the two miss each other and the word is shown as a plain word with no
+  // page behind it. Exact first, then case-blind.
+  late final Map<String, Word> _byLower = {
+    for (final w in words.reversed) w.word.toLowerCase(): w
+  };
 
   /// The app's entry for [word], or null when the word list does not have it.
-  Word? wordNamed(String word) => _byWord[word];
+  Word? wordNamed(String word) => _byWord[word] ?? _byLower[word.toLowerCase()];
 
   List<int> get levels => levelNames.keys.toList()..sort();
 

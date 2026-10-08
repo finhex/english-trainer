@@ -108,7 +108,7 @@ On a Windows PC with Visual Studio: `flutter build windows --release`, output in
 ```bash
 cd ~/Documents/Claude/_git-backups/apps/words/app
 flutter analyze              # should say "No issues found!"
-flutter test                 # 74 tests, about 3 minutes
+flutter test                 # 78 tests, about 3 minutes
 CAMBRIDGE_ALL=1 DIKI_ALL=1 flutter test test/cambridge_entry_test.dart test/diki_entry_test.dart
 WOOORDHUNT_ALL=1 YADICTIONARY_ALL=1 flutter test test/wooordhunt_entry_test.dart test/yadictionary_entry_test.dart
 flutter doctor               # environment health
@@ -143,7 +143,7 @@ docstring explains itself. Scripts that say *report* change nothing without
 ### 5a. The book was edited
 
 The book lives in Obsidian:
-`/run/media/konako/Data Disk/Docs/Obsidian/Project Write/Project Write/English Sentences Structure/english_grammar_phonetics_book_v6.md`
+`/run/media/konako/Data Disk/Docs/Obsidian/Project Write/English Sentences Structure/english_grammar_phonetics_book_v6.md`
 and `…_v6_RU.md`.
 
 ```bash
@@ -151,9 +151,18 @@ python3 content_pipeline/refresh_book.py --dry-run   # what would change
 python3 content_pipeline/refresh_book.py
 ```
 
-It updates chapter titles, text and Part names in both languages, and adds new
-chapters, touching nothing else. A new appendix needs an id in its `APP_ID` map,
-because ids 912-943 belong to the course.
+It updates chapter titles, text and Part names in both languages, follows a
+chapter that changed Part, and adds new chapters and appendices as reference
+chapters of their Part, touching nothing else. A new appendix needs an id in
+its `APP_ID` map, because ids 912-943 belong to the course: Appendix L is 944,
+M-O are 945-947, and the next one takes 948.
+
+A chapter the book *renumbers* keeps the id of its number, so the chapter that
+had that number is rewritten in place — when Part XXXVII arrived, chapter 310
+stopped being the Afterword and became *Get*, and the Afterword came back as
+322. Nothing in the app is keyed on a book chapter's id (they carry no
+practice), so that costs nothing, but check `--dry-run` for a title that
+changes where you did not expect one.
 
 ### 5b. Course corrections
 

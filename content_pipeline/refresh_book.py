@@ -22,7 +22,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from extract import (chapter_num, clean_example_line, inline_examples,  # noqa: E402
                      parse_ru, split_chapters)
 
-BOOK = Path("/run/media/konako/Data Disk/Docs/Obsidian/Project Write/Project Write"
+BOOK = Path("/run/media/konako/Data Disk/Docs/Obsidian/Project Write"
             "/English Sentences Structure")
 EN = BOOK / "english_grammar_phonetics_book_v6.md"
 RU = BOOK / "english_grammar_phonetics_book_v6_RU.md"
@@ -35,7 +35,12 @@ BOOK_SECTIONS = ("grammar", "other")
 # saved under those ids, so they cannot move. An appendix added since takes
 # the next free id instead. Keep this map: without it a re-run would add the
 # appendix again.
-APP_ID = {912: 944}  # Appendix L. Glossary of Terms
+APP_ID = {
+    912: 944,  # Appendix L. Glossary of Terms
+    913: 945,  # Appendix M. Words With Many Meanings, One by One
+    914: 946,  # Appendix N. Everyday Phrases and How to Answer Them
+    915: 947,  # Appendix O. Word Patterns A-Z
+}
 
 
 def examples(body):
@@ -75,10 +80,19 @@ def main():
         if cn not in book:
             print(f"  ! chapter {cn} is in the app but no longer in the book - left as is")
             continue
-        _, title, body = book[cn]
+        part, title, body = book[cn]
         title_ru, body_ru = ru[cn]
         fields = {"title": title, "titleRu": title_ru,
                   "grammarMd": body, "grammarMdRu": body_ru}
+        # A chapter can change Part: the book made room for Part XXXVII, so
+        # 310 stopped being the Afterword and became "Get". Without this the
+        # Book tab would file it under the Part it used to be in. A reference
+        # chapter shows its Part as its level name, so that follows too; a
+        # practice chapter's level name is its CEFR level and stays.
+        if cn < 900 and lesson.get("part") != part:
+            fields["part"] = part
+            if lesson.get("level") == 0 and lesson.get("levelName") == lesson.get("part"):
+                fields["levelName"] = part
         diff = [k for k, v in fields.items() if lesson.get(k) != v]
         if diff:
             changed.append((cn, diff, len(lesson.get("grammarMd", "")), len(body)))
@@ -91,22 +105,27 @@ def main():
         if taken:
             sys.exit(f"chapter {cn} ({title}) would take the id of "
                      f"{taken['title']!r}; give it a free one in APP_ID")
-        if cn < 900:
-            # a new grammar chapter needs a level and a place in the
-            # beginner-to-advanced order; that is a decision, not a refresh
-            print(f"  ! new chapter {cn} ({title}) needs placing by hand - skipped")
-            continue
         title_ru, body_ru = ru[cn]
         others = [l for l in lessons if l.get("section") == "other"]
-        after = max(others, key=lambda l: l["id"])
+        # A chapter joins the book as a reference chapter of its own Part, the
+        # way the Parts that carry no practice already sit there (XXXV, XXXVI).
+        # The Book tab orders by id and groups by Part, so that is all it
+        # needs; "level" places a chapter in the beginner-to-advanced PRACTICE
+        # list, and a chapter the book gained has no practice to place.
+        where = "APPENDICES" if cn >= 900 else part
         entry = {
             "id": cn, "ord": max(l["ord"] for l in others) + 1,
-            "part": "APPENDICES", "title": title, "titleRu": title_ru,
+            "part": where, "title": title, "titleRu": title_ru,
             "grammarMd": body, "grammarMdRu": body_ru,
             "uniqueSentences": examples(body),
-            "level": 0, "levelName": "APPENDICES",
+            "level": 0, "levelName": where,
             "section": "other", "practices": {},
         }
+        # next to the chapter it follows in the book, so the file reads in
+        # book order even though the app sorts for itself
+        before = [l for l in lessons if l.get("section") in BOOK_SECTIONS
+                  and l["id"] < cn]
+        after = max(before, key=lambda l: l["id"]) if before else others[-1]
         lessons.insert(lessons.index(after) + 1, entry)
         added.append((cn, title))
 

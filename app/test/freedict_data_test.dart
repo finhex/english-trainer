@@ -11,12 +11,13 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   final full = jsonDecode(File('assets/word_full.json').readAsStringSync())
       as Map<String, dynamic>;
-  final mixed = RegExp(r'[^\s\-]*(?:[А-Яа-яЁё][A-Za-z]|[A-Za-z][А-Яа-яЁё])[^\s\-]*');
+  final mixed =
+      RegExp(r'[^\s\-]*(?:[А-Яа-яЁё][A-Za-z]|[A-Za-z][А-Яа-яЁё])[^\s\-]*');
 
   test('every word of the list has a FreeDict entry where Wiktionary has one',
       () {
     final words = (jsonDecode(File('assets/words.json').readAsStringSync())
-            as Map)['words'] as List;
+        as Map)['words'] as List;
     expect(words.length, greaterThan(18000));
     expect(full.length, greaterThan(18000));
   });
@@ -29,7 +30,9 @@ void main() {
       if (keys.toSet().length != keys.length) bad.add('$word: repeated sense');
       for (final s in senses) {
         final syn = (s['synonyms'] as List).cast<String>();
-        if (syn.toSet().length != syn.length) bad.add('$word: repeated synonym');
+        if (syn.toSet().length != syn.length) {
+          bad.add('$word: repeated synonym');
+        }
       }
     });
     expect(bad, isEmpty, reason: bad.take(20).join('\n'));

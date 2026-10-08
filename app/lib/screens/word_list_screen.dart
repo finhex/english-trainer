@@ -55,9 +55,14 @@ class _WordListScreenState extends State<WordListScreen> {
     };
     if (_query.isNotEmpty) {
       final q = _query.toLowerCase();
+      // The headword keeps the case the dictionary writes it in - "London",
+      // "APB", "Celsius" - so it is lowered here too. Comparing it as written
+      // hid all 78 capitalised words from every search, whichever case was
+      // typed, and made an upper-case query find nothing at all.
+      String head(Word w) => w.word.toLowerCase();
       words = words
           .where((w) =>
-              w.word.contains(q) ||
+              head(w).contains(q) ||
               w.ru.any((t) => t.toLowerCase().contains(q)))
           .toList();
       // rank matches so the best hit surfaces first, for English *and* Russian
@@ -65,12 +70,12 @@ class _WordListScreenState extends State<WordListScreen> {
       // starts-with > English contains > Russian contains. Without the Russian
       // tiers, searching "время" buried "time" under an alphabetical list.
       int rank(Word w) {
-        if (w.word == q) return 0;
-        if (w.word.startsWith(q)) return 1;
+        if (head(w) == q) return 0;
+        if (head(w).startsWith(q)) return 1;
         final ru = w.ru.map((t) => t.toLowerCase()).toList();
         if (ru.any((t) => t == q)) return 2;
         if (ru.any((t) => t.startsWith(q))) return 3;
-        if (w.word.contains(q)) return 4;
+        if (head(w).contains(q)) return 4;
         return 5; // matched somewhere inside a Russian translation
       }
 

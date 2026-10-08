@@ -50,34 +50,53 @@ void main() {
         ));
         await tester.pumpAndSettle();
 
+        final scrollable =
+            tester.state<ScrollableState>(find.byType(Scrollable).last);
+
         void expectRowsFit() {
           final list = tester.renderObject<RenderSliverMultiBoxAdaptor>(
               find.byWidgetPredicate((w) => w is SliverVariedExtentList,
                   skipOffstage: false));
           var checked = 0;
+          var covered = 0.0;
           list.visitChildren((child) {
             final box = child as RenderBox;
             final need = box.getMaxIntrinsicHeight(box.size.width);
             expect(need, lessThanOrEqualTo(box.size.height + 0.5),
                 reason: 'a row is cut off');
+            covered += box.size.height;
             checked++;
           });
-          expect(checked, greaterThan(5));
+          // the rows laid out fill the screen - the point of measuring them.
+          // Their number is no measure of that: a wrapped Russian title at
+          // x1.6 is 212px tall, so five of them are a full screen where
+          // twenty short English ones would be.
+          expect(checked, greaterThan(0));
+          expect(covered,
+              greaterThanOrEqualTo(scrollable.position.viewportDimension - 1),
+              reason: 'the screen is not filled with rows');
+        }
+
+        /// The end of the list is an estimate until the rows before it have
+        /// been measured, and each jump sharpens it; with 337 chapters it
+        /// takes three. A reader flinging to the end gets the same correction.
+        Future<void> jumpToEnd() async {
+          for (var last = -1.0; last != scrollable.position.maxScrollExtent;) {
+            last = scrollable.position.maxScrollExtent;
+            scrollable.position.jumpTo(last);
+            await tester.pump();
+          }
         }
 
         expectRowsFit();
-        final scrollable =
-            tester.state<ScrollableState>(find.byType(Scrollable).last);
         final max = scrollable.position.maxScrollExtent;
         final sw = Stopwatch()..start();
         scrollable.position.jumpTo(max);
         await tester.pump();
         sw.stop();
-        // the end of the list is estimated until it is reached; go to it again
-        scrollable.position.jumpTo(scrollable.position.maxScrollExtent);
-        await tester.pump();
+        await jumpToEnd();
         expectRowsFit();
-        scrollable.position.jumpTo(max / 2);
+        scrollable.position.jumpTo(scrollable.position.maxScrollExtent / 2);
         await tester.pump();
         expectRowsFit();
         // the jump lays out only what is on screen

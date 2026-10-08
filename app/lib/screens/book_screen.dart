@@ -352,11 +352,48 @@ class _ChapterReaderScreenState extends State<ChapterReaderScreen> {
   String? _anchor; // only for the initial chapter, cleared after use / nav
   final GlobalKey _anchorKey = GlobalKey();
 
+  // A long chapter - Appendix M is 138 KB of Markdown - takes a moment to lay
+  // out, and until it is laid out the tap looks as if it did nothing: the
+  // contents list just sits there. The page opens straight away with a
+  // spinner instead, and the text is built once it is on screen (and, when a
+  // route is opening, once its animation has finished, so the slide in is not
+  // the frame the whole chapter is built on).
+  static const _heavy = 30000; // characters; below this the build is a blink
+  bool _ready = false;
+
   @override
   void initState() {
     super.initState();
     _anchor = widget.anchor;
-    if (_anchor != null) {
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_ready) return;
+    final opening = ModalRoute.of(context)?.animation;
+    if (opening == null || opening.isCompleted) {
+      _buildAfterFrame();
+      return;
+    }
+    void whenOpen(AnimationStatus status) {
+      if (status == AnimationStatus.completed) {
+        opening.removeStatusListener(whenOpen);
+        _buildAfterFrame();
+      }
+    }
+
+    opening.addStatusListener(whenOpen);
+  }
+
+  /// Shows the text on the frame after this one, then scrolls to the
+  /// subsection the reader came for - which can only be found once the text
+  /// it is in exists.
+  void _buildAfterFrame() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      setState(() => _ready = true);
+      if (_anchor == null) return;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         final ctx = _anchorKey.currentContext;
         if (ctx != null) {
@@ -364,7 +401,7 @@ class _ChapterReaderScreenState extends State<ChapterReaderScreen> {
               duration: const Duration(milliseconds: 350), alignment: 0.02);
         }
       });
-    }
+    });
   }
 
   void _go(int delta) {
@@ -373,7 +410,9 @@ class _ChapterReaderScreenState extends State<ChapterReaderScreen> {
       setState(() {
         _i = n;
         _anchor = null; // navigating to a new chapter: start at the top
+        _ready = false; // the next chapter is built the same way
       });
+      _buildAfterFrame();
     }
   }
 
@@ -394,21 +433,24 @@ class _ChapterReaderScreenState extends State<ChapterReaderScreen> {
       appBar: AppBar(
         title: Text(heading, maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
-      body: ReadingView(
-        key: ValueKey(ch.id),
-        title: heading,
-        levelName: ch.levelName == ch.part ? '' : ch.levelName,
-        meta: ch.isAppendix
-            ? ''
-            : '${repo.partName(ch.part, lang)}  ·  '
-                '${tr(lang, 'chapter')} ${ch.id}',
-        markdown: ch.grammarFor(lang),
-        anchor: _anchor,
-        anchorKey: _anchor != null ? _anchorKey : null,
-        // the book chapters keep their own practices (fill the gap, word
-        // types, build the sentence) — they are not listed under Lessons
-        trailing: _chapterPractices(context, ch, lang),
-      ),
+      body: !_ready && ch.grammarFor(lang).length > _heavy
+          ? const Center(child: CircularProgressIndicator())
+          : ReadingView(
+              key: ValueKey(ch.id),
+              title: heading,
+              levelName: ch.levelName == ch.part ? '' : ch.levelName,
+              meta: ch.isAppendix
+                  ? ''
+                  : '${repo.partName(ch.part, lang)}  ·  '
+                      '${tr(lang, 'chapter')} ${ch.id}',
+              markdown: ch.grammarFor(lang),
+              anchor: _anchor,
+              anchorKey: _anchor != null ? _anchorKey : null,
+              // the book chapters keep their own practices (fill the gap,
+              // word types, build the sentence) - they are not listed under
+              // Lessons
+              trailing: _chapterPractices(context, ch, lang),
+            ),
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
