@@ -57,7 +57,7 @@ void main() {
     expect(find.textContaining('Appendix M', findRichText: true), findsWidgets);
   });
 
-  testWidgets('a long chapter shows its first screen, then lays out the rest',
+  testWidgets('a long chapter is laid out behind its spinner, then shown whole',
       (tester) async {
     final stores = await load(tester);
     final book = (stores[0] as ContentRepository).bookOrder;
@@ -73,16 +73,21 @@ void main() {
     expect(pieces, greaterThan(100), reason: 'the text is cut finely');
     int laidOut() =>
         find.byType(MarkdownBody, skipOffstage: false).evaluate().length;
+    final spinner = find.byType(CircularProgressIndicator);
 
     await tester.pumpWidget(app(stores,
         ChapterReaderScreen(chapters: book, index: book.indexOf(heavy))));
-    await tester.pump(); // the first frame with text
-    // the first screen at once - not the whole appendix on that frame
-    expect(laidOut(), greaterThan(0));
-    expect(laidOut(), lessThan(pieces ~/ 5));
-    // and the rest behind it, until the list knows how long it is
-    await tester.pumpAndSettle();
-    expect(laidOut(), pieces);
+    // frame by frame: the spinner stays until the text is whole, and the
+    // text is never there to be scrolled while it is still being laid out
+    var frames = 0;
+    while (spinner.evaluate().isNotEmpty) {
+      // (the app bar carries the title; the text is what must wait)
+      expect(find.byType(MarkdownBody).hitTestable(), findsNothing);
+      await tester.pump();
+      expect(++frames, lessThan(500), reason: 'it never finished');
+    }
+    expect(laidOut(), pieces, reason: 'shown before it was whole');
+    expect(frames, greaterThan(1), reason: 'laid out over several frames');
   });
 
   testWidgets('scrolling does not change how long the text is', (tester) async {

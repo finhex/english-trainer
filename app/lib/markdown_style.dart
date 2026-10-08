@@ -677,26 +677,34 @@ class ReadingView extends StatefulWidget {
 /// text in one column was repainted on every frame, and a long appendix
 /// stuttered.
 ///
-/// The list knows its real length, though, or its scrollbar is no good: a
-/// list that lays out only what is near the screen ESTIMATES its length from
-/// the pieces it has measured, re-estimates with every piece it meets, and
-/// the thumb resized and jumped as the reader scrolled. So the text is laid
-/// out whole - at once for an ordinary chapter, and for a long one (Appendix
-/// M is 138 KB) the first screen at once and the rest a few screens a frame
-/// behind it, which takes a fraction of a second. Until then a long one
-/// opens on a spinner, built after the page has slid in when it is a new
-/// route. Opened at a subsection, it is laid out whole behind the spinner and
-/// then scrolled straight to it - no guessing where it is and correcting.
+/// The list is laid out whole before anyone scrolls it. A list that has only
+/// measured what is near the screen estimates its length, re-estimates with
+/// each piece it meets, and its scrollbar thumb resized and jumped. And a long
+/// text (Appendix M is 138 KB) laid out a few screens a frame WHILE it could
+/// be scrolled made those frames slow on a phone: the scrolling lagged until
+/// the layout had caught up. So a long text is laid out behind its spinner -
+/// a little each frame, as much as the device manages in a frame, so the
+/// spinner keeps turning - and shown when it is whole; scrolled from the
+/// first touch, it has nothing left to do. Nothing is built while a new route
+/// slides in. Opened at a subsection, it is shown at that subsection. An
+/// ordinary chapter is laid out at once and shown straight away.
 class _ReadingViewState extends State<ReadingView> {
   static const _heavy = 30000; // characters; below this the build is a blink
   static const _whole = 1e7; // a cache extent that covers any text whole
   final _scroll = ScrollController();
   final _anchorKey = GlobalKey();
-  bool _ready = false;
+
+  // a long text: not built yet (the route is sliding in), then laid out out
+  // of sight, then shown
+  bool _building = false;
+  bool _shown = false;
+  bool _sentToAnchor = false;
   late double _cacheExtent;
+  double _step = 2; // viewports laid out per frame while out of sight
+  final _clock = Stopwatch();
 
   // the text's pieces, made once: rebuilding them on every frame of the
-  // layout catching up would parse the whole Markdown again each time
+  // layout would parse the whole Markdown again each time
   List<Widget>? _blocks;
   Object? _blocksFor;
 
@@ -705,27 +713,32 @@ class _ReadingViewState extends State<ReadingView> {
   @override
   void initState() {
     super.initState();
-    _cacheExtent = !_isHeavy || widget.anchor != null ? _whole : 0;
+    _cacheExtent = _isHeavy ? 0 : _whole;
+    _shown = !_isHeavy;
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_ready) return;
-    if (!_isHeavy) {
-      _ready = true;
-      _afterShown();
+    if (_shown) {
+      // an ordinary chapter opened at a subsection: there once it is drawn
+      if (widget.anchor != null && !_sentToAnchor) {
+        _sentToAnchor = true;
+        WidgetsBinding.instance
+            .addPostFrameCallback((_) => _toAnchor(animate: true));
+      }
       return;
     }
+    if (_building) return;
     final opening = ModalRoute.of(context)?.animation;
     if (opening == null || opening.isCompleted) {
-      _showSoon();
+      _startBuilding();
       return;
     }
     void whenOpen(AnimationStatus status) {
       if (status == AnimationStatus.completed) {
         opening.removeStatusListener(whenOpen);
-        _showSoon();
+        _startBuilding();
       }
     }
 
@@ -738,37 +751,55 @@ class _ReadingViewState extends State<ReadingView> {
     super.dispose();
   }
 
-  void _showSoon() => WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        setState(() => _ready = true);
-        _afterShown();
-      });
+  void _startBuilding() {
+    if (!mounted || _building) return;
+    setState(() => _building = true);
+    _clock.start();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _layOutMore());
+  }
 
-  /// Once the text is on screen: scroll to the subsection it was opened at,
-  /// or lay out the rest of a long text.
-  void _afterShown() => WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        if (widget.anchor != null) {
-          final ctx = _anchorKey.currentContext;
-          if (ctx != null) {
-            Scrollable.ensureVisible(ctx,
-                duration: const Duration(milliseconds: 350), alignment: 0.02);
-          }
-          return;
-        }
-        _layOutTheRest();
-      });
-
-  /// A few screens more each frame, until the whole text is laid out and the
-  /// list - and its scrollbar - knows how long it is.
-  void _layOutTheRest() {
-    if (!mounted || _cacheExtent >= _whole || !_scroll.hasClients) return;
+  /// One more slice of the text laid out, out of sight. The slice grows
+  /// while a frame takes less than half its budget and shrinks when it takes
+  /// more, so a fast device finishes in a few frames and a slow one still
+  /// turns the spinner. Once the text is whole, it is shown.
+  void _layOutMore() {
+    if (!mounted || _shown) return;
+    if (!_scroll.hasClients) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _layOutMore());
+      return;
+    }
+    final frame = _clock.elapsedMilliseconds;
+    _clock.reset();
+    if (frame < 8) {
+      _step *= 2;
+    } else if (frame > 33 && _step > 0.5) {
+      _step /= 2;
+    }
     final p = _scroll.position;
-    final covered = _cacheExtent >= p.maxScrollExtent + p.viewportDimension;
-    setState(() => _cacheExtent =
-        covered ? _whole : _cacheExtent + p.viewportDimension * 4);
-    if (!covered) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _layOutTheRest());
+    if (_cacheExtent >= p.maxScrollExtent + p.viewportDimension) {
+      setState(() {
+        _cacheExtent = _whole;
+        _shown = true;
+      });
+      if (widget.anchor != null) {
+        WidgetsBinding.instance
+            .addPostFrameCallback((_) => _toAnchor(animate: false));
+      }
+      return;
+    }
+    setState(() => _cacheExtent += p.viewportDimension * _step);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _layOutMore());
+  }
+
+  /// To the subsection the text was opened at - at once when it has just
+  /// been shown, so it never appears at its top first.
+  void _toAnchor({required bool animate}) {
+    if (!mounted) return;
+    final ctx = _anchorKey.currentContext;
+    if (ctx != null) {
+      Scrollable.ensureVisible(ctx,
+          duration: animate ? const Duration(milliseconds: 350) : Duration.zero,
+          alignment: 0.02);
     }
   }
 
@@ -789,7 +820,8 @@ class _ReadingViewState extends State<ReadingView> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_ready) return const Center(child: CircularProgressIndicator());
+    const spinner = Center(child: CircularProgressIndicator());
+    if (!_shown && !_building) return spinner;
     final scheme = Theme.of(context).colorScheme;
     // keep the last lines clear of the Android system nav bar (3 buttons)
     final bottomInset = MediaQuery.of(context).padding.bottom;
@@ -836,7 +868,7 @@ class _ReadingViewState extends State<ReadingView> {
     ];
     // the text can be selected and copied (Copyable): this is the screen it
     // is read on
-    return Copyable(
+    final text = Copyable(
       child: Scrollbar(
         controller: _scroll,
         // ignore notifications bubbling up from inner horizontal scrolls so
@@ -851,6 +883,9 @@ class _ReadingViewState extends State<ReadingView> {
         ),
       ),
     );
+    if (_shown) return text;
+    // laid out, but not painted and not touchable, until it is whole
+    return Stack(children: [Offstage(child: text), spinner]);
   }
 }
 
