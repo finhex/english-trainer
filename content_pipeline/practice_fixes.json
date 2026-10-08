@@ -26553,5 +26553,235 @@
    "say": "speak"
   },
   "why": "«говорить» with no object is 'speak'; 'say' needs something said"
+ },
+ {
+  "lesson": 7,
+  "prompt": "Он послал кому-то.",
+  "new_prompt": "Он послал это кому-то.",
+  "pl": "On wysłał to komuś.",
+  "why": "'send' needs what is sent - 'send to somebody' is not English; the Russian and Polish name it too; 'sent to' was one tile, so the tiles are laid out again",
+  "rebuild": {
+   "slots": [
+    [
+     "he"
+    ],
+    [
+     "sent"
+    ],
+    [
+     "it"
+    ],
+    [
+     "to"
+    ],
+    [
+     "somebody"
+    ]
+   ],
+   "rows": [
+    [
+     "he",
+     "she",
+     "it",
+     "we"
+    ],
+    [
+     "will",
+     "does",
+     "do",
+     "did"
+    ],
+    [
+     "sends",
+     "sent",
+     "send"
+    ],
+    [
+     "it",
+     "them",
+     "him",
+     "her"
+    ],
+    [
+     "to",
+     "for",
+     "at",
+     "with"
+    ],
+    [
+     "everybody",
+     "somebody",
+     "anybody",
+     "nobody"
+    ]
+   ],
+   "answer": "he sent it to somebody."
+  }
+ },
+ {
+  "lesson": 7,
+  "prompt": "Он послал кому-нибудь?",
+  "new_prompt": "Он послал это кому-нибудь?",
+  "pl": "Czy on wysłał to komuś?",
+  "why": "'send' needs what is sent - 'send to somebody' is not English; the Russian and Polish name it too; 'sent to' was one tile, so the tiles are laid out again",
+  "rebuild": {
+   "slots": [
+    [
+     "did"
+    ],
+    [
+     "he"
+    ],
+    [
+     "send"
+    ],
+    [
+     "it"
+    ],
+    [
+     "to"
+    ],
+    [
+     "anybody",
+     "somebody"
+    ]
+   ],
+   "rows": [
+    [
+     "do",
+     "does",
+     "will",
+     "did"
+    ],
+    [
+     "I",
+     "she",
+     "he",
+     "they"
+    ],
+    [
+     "send",
+     "sent",
+     "sends"
+    ],
+    [
+     "it",
+     "them",
+     "him",
+     "her"
+    ],
+    [
+     "to",
+     "for",
+     "at",
+     "with"
+    ],
+    [
+     "everybody",
+     "nobody",
+     "anybody",
+     "somebody"
+    ]
+   ],
+   "answer": "did he send it to anybody / somebody?"
+  }
+ },
+ {
+  "lesson": 7,
+  "prompt": "Ты посылаешь кому-нибудь?",
+  "new_prompt": "Ты посылаешь это кому-нибудь?",
+  "pl": "Czy wysyłasz to komuś?",
+  "why": "'send' needs what is sent - 'send to somebody' is not English; the Russian and Polish name it too; 'sent to' was one tile, so the tiles are laid out again",
+  "rebuild": {
+   "slots": [
+    [
+     "do"
+    ],
+    [
+     "you"
+    ],
+    [
+     "send"
+    ],
+    [
+     "it"
+    ],
+    [
+     "to"
+    ],
+    [
+     "anybody",
+     "somebody"
+    ]
+   ],
+   "rows": [
+    [
+     "do",
+     "will",
+     "does",
+     "did"
+    ],
+    [
+     "he",
+     "you",
+     "I",
+     "it"
+    ],
+    [
+     "send",
+     "sent",
+     "sends"
+    ],
+    [
+     "it",
+     "them",
+     "him",
+     "her"
+    ],
+    [
+     "to",
+     "for",
+     "at",
+     "with"
+    ],
+    [
+     "somebody",
+     "nobody",
+     "everybody",
+     "anybody"
+    ]
+   ],
+   "answer": "do you send it to anybody / somebody?"
+  }
+ },
+ {
+  "lesson": 7,
+  "prompt": "Он никому не приносит.",
+  "new_prompt": "Он никому это не приносит.",
+  "pl": "On nikomu tego nie przynosi.",
+  "insert": [
+   {
+    "after": "brings",
+    "tile": "it",
+    "row": [
+     "it",
+     "them",
+     "him",
+     "her"
+    ]
+   },
+   {
+    "after": "it",
+    "tile": "to",
+    "row": [
+     "to",
+     "for",
+     "at",
+     "with"
+    ]
+   }
+  ],
+  "answer": "he brings it to nobody.",
+  "why": "'he brings nobody' says he brings no person along; the Russian says he brings it to nobody"
  }
 ]

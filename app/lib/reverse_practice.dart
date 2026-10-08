@@ -20,6 +20,113 @@ class ReverseBuilder {
   final Map<int, List<String>> _byPosition = {};
   final List<String> _all = [];
 
+  // Which English words each word of the learner's language goes with: how
+  // many of the lesson's sentences it is in, and how many of those have each
+  // English word. A word that goes with the same English word as the right
+  // one - in most of the sentences of each - may be another way to say it,
+  // so it is never offered as a wrong answer: lesson 22 has "working hard" as
+  // «упорно работали» and "working very hard" as «работала очень
+  // напряжённо», and offered «упорно» beside «напряжённо», then marked it
+  // wrong. Asking it of both words is what keeps «он» among the pronouns:
+  // it is in a hundred sentences, with every verb, and tied to none.
+  final Map<String, int> _sentences = {};
+  final Map<String, Map<String, int>> _with = {};
+
+  Set<String> _tiedTo(String word) {
+    final n = _sentences[word] ?? 0;
+    if (n == 0) return const {};
+    return {
+      for (final e in (_with[word] ?? const <String, int>{}).entries)
+        if (e.value * 2 >= n) e.key,
+    };
+  }
+
+  static const _function = {
+    'a',
+    'an',
+    'the',
+    'to',
+    'of',
+    'in',
+    'on',
+    'at',
+    'for',
+    'with',
+    'by',
+    'from',
+    'and',
+    'or',
+    'but',
+    'is',
+    'are',
+    'was',
+    'were',
+    'be',
+    'been',
+    'being',
+    'am',
+    'have',
+    'has',
+    'had',
+    'do',
+    'does',
+    'did',
+    'will',
+    'would',
+    'shall',
+    'should',
+    'can',
+    'could',
+    'must',
+    'may',
+    'might',
+    'not',
+    "n't",
+    'i',
+    'you',
+    'he',
+    'she',
+    'it',
+    'we',
+    'they',
+    'me',
+    'him',
+    'her',
+    'us',
+    'them',
+    'my',
+    'your',
+    'his',
+    'its',
+    'our',
+    'their',
+    'this',
+    'that',
+    'these',
+    'those',
+    'there',
+    'here',
+    'when',
+    'what',
+    'who',
+    'why',
+    'how',
+    'where',
+    'which',
+    'if',
+    'so',
+    'as',
+    'than',
+    'yet',
+    'already',
+  };
+
+  static Set<String> _content(PracticeItem item) => {
+        for (final t in item.tokens)
+          for (final w in t.toLowerCase().split(RegExp(r"[^a-z']+")))
+            if (w.length > 1 && !_function.contains(w)) w,
+      };
+
   // The names in this lesson. Every other word is shown lower case, the way
   // the course writes its own rows, so that a capital never marks which tile
   // opens the sentence.
@@ -34,8 +141,7 @@ class ReverseBuilder {
   // else.
   final Set<String> _names = {};
 
-  static bool _capital(String w) =>
-      w.isNotEmpty && w[0] != w[0].toLowerCase();
+  static bool _capital(String w) => w.isNotEmpty && w[0] != w[0].toLowerCase();
 
   static bool _hasName(PracticeItem item) => item.tokens.any((t) =>
       _capital(t) && t != 'I' && !t.startsWith("I'") && !t.startsWith('I '));
@@ -54,6 +160,16 @@ class ReverseBuilder {
     }
     for (final w in opensNamed.keys) {
       if (!opensPlain.containsKey(w)) _names.add(w);
+    }
+    for (final item in pool) {
+      final english = _content(item);
+      for (final w in {for (final w in _words(item)) w.toLowerCase()}) {
+        _sentences[w] = (_sentences[w] ?? 0) + 1;
+        final m = _with[w] ??= {};
+        for (final e in english) {
+          m[e] = (m[e] ?? 0) + 1;
+        }
+      }
     }
     final shapeSeen = <String, Set<String>>{};
     final posSeen = <int, Set<String>>{};
@@ -98,6 +214,7 @@ class ReverseBuilder {
   PracticeItem build(PracticeItem item, Random rng) {
     final words = _words(item);
     final inSentence = {for (final w in words) w.toLowerCase()};
+    final english = _content(item);
     final rows = <List<String>>[];
     for (var i = 0; i < words.length; i++) {
       final right = words[i];
@@ -110,13 +227,34 @@ class ReverseBuilder {
       // fall back to other words, when the lesson has too few to fill a row.
       final kind = _kind(right);
 
-      void take(Iterable<String> from, {bool anyKind = false}) {
+      // Another form of the right word is the best decoy there is, whatever
+      // it means. Any other word may be a right answer if the lesson uses it
+      // for one of this sentence's English words (see _english).
+      bool form(String w) {
+        final a = w.toLowerCase();
+        var n = 0;
+        while (n < a.length && n < low.length && a[n] == low[n]) {
+          n++;
+        }
+        return n >= max(4, min(a.length, low.length) - 3);
+      }
+
+      // the English words of this sentence the right word stands for
+      final rightFor = _tiedTo(low).where(english.contains).toSet();
+      bool mayBeRight(String w) =>
+          kind == _Kind.word &&
+          rightFor.isNotEmpty &&
+          _tiedTo(w.toLowerCase()).any(rightFor.contains);
+
+      void take(Iterable<String> from,
+          {bool anyKind = false, bool strict = true}) {
         final options = from
             .where((w) =>
                 !taken.contains(w.toLowerCase()) &&
                 // a word the sentence uses elsewhere would look right here
                 !inSentence.contains(w.toLowerCase()) &&
-                (anyKind || _kind(w) == kind))
+                (anyKind || _kind(w) == kind) &&
+                (!strict || form(w) || !mayBeRight(w)))
             .toList()
           ..shuffle(rng);
         for (final w in options) {
@@ -162,15 +300,32 @@ class ReverseBuilder {
         take(position, anyKind: true);
         take(_all, anyKind: true);
       }
+      // a lesson too small to fill the row otherwise
+      take(_all, strict: false);
       rows.add([right, ...picks]..shuffle(rng));
     }
+    // In a Russian question «кому-то» and «кому-нибудь» are both right, the
+    // way "somebody" and "anybody" both are in an English one: «Он послал это
+    // кому-то?» is as good as «кому-нибудь?». A statement keeps the one it
+    // has - «кто-то пришёл», never «кто-нибудь пришёл».
+    final question =
+        lang == 'ru' && item.promptFor(lang).trimRight().endsWith('?');
+    List<String> slot(String w) {
+      final m = RegExp(r'^(.+)-(то|нибудь|либо)$').firstMatch(w);
+      if (!question || m == null) return [w];
+      return {
+        w,
+        for (final e in const ['то', 'нибудь', 'либо']) '${m[1]}-$e'
+      }.toList();
+    }
+
     return PracticeItem(
       type: 'sentence',
       prompt: item.english,
       answer: item.promptFor(lang),
       tokens: words,
       distractors: const [],
-      slots: [for (final w in words) [w]],
+      slots: [for (final w in words) slot(w)],
       rows: rows,
     );
   }

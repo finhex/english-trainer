@@ -3063,7 +3063,6 @@
  "Он никогда не смотрел этот фильм.": "On nigdy nie oglądał tego filmu.",
  "Он никогда не спрашивал меня.": "On nigdy mnie nie pytał.",
  "Он никого не потеряет.": "On nikogo nie straci.",
- "Он никому не приносит.": "On nikomu nie przynosi.",
  "Он ничего не купил.": "On nic nie kupił.",
  "Он ничего не рассказывает.": "On nic nie opowiada.",
  "Он обычно надевает свой коричневый пиджак.": "On zwykle wkłada swoją brązową marynarkę.",
@@ -7032,7 +7031,6 @@
  "Ты посмотришь?": "Czy popatrzysz?",
  "Ты посылаешь всё.": "Wysyłasz wszystko.",
  "Ты посылаешь всё?": "Czy wszystko wysyłasz?",
- "Ты посылаешь кому-нибудь?": "Czy komuś wysyłasz?",
  "Ты посылаешь это письмо сейчас?": "Czy wysyłasz ten list teraz?",
  "Ты посылал сообщения с 6 до 9 вчера.": "Wysyłałeś wiadomości wczoraj od szóstej do dziewiątej.",
  "Ты потеряешь.": "Stracisz.",
@@ -8940,11 +8938,9 @@
  "Она помогла своему другу?": "Czy ona pomogła swojemu przyjacielowi?",
  "Она помогла своему отцу?": "Czy ona pomogła swojemu ojcu?",
  "Я взял всех.": "Wziąłem wszystkich.",
- "Он послал кому-то.": "On wysłał komuś.",
  "Он что-то послал.": "On coś wysłał.",
  "Я встретил его где-то.": "Spotkałem go gdzieś.",
  "Он заплатил всем?": "Czy on wszystkim zapłacił?",
- "Он послал кому-нибудь?": "Czy on komuś wysłał?",
  "Кто-нибудь заплатил ему?": "Czy ktoś mu zapłacił?",
  "Кто-нибудь послал ему сообщение?": "Czy ktoś wysłał mu wiadomość?",
  "Ты послал что-нибудь?": "Czy coś wysłałeś?",
@@ -10122,5 +10118,9 @@
  "Позвольте ему сказать это.": "Pozwólcie mu to powiedzieć.",
  "Позвольте ему отправить это.": "Pozwólcie mu to wysłać.",
  "Пусть он покажет это.": "Niech on pokaże to.",
- "Позвольте ему взять это.": "Pozwólcie mu to wziąć."
+ "Позвольте ему взять это.": "Pozwólcie mu to wziąć.",
+ "Он послал это кому-то.": "On wysłał to komuś.",
+ "Он послал это кому-нибудь?": "Czy on wysłał to komuś?",
+ "Ты посылаешь это кому-нибудь?": "Czy wysyłasz to komuś?",
+ "Он никому это не приносит.": "On nikomu tego nie przynosi."
 }

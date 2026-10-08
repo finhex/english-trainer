@@ -42,6 +42,37 @@ void main() {
     ]);
   });
 
+  test('a word the lesson uses for this English is never offered as wrong', () {
+    // lesson 22 says "working hard" as «упорно работали» and "working very
+    // hard" as «работала очень напряжённо»; offering «упорно» beside
+    // «напряжённо», and marking it wrong, is what was reported
+    final lesson = lessons.firstWhere(
+        (l) => l.any((i) => i.prompt.contains('работала очень напряжённо')));
+    final it =
+        lesson.firstWhere((i) => i.prompt.contains('работала очень напряжённо'));
+    final b = ReverseBuilder(lesson, 'ru');
+    for (var n = 0; n < 200; n++) {
+      final r = b.build(it, Random(n));
+      final i = r.slots.indexWhere((s) => s.contains('напряжённо'));
+      expect(r.rows[i], isNot(contains('упорно')), reason: '${r.rows[i]}');
+      // and other forms of the right word are still the decoys
+      expect(r.rows[i].length, 4);
+    }
+  });
+
+  test('in a Russian question -то and -нибудь are both right', () {
+    final lesson = lessons
+        .firstWhere((l) => l.any((i) => i.prompt == 'Он послал это кому-нибудь?'));
+    final it = lesson.firstWhere((i) => i.prompt == 'Он послал это кому-нибудь?');
+    final r = ReverseBuilder(lesson, 'ru').build(it, rng);
+    final i = r.slots.indexWhere((s) => s.contains('кому-нибудь'));
+    expect(r.slots[i], containsAll(['кому-нибудь', 'кому-то']));
+    // a statement keeps its own: «Он послал это кому-то.»
+    final told = lesson.firstWhere((i) => i.prompt == 'Он послал это кому-то.');
+    final s = ReverseBuilder(lesson, 'ru').build(told, rng);
+    expect(s.slots.firstWhere((x) => x.contains('кому-то')), ['кому-то']);
+  });
+
   test('every row offers four words, the right one among them, none twice', () {
     for (final lesson in lessons) {
       final b = ReverseBuilder(lesson, 'ru');
