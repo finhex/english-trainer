@@ -10,7 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// Searching the vocabulary pays no attention to case.
 ///
-/// The word list keeps a headword's own case - "London", "APB", "Celsius" -
+/// The word list keeps a headword's own case - "Africa", "VIP", "Celsius" -
 /// and the search compared the query, lowered, against it as written. So the
 /// 78 capitalised words answered to nothing typed, in any case.
 void main() {
@@ -47,10 +47,10 @@ void main() {
       expect(find.text('Africa'), findsWidgets, reason: 'searched "$typed"');
     }
 
-    // and the best match is still first: "APB" over "capability"
-    await tester.enterText(find.byType(TextField).first, 'apb');
+    // and an all-capitals word the same way
+    await tester.enterText(find.byType(TextField).first, 'vip');
     await tester.pumpAndSettle();
-    expect(find.text('APB'), findsWidgets);
+    expect(find.text('VIP'), findsWidgets);
   });
 
   test('a word is found by name whatever case the dictionary wrote it in',

@@ -254,7 +254,22 @@ cd ..
 python3 vocab_pipeline/audit_forms.py           # word forms; then --write
 python3 vocab_pipeline/fix_freedict.py          # then --write
 python3 vocab_pipeline/fix_russian_words.py     # then --write
+
+# what a dictionary export brings that is not a learner's word
+python3 vocab_pipeline/remove_words.py          # then --write
+vocab_pipeline/.venv/bin/python vocab_pipeline/add_countries.py   # then --write
+python3 content_pipeline/course_pl/build.py     # the Polish word list follows
 ```
+
+The vocabulary is single words: `vocab_pipeline/removed_words.json` lists, each
+with its reason, what came in that is not - the phrases of a legal dictionary
+("law school", "mens rea") and organisation acronyms (APB, CIA, FBI; the
+everyday CD, ID, OK, TV, VIP and USA stay). `remove_words.py` takes them out
+of every file keyed by a word, so a new export that brings them back is undone
+by running it again. A country's name is one name even with a space in it:
+`add_countries.py` keeps every country and continent in, all at A2 (the
+sources the other words are graded by do not grade names), with Wiktionary's
+current definition, Russian and Polish.
 
 Both build scripts read the files back and compare them with the source word by
 word. They split words by the hash in `vocab_pipeline/shard_name.py`, which must

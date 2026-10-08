@@ -44,9 +44,9 @@ void main() {
     final store = setup[2] as WordsStore;
 
     final chosen = [
-      'abandon', 'set', 'be', 'into', 'aback', 'broke', 'Africa', 'CIA',
-      'attorney general', 'behind bars', 'amid', 'bloodshed', "ma'am",
-      'court of appeals', 'hunched',
+      'abandon', 'set', 'be', 'into', 'aback', 'broke', 'Africa', 'TV',
+      'United Kingdom', 'New Zealand', 'amid', 'bloodshed', "ma'am",
+      'Ivory Coast', 'hunched',
     ];
     final rng = Random(11);
     final all = repo.words.map((w) => w.word).toList();

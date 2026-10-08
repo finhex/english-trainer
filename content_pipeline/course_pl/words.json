@@ -12,9 +12,6 @@
  "Britain": [
   "Brytania"
  ],
- "CIA": [
-  "Centalna Agencja Wywiadowcza"
- ],
  "Canada": [
   "Kanada"
  ],
@@ -62,9 +59,6 @@
  ],
  "Europe": [
   "Europa"
- ],
- "FBI": [
-  "Federalne Biuro Śledcze"
  ],
  "France": [
   "Francja"
@@ -5780,11 +5774,6 @@
  ],
  "bombshell": [
   "bomba"
- ],
- "bona fide": [
-  "prawdziwy",
-  "rzetelny",
-  "rzeczywiste intencje"
  ],
  "bonanza": [
   "złota żyła",
@@ -55655,5 +55644,557 @@
   "szybować",
   "najeżdżać",
   "obiektyw ze zmienną ogniskową"
+ ],
+ "Afghanistan": [
+  "Afganistan"
+ ],
+ "Albania": [
+  "Albania"
+ ],
+ "Algeria": [
+  "Algieria"
+ ],
+ "Andorra": [
+  "Andora"
+ ],
+ "Angola": [
+  "Angola"
+ ],
+ "Antigua and Barbuda": [
+  "Antigua i Barbuda"
+ ],
+ "Argentina": [
+  "Argentyna"
+ ],
+ "Armenia": [
+  "Armenia"
+ ],
+ "Australia": [
+  "Australia"
+ ],
+ "Azerbaijan": [
+  "Azerbejdżan"
+ ],
+ "Bahamas": [
+  "Bahamy"
+ ],
+ "Bahrain": [
+  "Bahrajn"
+ ],
+ "Bangladesh": [
+  "Bangladesz"
+ ],
+ "Barbados": [
+  "Barbados"
+ ],
+ "Belarus": [
+  "Białoruś"
+ ],
+ "Belgium": [
+  "Belgia"
+ ],
+ "Belize": [
+  "Belize"
+ ],
+ "Benin": [
+  "Benin"
+ ],
+ "Bhutan": [
+  "Bhutan"
+ ],
+ "Bolivia": [
+  "Boliwia"
+ ],
+ "Bosnia and Herzegovina": [
+  "Bośnia i Hercegowina"
+ ],
+ "Botswana": [
+  "Botswana"
+ ],
+ "Brazil": [
+  "Brazylia"
+ ],
+ "Brunei": [
+  "Brunei"
+ ],
+ "Bulgaria": [
+  "Bułgaria"
+ ],
+ "Burkina Faso": [
+  "Burkina Faso"
+ ],
+ "Burundi": [
+  "Burundi"
+ ],
+ "Cambodia": [
+  "Kambodża"
+ ],
+ "Cameroon": [
+  "Kamerun"
+ ],
+ "Cape Verde": [
+  "Republika Zielonego Przylądka"
+ ],
+ "Central African Republic": [
+  "Republika Środkowoafrykańska"
+ ],
+ "Chad": [
+  "Czad"
+ ],
+ "Chile": [
+  "Chile"
+ ],
+ "Colombia": [
+  "Kolumbia"
+ ],
+ "Comoros": [
+  "Komory"
+ ],
+ "Republic of the Congo": [
+  "Republika Konga"
+ ],
+ "Costa Rica": [
+  "Kostaryka"
+ ],
+ "Ivory Coast": [
+  "Wybrzeże Kości Słoniowej"
+ ],
+ "Croatia": [
+  "Chorwacja"
+ ],
+ "Cyprus": [
+  "Cypr"
+ ],
+ "Czech Republic": [
+  "Republika Czeska",
+  "Czechy"
+ ],
+ "Democratic Republic of the Congo": [
+  "Demokratyczna Republika Konga"
+ ],
+ "Denmark": [
+  "Dania"
+ ],
+ "Djibouti": [
+  "Dżibuti"
+ ],
+ "Dominica": [
+  "Dominika"
+ ],
+ "Dominican Republic": [
+  "Dominikana"
+ ],
+ "East Timor": [
+  "Timor Wschodni"
+ ],
+ "Ecuador": [
+  "Ekwador"
+ ],
+ "El Salvador": [
+  "Salwador"
+ ],
+ "Equatorial Guinea": [
+  "Gwinea Równikowa"
+ ],
+ "Eritrea": [
+  "Erytrea"
+ ],
+ "Estonia": [
+  "Estonia"
+ ],
+ "Eswatini": [
+  "Eswatini",
+  "Suazi"
+ ],
+ "Ethiopia": [
+  "Etiopia"
+ ],
+ "Fiji": [
+  "Fidżi"
+ ],
+ "Finland": [
+  "Finlandia"
+ ],
+ "Gabon": [
+  "Gabon"
+ ],
+ "Gambia": [
+  "Gambia"
+ ],
+ "Georgia": [
+  "Gruzja"
+ ],
+ "Ghana": [
+  "Ghana"
+ ],
+ "Grenada": [
+  "Grenada"
+ ],
+ "Guatemala": [
+  "Gwatemala"
+ ],
+ "Guinea": [
+  "Gwinea"
+ ],
+ "Guinea-Bissau": [
+  "Gwinea Bissau"
+ ],
+ "Guyana": [
+  "Gujana"
+ ],
+ "Haiti": [
+  "Haiti"
+ ],
+ "Honduras": [
+  "Honduras"
+ ],
+ "Hungary": [
+  "Węgry"
+ ],
+ "Iceland": [
+  "Islandia"
+ ],
+ "Indonesia": [
+  "Indonezja"
+ ],
+ "Iran": [
+  "Iran"
+ ],
+ "Iraq": [
+  "Irak"
+ ],
+ "Jamaica": [
+  "Jamajka"
+ ],
+ "Jordan": [
+  "Jordania"
+ ],
+ "Kazakhstan": [
+  "Kazachstan"
+ ],
+ "Kenya": [
+  "Kenia"
+ ],
+ "Kiribati": [
+  "Kiribati"
+ ],
+ "Kuwait": [
+  "Kuwejt"
+ ],
+ "Kyrgyzstan": [
+  "Kirgistan"
+ ],
+ "Laos": [
+  "Laos"
+ ],
+ "Latvia": [
+  "Łotwa"
+ ],
+ "Lebanon": [
+  "Liban"
+ ],
+ "Lesotho": [
+  "Lesotho",
+  "Lesoto"
+ ],
+ "Liberia": [
+  "Liberia"
+ ],
+ "Libya": [
+  "Libia"
+ ],
+ "Liechtenstein": [
+  "Liechtenstein"
+ ],
+ "Lithuania": [
+  "Litwa"
+ ],
+ "Luxembourg": [
+  "Luksemburg",
+  "Luksemburgia"
+ ],
+ "Madagascar": [
+  "Madagaskar"
+ ],
+ "Malawi": [
+  "Malawi"
+ ],
+ "Malaysia": [
+  "Malezja"
+ ],
+ "Maldives": [
+  "Malediwy"
+ ],
+ "Mali": [
+  "Mali"
+ ],
+ "Malta": [
+  "Malta"
+ ],
+ "Marshall Islands": [
+  "Wyspy Marshalla"
+ ],
+ "Mauritania": [
+  "Mauretania"
+ ],
+ "Mauritius": [
+  "Mauritius"
+ ],
+ "Micronesia": [
+  "Mikronezja"
+ ],
+ "Moldova": [
+  "Mołdawia",
+  "Mołdowa"
+ ],
+ "Monaco": [
+  "Monako"
+ ],
+ "Mongolia": [
+  "Mongolia"
+ ],
+ "Montenegro": [
+  "Czarnogóra"
+ ],
+ "Morocco": [
+  "Maroko"
+ ],
+ "Mozambique": [
+  "Mozambik"
+ ],
+ "Myanmar": [
+  "Birma",
+  "Mjanma"
+ ],
+ "Namibia": [
+  "Namibia"
+ ],
+ "Nauru": [
+  "Nauru"
+ ],
+ "Nepal": [
+  "Nepal"
+ ],
+ "Netherlands": [
+  "Niderlandy",
+  "Holandia"
+ ],
+ "New Zealand": [
+  "Nowa Zelandia"
+ ],
+ "Nicaragua": [
+  "Nikaragua"
+ ],
+ "Niger": [
+  "Niger"
+ ],
+ "Nigeria": [
+  "Nigeria"
+ ],
+ "North Korea": [
+  "Korea Północna"
+ ],
+ "North Macedonia": [
+  "Macedonia Północna"
+ ],
+ "Norway": [
+  "Norwegia"
+ ],
+ "Oman": [
+  "Oman"
+ ],
+ "Pakistan": [
+  "Pakistan"
+ ],
+ "Palau": [
+  "Palau",
+  "Belau"
+ ],
+ "Panama": [
+  "Panama"
+ ],
+ "Papua New Guinea": [
+  "Papua-Nowa Gwinea"
+ ],
+ "Paraguay": [
+  "Paragwaj"
+ ],
+ "Peru": [
+  "Peru"
+ ],
+ "Philippines": [
+  "Filipiny"
+ ],
+ "Portugal": [
+  "Portugalia"
+ ],
+ "Qatar": [
+  "Katar"
+ ],
+ "Romania": [
+  "Rumunia"
+ ],
+ "Rwanda": [
+  "Rwanda"
+ ],
+ "Saint Kitts and Nevis": [
+  "Saint Christopher i Nevis",
+  "Saint Kitts i Nevis"
+ ],
+ "Saint Lucia": [
+  "Saint Lucia"
+ ],
+ "Saint Vincent and the Grenadines": [
+  "Saint Vincent i Grenadyny"
+ ],
+ "Samoa": [
+  "Samoa"
+ ],
+ "San Marino": [
+  "San Marino"
+ ],
+ "São Tomé and Príncipe": [
+  "Wyspy Świętego Tomasza i Książęca"
+ ],
+ "Saudi Arabia": [
+  "Arabia Saudyjska"
+ ],
+ "Senegal": [
+  "Senegal"
+ ],
+ "Serbia": [
+  "Serbia"
+ ],
+ "Seychelles": [
+  "Seszele"
+ ],
+ "Sierra Leone": [
+  "Sierra Leone"
+ ],
+ "Singapore": [
+  "Singapur"
+ ],
+ "Slovakia": [
+  "Słowacja"
+ ],
+ "Slovenia": [
+  "Słowenia"
+ ],
+ "Solomon Islands": [
+  "Wyspy Salomona"
+ ],
+ "Somalia": [
+  "Somalia"
+ ],
+ "South Africa": [
+  "Afryka Południowa"
+ ],
+ "South Korea": [
+  "Korea Południowa"
+ ],
+ "South Sudan": [
+  "Sudan Południowy"
+ ],
+ "Sri Lanka": [
+  "Sri Lanka"
+ ],
+ "Sudan": [
+  "Sudan"
+ ],
+ "Suriname": [
+  "Surinam"
+ ],
+ "Sweden": [
+  "Szwecja"
+ ],
+ "Syria": [
+  "Syria"
+ ],
+ "Tajikistan": [
+  "Tadżykistan"
+ ],
+ "Tanzania": [
+  "Tanzania"
+ ],
+ "Thailand": [
+  "Tajlandia"
+ ],
+ "Togo": [
+  "Togo"
+ ],
+ "Tonga": [
+  "Tonga"
+ ],
+ "Trinidad and Tobago": [
+  "Trynidad i Tobago"
+ ],
+ "Tunisia": [
+  "Tunezja"
+ ],
+ "Turkey": [
+  "Turcja"
+ ],
+ "Turkmenistan": [
+  "Turkmenistan"
+ ],
+ "Tuvalu": [
+  "Tuvalu",
+  "Tuwalu"
+ ],
+ "Uganda": [
+  "Uganda"
+ ],
+ "Ukraine": [
+  "Ukraina"
+ ],
+ "United Arab Emirates": [
+  "Zjednoczone Emiraty Arabskie"
+ ],
+ "United Kingdom": [
+  "Zjednoczone Królestwo",
+  "Wielka Brytania"
+ ],
+ "United States": [
+  "Stany Zjednoczone",
+  "USA"
+ ],
+ "Uruguay": [
+  "Urugwaj"
+ ],
+ "Uzbekistan": [
+  "Uzbekistan"
+ ],
+ "Vanuatu": [
+  "Vanuatu"
+ ],
+ "Venezuela": [
+  "Wenezuela"
+ ],
+ "Yemen": [
+  "Jemen"
+ ],
+ "Zambia": [
+  "Zambia"
+ ],
+ "Zimbabwe": [
+  "Zimbabwe"
+ ],
+ "Vatican City": [
+  "Watykan"
+ ],
+ "Palestine": [
+  "Palestyna"
+ ],
+ "Antarctica": [
+  "Antarktyda"
+ ],
+ "North America": [
+  "Ameryka Północna"
+ ],
+ "South America": [
+  "Ameryka Południowa"
+ ],
+ "Oceania": [
+  "Oceania"
  ]
 }
