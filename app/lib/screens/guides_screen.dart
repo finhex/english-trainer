@@ -90,6 +90,7 @@ class GuideDetailScreen extends StatelessWidget {
             ? ''
             : '${tr(lang, 'guide')} ${guide.ord}  ·  ${tr(lang, 'chapter')} ${guide.id}',
         markdown: guide.grammarFor(lang),
+        loading: tr(lang, 'loading_chapter'),
       ),
     );
   }

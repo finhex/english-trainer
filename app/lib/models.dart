@@ -207,10 +207,13 @@ class Lesson {
   bool get isAppendix => RegExp(r'^Appendix [A-Z]\.').hasMatch(title);
 
   /// What the contents list puts in front of the title: a chapter's number,
-  /// an appendix's letter. The id is no number to show for an appendix -
-  /// A-K are 901-911 and L-O 944-947, because the course took the ids
-  /// between - and the list printed exactly that.
-  String get number => isAppendix ? title.substring(9, 10) : '$id';
+  /// and an appendix's place among the appendices - Appendix A is 1, O is 15
+  /// (the user's choice over the letter, and over carrying on from the last
+  /// chapter). The id is no number to show for an appendix: A-K are 901-911
+  /// and L-O 944-947, because the course took the ids between, and the list
+  /// once printed exactly that.
+  String get number =>
+      isAppendix ? '${title.codeUnitAt(9) - 'A'.codeUnitAt(0) + 1}' : '$id';
 
   /// Grammar explanation in the given UI language (Russian when available).
   String grammarFor(String lang) =>

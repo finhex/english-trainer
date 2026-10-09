@@ -176,5 +176,7 @@
  "wh_songs": "W piosenkach",
  "wh_english": "Po angielsku",
  "ya_synonyms": "synonimy",
- "ya_machine": "Tłumaczenie maszynowe"
+ "ya_machine": "Tłumaczenie maszynowe",
+ "loading_book": "Ładowanie książki…",
+ "loading_chapter": "Ładowanie rozdziału…"
 }

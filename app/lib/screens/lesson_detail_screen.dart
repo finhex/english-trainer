@@ -73,6 +73,7 @@ class LessonDetailScreen extends StatelessWidget {
                   ? ''
                   : '${tr(lang, 'lesson')} ${lesson.ord}  ·  ${tr(lang, 'chapter')} ${lesson.id}',
               markdown: lesson.grammarFor(lang),
+              loading: tr(lang, 'loading_chapter'),
               trailing: [
                 if (practices.isNotEmpty) ...[
                   const SizedBox(height: 20),
@@ -214,63 +215,69 @@ class _CourseHtmlState extends State<_CourseHtml> {
             // cards below are pressed, not read (NotCopyable)
             child: Copyable(
                 child: Scrollbar(
-              controller: _scroll,
-              thumbVisibility: true,
-              child: SingleChildScrollView(
-                controller: _scroll,
-                padding: EdgeInsets.fromLTRB(
-                    inner, inner, inner, inner + bottomInset),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (final part in parts)
-                      for (final seg in _splitTables(part))
-                        seg.isTable
-                            ? _TableScroll(
-                                html: seg.html,
-                                centered: seg.centered,
-                                textStyle: theme.textTheme.bodyMedium)
-                            : HtmlWidget(seg.html,
-                                textStyle: theme.textTheme.bodyMedium),
-                    if (practices.isNotEmpty) ...[
-                      const SizedBox(height: 20),
-                      const Divider(height: 1),
-                      const SizedBox(height: 12),
-                      NotCopyable(
-                        child: Padding(
-                          padding: const EdgeInsets.only(left: 4, bottom: 8),
-                          child: Text(tr(lang, 'practice'),
-                              style: theme.textTheme.titleMedium),
+                    controller: _scroll,
+                    thumbVisibility: true,
+                    // this scrollbar, not a second one Flutter adds on a desktop
+                    child: ScrollConfiguration(
+                      behavior: ScrollConfiguration.of(context)
+                          .copyWith(scrollbars: false),
+                      child: SingleChildScrollView(
+                        controller: _scroll,
+                        padding: EdgeInsets.fromLTRB(
+                            inner, inner, inner, inner + bottomInset),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (final part in parts)
+                              for (final seg in _splitTables(part))
+                                seg.isTable
+                                    ? _TableScroll(
+                                        html: seg.html,
+                                        centered: seg.centered,
+                                        textStyle: theme.textTheme.bodyMedium)
+                                    : HtmlWidget(seg.html,
+                                        textStyle: theme.textTheme.bodyMedium),
+                            if (practices.isNotEmpty) ...[
+                              const SizedBox(height: 20),
+                              const Divider(height: 1),
+                              const SizedBox(height: 12),
+                              NotCopyable(
+                                child: Padding(
+                                  padding:
+                                      const EdgeInsets.only(left: 4, bottom: 8),
+                                  child: Text(tr(lang, 'practice'),
+                                      style: theme.textTheme.titleMedium),
+                                ),
+                              ),
+                              for (final p in practices)
+                                NotCopyable(
+                                    child: Card(
+                                  margin:
+                                      const EdgeInsets.symmetric(vertical: 4),
+                                  child: ListTile(
+                                    leading: Icon(iconFor(p.icon),
+                                        color: theme.colorScheme.primary),
+                                    title: Text(practiceLabel(lang, p.type)),
+                                    subtitle: Text(
+                                        '${progress.isPracticeCompleted(lesson.id, p.type) ? lesson.goalFor(p.type) : progress.practiceProgress(lesson.id, p.type)}'
+                                        ' / ${lesson.goalFor(p.type)}'),
+                                    trailing: progress.isPracticeCompleted(
+                                            lesson.id, p.type)
+                                        ? const Icon(Icons.check_circle,
+                                            color: Color(0xFF3CA84B))
+                                        : const Icon(Icons.chevron_right),
+                                    onTap: () => Navigator.of(context)
+                                        .push(MaterialPageRoute(
+                                      builder: (_) => PracticeScreen(
+                                          lessonId: lesson.id, type: p.type),
+                                    )),
+                                  ),
+                                )),
+                            ],
+                          ],
                         ),
                       ),
-                      for (final p in practices)
-                        NotCopyable(
-                            child: Card(
-                          margin: const EdgeInsets.symmetric(vertical: 4),
-                          child: ListTile(
-                            leading: Icon(iconFor(p.icon),
-                                color: theme.colorScheme.primary),
-                            title: Text(practiceLabel(lang, p.type)),
-                            subtitle: Text(
-                                '${progress.isPracticeCompleted(lesson.id, p.type) ? lesson.goalFor(p.type) : progress.practiceProgress(lesson.id, p.type)}'
-                                ' / ${lesson.goalFor(p.type)}'),
-                            trailing:
-                                progress.isPracticeCompleted(lesson.id, p.type)
-                                    ? const Icon(Icons.check_circle,
-                                        color: Color(0xFF3CA84B))
-                                    : const Icon(Icons.chevron_right),
-                            onTap: () =>
-                                Navigator.of(context).push(MaterialPageRoute(
-                              builder: (_) => PracticeScreen(
-                                  lessonId: lesson.id, type: p.type),
-                            )),
-                          ),
-                        )),
-                    ],
-                  ],
-                ),
-              ),
-            )),
+                    ))),
           ),
         ),
       ),

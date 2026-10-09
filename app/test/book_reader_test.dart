@@ -78,6 +78,8 @@ void main() {
     expect(pieces, greaterThan(100), reason: 'the text is cut finely');
 
     await tester.pumpWidget(app(stores, reader(book, heavy)));
+    // the page opens saying what it is waiting for
+    expect(find.text('Loading the chapter…'), findsOneWidget);
     // a frame for the page, one for the text: no waiting on the whole of it
     await tester.pump();
     await tester.pump();
@@ -191,5 +193,26 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsNothing);
     await tester.pumpAndSettle();
     expect(find.byType(MarkdownBody), findsWidgets);
+  });
+
+  test('appendices are numbered 1 to 15 in the contents', () async {
+    // the course holds ids 912-943, so Appendix L is id 944: the list once
+    // numbered appendices 901...911, 944...947
+    final repo = await ContentRepository.load();
+    final appendices = repo.bookOrder.where((l) => l.isAppendix).toList();
+    expect(appendices.length, 15);
+    expect([for (final a in appendices) a.number],
+        [for (var i = 1; i <= 15; i++) '$i']);
+    expect(appendices.first.title, startsWith('Appendix A.'));
+    expect(appendices.last.title, startsWith('Appendix O.'));
+  });
+
+  testWidgets('the Book tab says it is loading the book', (tester) async {
+    final stores = await load(tester);
+    await tester.pumpWidget(app(stores, const BookScreen()));
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.text('Loading the book…'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.text('Loading the book…'), findsNothing);
   });
 }

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import 'widgets/copyable.dart';
+import 'widgets/loading.dart';
 import 'package:markdown/markdown.dart' as md;
 
 /// Builders for `Markdown`/`MarkdownBody`. Fenced/indented CODE BLOCKS get our
@@ -657,6 +658,7 @@ class ReadingView extends StatefulWidget {
   final String markdown;
   final List<Widget> trailing;
   final String? anchor; // subsection number to scroll to (e.g. "15.1")
+  final String loading; // the line under the spinner of a long text
   const ReadingView({
     super.key,
     required this.title,
@@ -665,6 +667,7 @@ class ReadingView extends StatefulWidget {
     required this.markdown,
     this.trailing = const [],
     this.anchor,
+    this.loading = '',
   });
 
   @override
@@ -741,7 +744,7 @@ class _ReadingViewState extends State<ReadingView> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_ready) return const Center(child: CircularProgressIndicator());
+    if (!_ready) return Loading(widget.loading);
     final scheme = Theme.of(context).colorScheme;
     // keep the last lines clear of the Android system nav bar (3 buttons)
     final bottomInset = MediaQuery.of(context).padding.bottom;
@@ -791,15 +794,22 @@ class _ReadingViewState extends State<ReadingView> {
     // is read on; the scrollbar is not text
     return Copyable(
       child: Stack(children: [
-        ScrollablePositionedList.builder(
-          itemCount: items.length,
-          itemBuilder: (_, i) => items[i],
-          itemScrollController: _jump,
-          itemPositionsListener: _positions,
-          initialScrollIndex: start < 0 ? 0 : start,
-          initialAlignment: start < 0 ? 0 : 0.02,
-          padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + bottomInset),
-        ),
+        // On a desktop Flutter puts its own scrollbar on every list. Here
+        // that one is drawn from the length in pixels this list can only
+        // estimate, so it jumped - beside the one below, which counts
+        // pieces and keeps still. Only that one is wanted.
+        ScrollConfiguration(
+            behavior:
+                ScrollConfiguration.of(context).copyWith(scrollbars: false),
+            child: ScrollablePositionedList.builder(
+              itemCount: items.length,
+              itemBuilder: (_, i) => items[i],
+              itemScrollController: _jump,
+              itemPositionsListener: _positions,
+              initialScrollIndex: start < 0 ? 0 : start,
+              initialAlignment: start < 0 ? 0 : 0.02,
+              padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + bottomInset),
+            )),
         Positioned(
           top: 0,
           bottom: bottomInset,

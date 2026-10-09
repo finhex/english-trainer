@@ -40,12 +40,16 @@ const Map<String, Map<String, String>> _s = {
   'p_sentence_sub': {
     'en': 'A sentence in Russian: build it in English, choosing one word from '
         'each row in turn.',
-    'ru': 'Предложение на русском: соберите его по-английски, выбирая по одному '
-        'слову из каждого ряда по порядку.'
+    'ru':
+        'Предложение на русском: соберите его по-английски, выбирая по одному '
+            'слову из каждого ряда по порядку.'
   },
   // The course exercise the other way round. An English reader builds the
   // Russian, since that is the language the course prompts in.
-  'p_reverse': {'en': 'Build the phrase in reverse', 'ru': 'Соберите фразу наоборот'},
+  'p_reverse': {
+    'en': 'Build the phrase in reverse',
+    'ru': 'Соберите фразу наоборот'
+  },
   'p_reverse_sub': {
     'en': 'A sentence in English: build it in Russian, choosing one word from '
         'each row in turn.',
@@ -99,20 +103,30 @@ const Map<String, Map<String, String>> _s = {
     'en': 'Clear completed lessons and locks',
     'ru': 'Очистить пройденные уроки и замки'
   },
-  'reset_words': {'en': 'Reset learned words', 'ru': 'Сбросить выученные слова'},
+  'reset_words': {
+    'en': 'Reset learned words',
+    'ru': 'Сбросить выученные слова'
+  },
   'reset_words_sub': {
     'en': 'Clear all words marked as known',
     'ru': 'Очистить все выученные слова'
   },
-  'grammar_reset_done': {'en': 'Grammar progress reset.', 'ru': 'Прогресс сброшен.'},
+  'grammar_reset_done': {
+    'en': 'Grammar progress reset.',
+    'ru': 'Прогресс сброшен.'
+  },
   'words_reset_done': {'en': 'Learned words reset.', 'ru': 'Слова сброшены.'},
   'confirm_reset_grammar': {
-    'en': 'Reset all grammar progress? Finished practices and unlocked lessons will be cleared. This cannot be undone.',
-    'ru': 'Сбросить весь прогресс по грамматике? Пройденные практики и открытые уроки будут очищены. Это нельзя отменить.'
+    'en':
+        'Reset all grammar progress? Finished practices and unlocked lessons will be cleared. This cannot be undone.',
+    'ru':
+        'Сбросить весь прогресс по грамматике? Пройденные практики и открытые уроки будут очищены. Это нельзя отменить.'
   },
   'confirm_reset_words': {
-    'en': 'Reset all learned words? Every word marked as known will be cleared. This cannot be undone.',
-    'ru': 'Сбросить все выученные слова? Все слова, отмеченные как выученные, будут очищены. Это нельзя отменить.'
+    'en':
+        'Reset all learned words? Every word marked as known will be cleared. This cannot be undone.',
+    'ru':
+        'Сбросить все выученные слова? Все слова, отмеченные как выученные, будут очищены. Это нельзя отменить.'
   },
   'yes': {'en': 'Yes', 'ru': 'Да'},
   'no': {'en': 'No', 'ru': 'Нет'},
@@ -136,6 +150,8 @@ const Map<String, Map<String, String>> _s = {
   'prev_chapter': {'en': 'Previous', 'ru': 'Назад'},
   'next_chapter': {'en': 'Next', 'ru': 'Далее'},
   'search_book': {'en': 'Search the book', 'ru': 'Поиск по книге'},
+  'loading_book': {'en': 'Loading the book…', 'ru': 'Загрузка книги…'},
+  'loading_chapter': {'en': 'Loading the chapter…', 'ru': 'Загрузка главы…'},
   'random_word': {'en': 'Random word', 'ru': 'Случайное слово'},
   'all_words': {'en': 'All words', 'ru': 'Все слова'},
   'top3000': {'en': 'Essential words', 'ru': 'Основные слова'},
@@ -149,7 +165,10 @@ const Map<String, Map<String, String>> _s = {
   'known': {'en': 'Known', 'ru': 'Выучено'},
   'learned': {'en': 'learned', 'ru': 'выучено'},
   'in_simple_words': {'en': 'In simple words', 'ru': 'Простыми словами'},
-  'dictionary_meanings': {'en': 'Dictionary meanings', 'ru': 'Значения из словаря'},
+  'dictionary_meanings': {
+    'en': 'Dictionary meanings',
+    'ru': 'Значения из словаря'
+  },
   'dictionary': {'en': 'Dictionary', 'ru': 'Словарь'},
   'src_wordnet': {'en': 'WordNet', 'ru': 'WordNet'},
   'src_freedict': {'en': 'FreeDict', 'ru': 'FreeDict'},
@@ -157,13 +176,22 @@ const Map<String, Map<String, String>> _s = {
   'cam_more_examples': {'en': 'More examples', 'ru': 'Ещё примеры'},
   'form_plural': {'en': 'plural', 'ru': 'множественное число'},
   'form_past': {'en': 'past tense', 'ru': 'прошедшее время'},
-  'form_past_participle': {'en': 'past participle', 'ru': 'причастие прошедшего времени'},
-  'form_third_person': {'en': 'third person singular', 'ru': 'третье лицо единственного числа'},
+  'form_past_participle': {
+    'en': 'past participle',
+    'ru': 'причастие прошедшего времени'
+  },
+  'form_third_person': {
+    'en': 'third person singular',
+    'ru': 'третье лицо единственного числа'
+  },
   'form_ing': {'en': '-ing form', 'ru': 'форма на -ing'},
   'form_comparative': {'en': 'comparative', 'ru': 'сравнительная степень'},
   'form_superlative': {'en': 'superlative', 'ru': 'превосходная степень'},
   'cam_derived': {'en': 'Word family', 'ru': 'Однокоренные слова'},
-  'cam_collocation': {'en': 'Words it is used with', 'ru': 'Слова, с которыми оно сочетается'},
+  'cam_collocation': {
+    'en': 'Words it is used with',
+    'ru': 'Слова, с которыми оно сочетается'
+  },
   'cam_forms': {'en': 'Forms', 'ru': 'Формы'},
   'cam_weak_form': {'en': 'weak form', 'ru': 'слабая форма'},
   'cam_weak_forms': {'en': 'weak forms', 'ru': 'слабые формы'},
@@ -172,20 +200,41 @@ const Map<String, Map<String, String>> _s = {
   'diki_related': {'en': 'Related phrases', 'ru': 'Связанные выражения'},
   'diki_similar': {'en': 'Similar words', 'ru': 'Похожие слова'},
   'diki_see_also': {'en': 'See also', 'ru': 'Смотрите также'},
-  'diki_more_examples': {'en': 'More example sentences', 'ru': 'Ещё примеры предложений'},
+  'diki_more_examples': {
+    'en': 'More example sentences',
+    'ru': 'Ещё примеры предложений'
+  },
   'diki_sentences': {'en': 'Example sentences', 'ru': 'Примеры предложений'},
-  'diki_similar_collocations': {'en': 'Similar collocations', 'ru': 'Похожие словосочетания'},
-  'diki_more_popular': {'en': 'More popular variant', 'ru': 'Более частый вариант'},
+  'diki_similar_collocations': {
+    'en': 'Similar collocations',
+    'ru': 'Похожие словосочетания'
+  },
+  'diki_more_popular': {
+    'en': 'More popular variant',
+    'ru': 'Более частый вариант'
+  },
   'diki_conjugation': {'en': 'Conjugation', 'ru': 'Спряжение'},
   'diki_source': {'en': 'Source', 'ru': 'Источник'},
   'diki_also': {'en': 'also:', 'ru': 'также:'},
-  'diki_popularity': {'en': 'popularity {n} of 5', 'ru': 'популярность {n} из 5'},
+  'diki_popularity': {
+    'en': 'popularity {n} of 5',
+    'ru': 'популярность {n} из 5'
+  },
   'diki_not_for_children': {'en': 'not for children', 'ru': 'не для детей'},
-  'diki_auto_generated': {'en': 'generated automatically', 'ru': 'создано автоматически'},
-  'diki_auto_translation': {'en': 'Translated automatically', 'ru': 'Автоматический перевод'},
+  'diki_auto_generated': {
+    'en': 'generated automatically',
+    'ru': 'создано автоматически'
+  },
+  'diki_auto_translation': {
+    'en': 'Translated automatically',
+    'ru': 'Автоматический перевод'
+  },
   'src_wooordhunt': {'en': 'WooordHunt', 'ru': 'WooordHunt'},
   'src_yadictionary': {'en': 'YaDictionary', 'ru': 'YaDictionary'},
-  'wh_frequency': {'en': 'frequency rank {n}', 'ru': 'частотность: {n}-е место'},
+  'wh_frequency': {
+    'en': 'frequency rank {n}',
+    'ru': 'частотность: {n}-е место'
+  },
   'wh_ai_translation': {'en': 'AI translation', 'ru': 'Перевод ИИ'},
   'wh_word_forms': {'en': 'Word forms', 'ru': 'Формы слова'},
   'wh_other_forms': {'en': 'Other spellings', 'ru': 'Другие написания'},
@@ -193,7 +242,10 @@ const Map<String, Map<String, String>> _s = {
   'wh_idioms': {'en': 'Idioms', 'ru': 'Идиомы'},
   'wh_phrases': {'en': 'Phrases', 'ru': 'Словосочетания'},
   'wh_examples': {'en': 'Example sentences', 'ru': 'Примеры предложений'},
-  'wh_untranslated': {'en': 'Examples without translation', 'ru': 'Примеры без перевода'},
+  'wh_untranslated': {
+    'en': 'Examples without translation',
+    'ru': 'Примеры без перевода'
+  },
   'wh_related': {'en': 'Related words', 'ru': 'Однокоренные слова'},
   'wh_word_by_word': {'en': 'Word by word', 'ru': 'Пословный перевод'},
   'wh_songs': {'en': 'In songs', 'ru': 'В песнях'},
@@ -239,17 +291,26 @@ const Map<String, Map<String, String>> _pos = {
   'article': {'en': 'article', 'ru': 'артикль'},
   'particle': {'en': 'particle', 'ru': 'частица'},
   'proper noun': {'en': 'proper noun', 'ru': 'имя собственное'},
-  'plural noun': {'en': 'plural noun', 'ru': 'существительное во множественном числе'},
+  'plural noun': {
+    'en': 'plural noun',
+    'ru': 'существительное во множественном числе'
+  },
   'phrasal verb': {'en': 'phrasal verb', 'ru': 'фразовый глагол'},
   'auxiliary verb': {'en': 'auxiliary verb', 'ru': 'вспомогательный глагол'},
   'modal verb': {'en': 'modal verb', 'ru': 'модальный глагол'},
   'phrase': {'en': 'phrase', 'ru': 'фраза'},
-  'prepositional phrase': {'en': 'prepositional phrase', 'ru': 'предложная фраза'},
+  'prepositional phrase': {
+    'en': 'prepositional phrase',
+    'ru': 'предложная фраза'
+  },
   'idiom': {'en': 'idiom', 'ru': 'идиома'},
   'collocation': {'en': 'collocation', 'ru': 'словосочетание'},
   'prefix': {'en': 'prefix', 'ru': 'приставка'},
   'suffix': {'en': 'suffix', 'ru': 'суффикс'},
-  'combining form': {'en': 'combining form', 'ru': 'словообразовательный элемент'},
+  'combining form': {
+    'en': 'combining form',
+    'ru': 'словообразовательный элемент'
+  },
   'abbreviation': {'en': 'abbreviation', 'ru': 'сокращение'},
   'contraction': {'en': 'contraction', 'ru': 'стяжённая форма'},
   'symbol': {'en': 'symbol', 'ru': 'символ'},
@@ -277,6 +338,5 @@ String posName(String lang, String pos) {
 }
 
 /// Practice label/subtitle by type, localized.
-String practiceLabel(String lang, String type) =>
-    tr(lang, 'p_$type');
+String practiceLabel(String lang, String type) => tr(lang, 'p_$type');
 String practiceSub(String lang, String type) => tr(lang, 'p_${type}_sub');

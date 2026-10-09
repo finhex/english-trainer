@@ -11,6 +11,7 @@ import '../app_config.dart';
 import '../progress_store.dart';
 import '../strings.dart';
 import 'practice_screen.dart';
+import '../widgets/loading.dart';
 
 // numbered subsection ("### 15.1 Title", "#### 15.1.1 Title")
 final _subRe =
@@ -165,7 +166,7 @@ class _BookScreenState extends State<BookScreen> {
         appBar: AppBar(title: Text(tr(lang, 'nav_book'))),
         body: Column(children: [
           _searchField(lang),
-          const Expanded(child: Center(child: CircularProgressIndicator())),
+          Expanded(child: Loading(tr(lang, 'loading_book'))),
         ]),
       );
     }
@@ -437,6 +438,7 @@ class _ChapterReaderScreenState extends State<ChapterReaderScreen> {
                 '${tr(lang, 'chapter')} ${ch.id}',
         markdown: ch.grammarFor(lang),
         anchor: _anchor,
+        loading: tr(lang, 'loading_chapter'),
         // the book chapters keep their own practices (fill the gap,
         // word types, build the sentence) - they are not listed under
         // Lessons
