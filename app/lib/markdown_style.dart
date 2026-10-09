@@ -1,8 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import 'widgets/copyable.dart';
@@ -674,22 +677,28 @@ class ReadingView extends StatefulWidget {
   State<ReadingView> createState() => _ReadingViewState();
 }
 
-/// A chapter, a guide or a lesson's text, built as it comes into view.
+/// A chapter, a guide or a lesson's text, with a scrollbar that keeps pace
+/// with it.
 ///
-/// The text is cut into one piece per subsection (buildMarkdownBlocks), and
-/// only the pieces on screen are built and laid out, so even Appendix M
-/// (138 KB) opens at once and scrolls without catching up on anything.
+/// The text is cut into one piece per subsection (buildMarkdownBlocks).
+/// Nearly every text - all below [_heavy] characters - is laid out whole as
+/// it opens (a longer one once its page has slid in, so the slide does not
+/// stutter), so the list knows its length to the pixel and the scrollbar is
+/// an ordinary one, exact. The longest few would make a phone wait for
+/// seconds (Appendix M is 138 KB), and laid out bit by bit while being read
+/// they lagged: they lay out only what is near the screen, so they open at
+/// once, and their scrollbar goes by each piece's height worked out from its
+/// characters (_Gauge) instead.
 ///
-/// What that costs is the length: a list that has not laid out all of its
-/// pieces only estimates how long it is in pixels, and a scrollbar drawn from
-/// that estimate resized and jumped as the estimate changed. Laying the whole
-/// text out to know the length made the biggest chapters wait for seconds on
-/// a phone, and laying it out while it was being read made the scrolling lag.
-/// So the scrollbar here does not use the length at all: it shows which
-/// pieces are on screen (see _PieceScrollbar), which needs nothing laid out
-/// but what is visible. Opened at a subsection, the list starts at it.
+/// The scrollbar once counted pieces, every piece the same: the title, a
+/// divider or the 8-pixel gap between two paragraphs counted as much as a
+/// screenful of text, so the thumb leapt where they passed - at the top of
+/// every text, and all through those cut into few pieces (Appendix L).
 class _ReadingViewState extends State<ReadingView> {
-  static const _heavy = 30000; // characters; below this the build is a blink
+  // characters: up to [_blink] a text is laid out on the frame its page opens;
+  // up to [_heavy] whole, once the page has slid in; above, piece by piece
+  static const _blink = 10000;
+  static const _heavy = 30000;
   static const _anchor = ValueKey('reading-anchor');
   final _jump = ItemScrollController();
   final _positions = ItemPositionsListener.create();
@@ -699,11 +708,40 @@ class _ReadingViewState extends State<ReadingView> {
   List<Widget>? _blocks;
   Object? _blocksFor;
 
+  /// Where the reader is: 0 at the top, 1 at the end; null while the whole
+  /// text fits on the screen.
+  final _place = ValueNotifier<double?>(null);
+
+  /// The list's own scroll position, for a text laid out whole.
+  ScrollPosition? _scroll;
+
+  /// A long text's pieces' heights, guessed, and the sums of those before
+  /// each piece; and the screen's height.
+  List<double> _guess = const [];
+  List<double> _before = const [0];
+  Object? _guessFor;
+  double _screen = 0;
+
+  bool get _whole => widget.markdown.length <= _heavy;
+
+  @override
+  void initState() {
+    super.initState();
+    _positions.itemPositions.addListener(_placeAmongGuesses);
+  }
+
+  @override
+  void dispose() {
+    _positions.itemPositions.removeListener(_placeAmongGuesses);
+    _place.dispose();
+    super.dispose();
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_ready) return;
-    if (widget.markdown.length <= _heavy) {
+    if (widget.markdown.length <= _blink) {
       _ready = true;
       return;
     }
@@ -740,6 +778,78 @@ class _ReadingViewState extends State<ReadingView> {
           anchor: widget.anchor, anchorKey: _anchor);
     }
     return _blocks!;
+  }
+
+  /// A text laid out whole: its place is the list's own, to the pixel.
+  bool _scrolled(ScrollMetrics m, BuildContext? from, int depth) {
+    // the list itself, not a table scrolled sideways inside it
+    if (!_whole || depth != 0 || m.axis != Axis.vertical) return false;
+    _scroll =
+        from?.findAncestorStateOfType<ScrollableState>()?.position ?? _scroll;
+    final span = m.maxScrollExtent - m.minScrollExtent;
+    _place.value =
+        span < 1 ? null : ((m.pixels - m.minScrollExtent) / span).clamp(0, 1);
+    return false;
+  }
+
+  /// A long text's place: the guessed heights above the screen against those
+  /// below it, counting the cut-off parts of the pieces at its edges. That
+  /// only grows while the reader scrolls down, and never moves by itself.
+  void _placeAmongGuesses() {
+    if (_whole || _guess.isEmpty) return;
+    final on = _positions.itemPositions.value
+        .where((p) => p.itemTrailingEdge > 0 && p.itemLeadingEdge < 1);
+    if (on.isEmpty) return;
+    final first = on.reduce((a, b) => a.index < b.index ? a : b);
+    final last = on.reduce((a, b) => a.index > b.index ? a : b);
+    if (last.index >= _guess.length) return;
+    double cut(ItemPosition p, double edge) {
+      final h = p.itemTrailingEdge - p.itemLeadingEdge;
+      return h <= 0 ? 0 : ((edge - p.itemLeadingEdge) / h).clamp(0.0, 1.0);
+    }
+
+    final above = _before[first.index] + cut(first, 0) * _guess[first.index];
+    final below = _before.last -
+        _before[last.index + 1] +
+        (1 - cut(last, 1)) * _guess[last.index];
+    _place.value = above + below < 1 ? null : above / (above + below);
+  }
+
+  void _guessHeights(BuildContext context, List<Widget> items, double width) {
+    final key =
+        (_blocks, items.length, width, MediaQuery.textScalerOf(context));
+    if (key == _guessFor) return;
+    _guessFor = key;
+    final gauge = _Gauge(context, width, widget.markdown);
+    _guess = [for (final w in items) gauge.height(w)];
+    final before = [0.0];
+    for (final h in _guess) {
+      before.add(before.last + h);
+    }
+    _before = before;
+  }
+
+  /// The thumb held at [t] of its track: the text goes to that place.
+  void _dragTo(double t) {
+    if (_whole) {
+      final s = _scroll;
+      if (s == null || !s.hasContentDimensions) return;
+      s.jumpTo(s.minScrollExtent + t * (s.maxScrollExtent - s.minScrollExtent));
+      return;
+    }
+    if (_guess.isEmpty || _screen <= 0) return;
+    // the piece with that much of the text above it, and how far into it
+    final want = t * math.max(0.0, _before.last - _screen);
+    var lo = 0, hi = _guess.length - 1;
+    while (lo < hi) {
+      final mid = (lo + hi + 1) ~/ 2;
+      if (_before[mid] <= want) {
+        lo = mid;
+      } else {
+        hi = mid - 1;
+      }
+    }
+    _jump.jumpTo(index: lo, alignment: -(want - _before[lo]) / _screen);
   }
 
   @override
@@ -793,88 +903,308 @@ class _ReadingViewState extends State<ReadingView> {
     // the text can be selected and copied (Copyable): this is the screen it
     // is read on; the scrollbar is not text
     return Copyable(
-      child: Stack(children: [
-        // On a desktop Flutter puts its own scrollbar on every list. Here
-        // that one is drawn from the length in pixels this list can only
-        // estimate, so it jumped - beside the one below, which counts
-        // pieces and keeps still. Only that one is wanted.
-        ScrollConfiguration(
+      child: LayoutBuilder(builder: (context, box) {
+        _screen = box.maxHeight;
+        if (!_whole) _guessHeights(context, items, box.maxWidth - 32);
+        return Stack(children: [
+          // On a desktop Flutter puts its own scrollbar on every list; only
+          // the one below is wanted, the same on every platform.
+          ScrollConfiguration(
             behavior:
                 ScrollConfiguration.of(context).copyWith(scrollbars: false),
-            child: ScrollablePositionedList.builder(
-              itemCount: items.length,
-              itemBuilder: (_, i) => items[i],
-              itemScrollController: _jump,
-              itemPositionsListener: _positions,
-              initialScrollIndex: start < 0 ? 0 : start,
-              initialAlignment: start < 0 ? 0 : 0.02,
-              padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + bottomInset),
-            )),
-        Positioned(
-          top: 0,
-          bottom: bottomInset,
-          right: 0,
-          child: NotCopyable(
-            child: _PieceScrollbar(
-                count: items.length, positions: _positions, jump: _jump),
+            child: NotificationListener<ScrollMetricsNotification>(
+              onNotification: (n) => _scrolled(n.metrics, n.context, n.depth),
+              child: NotificationListener<ScrollNotification>(
+                onNotification: (n) => _scrolled(n.metrics, n.context, n.depth),
+                child: ScrollablePositionedList.builder(
+                  itemCount: items.length,
+                  itemBuilder: (_, i) => items[i],
+                  itemScrollController: _jump,
+                  itemPositionsListener: _positions,
+                  initialScrollIndex: start < 0 ? 0 : start,
+                  initialAlignment: start < 0 ? 0 : 0.02,
+                  // laid out whole, the list knows its length to the pixel
+                  minCacheExtent: _whole ? 1e7 : null,
+                  padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + bottomInset),
+                ),
+              ),
+            ),
           ),
-        ),
-      ]),
+          Positioned(
+            top: 0,
+            bottom: bottomInset,
+            right: 0,
+            child: NotCopyable(
+              child: _ReadingScrollbar(place: _place, onDrag: _dragTo),
+            ),
+          ),
+        ]);
+      }),
     );
   }
 }
 
-/// A scrollbar for a list that never knows its own length in pixels.
+/// About how tall a piece of a text will be, worked out from its characters.
 ///
-/// The thumb's place is where the reader is among the PIECES of the text:
-/// the share of pieces above the screen against the share below it,
-/// counting the parts of the first and last pieces that are cut off. That
-/// can only grow while the reader scrolls down, so the thumb never steps
-/// back, and it is 0 at the top and 1 at the end. It has one size, so it
-/// cannot change size either. Dragged, it jumps the text to the piece at
-/// that place.
-class _PieceScrollbar extends StatefulWidget {
-  final int count;
-  final ItemPositionsListener positions;
-  final ItemScrollController jump;
-  const _PieceScrollbar(
-      {required this.count, required this.positions, required this.jump});
+/// A long text's scrollbar needs the height of every piece, and laying them
+/// all out is what such a text cannot afford. The guess counts lines: the
+/// characters of each paragraph, list item, heading and table cell, at the
+/// average width the text's own characters have in its own font and size.
+class _Gauge {
+  final double width;
+  final TextScaler scaler;
+  final MarkdownStyleSheet sheet;
+  final TextTheme theme;
+  late final double em; // a character's average width, in font sizes
 
-  @override
-  State<_PieceScrollbar> createState() => _PieceScrollbarState();
+  _Gauge(BuildContext context, this.width, String text)
+      : scaler = MediaQuery.textScalerOf(context),
+        sheet = appMarkdownStyle(context),
+        theme = Theme.of(context).textTheme {
+    final p = sheet.p ?? const TextStyle(fontSize: 14);
+    final sample = plain(text.length > 3000 ? text.substring(0, 3000) : text);
+    final painter = TextPainter(
+      text: TextSpan(text: sample, style: p),
+      textDirection: TextDirection.ltr,
+      textScaler: scaler,
+    )..layout();
+    em = sample.isEmpty
+        ? 0.5
+        : painter.width / sample.length / scaler.scale(p.fontSize ?? 14);
+    painter.dispose();
+  }
+
+  /// The text a reader sees: no markdown, one space between words.
+  static String plain(String s) => s
+      .replaceAllMapped(RegExp(r'!?\[([^\]]*)\]\([^)]*\)'), (m) => m[1]!)
+      .replaceAll(RegExp(r'==|%%|!!|\+\+|[*_`#>|]'), '')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
+
+  double _line(TextStyle? s) =>
+      scaler.scale(s?.fontSize ?? 14) * (s?.height ?? 1.3);
+
+  /// The lines [chars] characters take at [size] in [w] pixels; a little of
+  /// every line is left over where a word did not fit ([fill] is what is
+  /// used), more of it in a narrow table column.
+  int _lines(int chars, double size, double w,
+      {double bold = 1, double fill = 0.94}) {
+    final long = chars * em * bold * scaler.scale(size);
+    return math.max(1, (long / (math.max(w, 40) * fill)).ceil());
+  }
+
+  double height(Widget w) {
+    if (w is SizedBox) return w.height ?? 0;
+    if (w is Divider) return w.height ?? 16;
+    if (w is NotCopyable) return height(w.child);
+    if (w is Padding) {
+      return w.padding.vertical + (w.child == null ? 0 : height(w.child!));
+    }
+    if (w is MarkdownBody) return _markdown(w.data);
+    if (w is _MdTable) return _table(w.rows);
+    if (w is _CodeBlock) return _code(w.text);
+    if (w is ConjBox) return _conj(w.data);
+    if (w is Text) {
+      final s = w.style ?? theme.bodyMedium;
+      return _lines(plain(w.data ?? '').length, s?.fontSize ?? 14, width,
+              bold: 1.08) *
+          _line(s);
+    }
+    if (w is Wrap) return _wrap(w);
+    return 76; // a practice card
+  }
+
+  /// The level chip and the chapter line under the title: side by side, or
+  /// one under the other, each wrapping when it is wider than the screen.
+  double _wrap(Wrap w) {
+    var x = 0.0, run = 0.0, h = 0.0;
+    for (final c in w.children) {
+      final chip = c is Container;
+      final t = c is Container ? c.child : c;
+      if (t is! Text) continue;
+      final s = t.style ?? theme.bodyMedium;
+      final long = plain(t.data ?? '').length *
+              em *
+              (chip ? 1.05 : 1) *
+              scaler.scale(s?.fontSize ?? 14) +
+          (chip ? 20 : 0);
+      final lines = math.max(1, (long / (width * 0.94)).ceil());
+      final tall =
+          lines * scaler.scale(s?.fontSize ?? 14) * 1.43 + (chip ? 8 : 0);
+      if (x > 0 && x + w.spacing + long > width) {
+        h += run + w.runSpacing;
+        x = run = 0;
+      }
+      x += (x > 0 ? w.spacing : 0) + math.min(long, width);
+      run = math.max(run, tall);
+    }
+    return h + run;
+  }
+
+  double _markdown(String data) {
+    final heads = [sheet.h1, sheet.h2, sheet.h3, sheet.h4, sheet.h5, sheet.h6];
+    var h = 0.0, blocks = 0, chars = 0, open = false, quote = false;
+    var indent = 0.0;
+    void end() {
+      if (!open) return;
+      final style = quote ? sheet.blockquote : sheet.p;
+      final pad = sheet.blockquotePadding;
+      h += _lines(chars, style?.fontSize ?? 14,
+                  width - (quote ? (pad?.horizontal ?? 16) + 4 : indent)) *
+              _line(style) +
+          (quote ? pad?.vertical ?? 16 : 0);
+      blocks++;
+      open = false;
+      chars = 0;
+    }
+
+    for (final raw in data.split('\n')) {
+      final t = raw.trim();
+      if (t.isEmpty) {
+        end();
+        continue;
+      }
+      // a rule: a 5-pixel line
+      if (RegExp(r'^(-{3,}|\*{3,}|_{3,})$').hasMatch(t)) {
+        end();
+        h += 5;
+        blocks++;
+        continue;
+      }
+      final head = RegExp(r'^(#{1,6})\s+(.*)$').firstMatch(t);
+      if (head != null) {
+        end();
+        final s = heads[head[1]!.length - 1];
+        h += _lines(plain(head[2]!).length, s?.fontSize ?? 16, width,
+                bold: 1.1) *
+            _line(s);
+        blocks++;
+        continue;
+      }
+      final item = RegExp(r'^([-*+]|\d+[.)])\s').hasMatch(t);
+      final isQuote = t.startsWith('>');
+      if (item || (open && isQuote != quote)) end();
+      if (!open) {
+        open = true;
+        quote = isQuote;
+        final nested = raw.length - raw.trimLeft().length > 1;
+        indent = item ? (sheet.listIndent ?? 24) * (nested ? 2 : 1) : 0;
+      }
+      chars += plain(t).length + 1;
+    }
+    end();
+    return h + math.max(0, blocks - 1) * (sheet.blockSpacing ?? 8);
+  }
+
+  double _table(List<List<String>> rows) {
+    if (rows.isEmpty) return 0;
+    final first = rows.first.isEmpty ? '' : rows.first.first.trim();
+    final card = first == '~card~';
+    final headless = card || rows.first.every((c) => c.trim().isEmpty);
+    final body = headless ? rows.sublist(1) : rows;
+    if (body.isEmpty) return 0;
+    if (card) {
+      // the conjugation box: its words stacked down its cells, not wrapped
+      var h = 14.0;
+      for (final r in body) {
+        final stacked = r.fold<int>(
+            1, (m, c) => math.max(m, ' · '.allMatches(c).length + 1));
+        h += stacked * scaler.scale(12.5) * 1.3 + 12;
+      }
+      return h;
+    }
+    // as _MdTable lays it out: stretched across, or 150-pixel columns
+    // scrolled sideways over a scrollbar of their own
+    final cols = body.fold<int>(0, (m, r) => math.max(m, r.length));
+    final fits = cols * 150 <= width;
+    final column = fits ? math.min(width, 900) / cols : 150.0;
+    var h = fits ? 0.7 : 0.7 + 14 + 21;
+    for (final r in body) {
+      var most = 1;
+      for (final c in r) {
+        most = math.max(
+            most, _lines(plain(c).length, 13, column - 18, fill: 0.85));
+      }
+      h += most * scaler.scale(13) * 1.3 + 14.7;
+    }
+    return h;
+  }
+
+  double _code(String text) {
+    final lines = text.split('\n');
+    final widest = lines.fold<int>(0, (m, l) => math.max(m, l.length));
+    // monospace, not wrapped: too wide, and a scrollbar goes under it
+    final wide = widest * 0.6 * scaler.scale(11.5) > width - 24;
+    return lines.length * scaler.scale(11.5) * 1.35 + 36 + (wide ? 21 : 0);
+  }
+
+  double _conj(Map<String, dynamic> data) {
+    final panels = (data['panels'] as List?) ?? const [];
+    var rows = 0;
+    for (final p in panels) {
+      rows = math.max(rows, ((p as Map)['rows'] as List?)?.length ?? 0);
+    }
+    return 16 + 20 + rows * (scaler.scale(14) * 1.35 + 10);
+  }
 }
 
-class _PieceScrollbarState extends State<_PieceScrollbar> {
+/// The reader's scrollbar: a thumb at the reader's [place] in the text,
+/// shown while the text moves and faded after. It has one size, so it cannot
+/// change size. Held and dragged, it moves the text to that place.
+class _ReadingScrollbar extends StatefulWidget {
+  final ValueListenable<double?> place;
+  final void Function(double t) onDrag;
+  const _ReadingScrollbar({required this.place, required this.onDrag});
+
+  @override
+  State<_ReadingScrollbar> createState() => _ReadingScrollbarState();
+}
+
+class _ReadingScrollbarState extends State<_ReadingScrollbar> {
   static const _thumb = 52.0;
   static const _width = 22.0;
   double? _dragged; // where the finger holds the thumb, 0..1
   bool _seen = false; // shown while scrolling, then fades
+  bool _pending = false; // moved mid-frame, shown after it
   Timer? _fade;
 
   @override
   void initState() {
     super.initState();
-    widget.positions.itemPositions.addListener(_moved);
+    widget.place.addListener(_moved);
   }
 
   @override
-  void didUpdateWidget(_PieceScrollbar old) {
+  void didUpdateWidget(_ReadingScrollbar old) {
     super.didUpdateWidget(old);
-    if (old.positions != widget.positions) {
-      old.positions.itemPositions.removeListener(_moved);
-      widget.positions.itemPositions.addListener(_moved);
+    if (old.place != widget.place) {
+      old.place.removeListener(_moved);
+      widget.place.addListener(_moved);
     }
   }
 
   @override
   void dispose() {
-    widget.positions.itemPositions.removeListener(_moved);
+    widget.place.removeListener(_moved);
     _fade?.cancel();
     super.dispose();
   }
 
   void _moved() {
     if (!mounted) return;
+    // a list can move while it is laid out (back into range when its length
+    // changes); the thumb follows once that frame is done
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      if (!_pending) {
+        _pending = true;
+        SchedulerBinding.instance.addPostFrameCallback((_) {
+          _pending = false;
+          _moved();
+        });
+      }
+      return;
+    }
     setState(() => _seen = true);
     _fade?.cancel();
     _fade = Timer(const Duration(milliseconds: 1400), () {
@@ -882,40 +1212,10 @@ class _PieceScrollbarState extends State<_PieceScrollbar> {
     });
   }
 
-  /// The pieces above the screen and below it, each counting the cut-off
-  /// part of the piece at the edge; null when the whole text is on screen.
-  ({double above, double below})? get _span {
-    final on = widget.positions.itemPositions.value
-        .where((p) => p.itemTrailingEdge > 0 && p.itemLeadingEdge < 1);
-    if (on.isEmpty) return null;
-    final first = on.reduce((a, b) => a.index < b.index ? a : b);
-    final last = on.reduce((a, b) => a.index > b.index ? a : b);
-    double cut(ItemPosition p, double edge) {
-      final h = p.itemTrailingEdge - p.itemLeadingEdge;
-      return h <= 0 ? 0 : ((edge - p.itemLeadingEdge) / h).clamp(0.0, 1.0);
-    }
-
-    final above = first.index + cut(first, 0);
-    final below = widget.count - (last.index + cut(last, 1));
-    if (above + below <= 0.001) return null;
-    return (above: above, below: below);
-  }
-
-  /// Where the reader is: 0 at the top, 1 at the end.
-  double get place {
-    final s = _span;
-    return s == null ? 0 : s.above / (s.above + s.below);
-  }
-
   void _dragTo(double y, double height) {
-    final s = _span;
-    if (s == null) return;
     final t = ((y - _thumb / 2) / (height - _thumb)).clamp(0.0, 1.0);
     setState(() => _dragged = t);
-    // the piece that puts this much of the text above the screen
-    final onScreen = widget.count - s.above - s.below;
-    final index = (t * (widget.count - onScreen)).floor();
-    widget.jump.jumpTo(index: index.clamp(0, widget.count - 1));
+    widget.onDrag(t);
   }
 
   @override
@@ -923,7 +1223,8 @@ class _PieceScrollbarState extends State<_PieceScrollbar> {
     final scheme = Theme.of(context).colorScheme;
     return LayoutBuilder(builder: (context, box) {
       final height = box.maxHeight;
-      if (_span == null || height < _thumb * 2) {
+      final place = widget.place.value;
+      if (place == null || height < _thumb * 2) {
         return const SizedBox(width: _width);
       }
       final at = (_dragged ?? place) * (height - _thumb);

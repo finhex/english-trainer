@@ -13,15 +13,18 @@ import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// A chapter opens at once however long it is, scrolls without catching up
-/// on anything, and its scrollbar stays still.
+/// on anything, and its scrollbar keeps pace with the text.
 ///
-/// Three reports led here. Appendix M (138 KB) built whole on the frame of
+/// Four reports led here. Appendix M (138 KB) built whole on the frame of
 /// the tap left the contents list sitting there. Built only near the screen,
 /// its scrollbar - drawn from a length in pixels the list could only
 /// estimate - resized and jumped. Laid out whole to know that length, it made
-/// a phone wait for seconds, and laid out while being read, it lagged. The
-/// reader now builds only what is on screen and its scrollbar counts pieces,
-/// not pixels.
+/// a phone wait for seconds, and laid out while being read, it lagged. Then
+/// the scrollbar counted pieces instead of pixels, and leapt wherever small
+/// ones passed - at the top of every chapter, and all through Appendix L.
+/// Now every text but the longest few is laid out whole and its scrollbar is
+/// exact; the longest build only what is on screen, and their scrollbar goes
+/// by each piece's height worked out from its text.
 void main() {
   Future<List<Object>> load(WidgetTester tester) async {
     SharedPreferences.setMockInitialValues({});
@@ -61,6 +64,91 @@ void main() {
   double thumb(WidgetTester tester) =>
       tester.getRect(find.byKey(const ValueKey('reading-thumb'))).top -
       tester.getRect(find.byKey(const ValueKey('reading-scrollbar'))).top;
+
+  /// How far the thumb can travel: its track less its own 52 pixels.
+  double travel(WidgetTester tester) =>
+      tester.getSize(find.byKey(const ValueKey('reading-scrollbar'))).height -
+      52;
+
+  /// The text's own scroll position.
+  ScrollPosition text(WidgetTester tester) => tester
+      .stateList<ScrollableState>(find.descendant(
+          of: find.byType(ScrollablePositionedList),
+          matching: find.byType(Scrollable)))
+      .firstWhere((s) => s.position.axis == Axis.vertical)
+      .position;
+
+  /// Where a text laid out whole is, 0 at the top and 1 at the end.
+  double exact(ScrollPosition p) =>
+      (p.pixels - p.minScrollExtent) / (p.maxScrollExtent - p.minScrollExtent);
+
+  testWidgets('the thumb keeps pace with the text from its first line',
+      (tester) async {
+    final stores = await load(tester);
+    tester.view.physicalSize = const Size(400, 800); // a phone
+    final book = (stores[0] as ContentRepository).bookOrder;
+    Lesson id(int n) => book.firstWhere((l) => l.id == n);
+    // Appendix L, reported: a glossary in few pieces, between which the
+    // thumb leapt; a long appendix of headings; a chapter of tables; and the
+    // longest two, laid out only near the screen
+    for (final ch in [id(944), id(903), id(1), id(945), id(64)]) {
+      await tester.pumpWidget(app(stores, reader(book, ch)));
+      await tester.pumpAndSettle();
+      final whole = ch.grammarMd.length <= 30000;
+      expect(thumb(tester), closeTo(0, 0.5), reason: ch.title);
+      final paces = <double>[];
+      for (var i = 0; i < 10; i++) {
+        final from = text(tester).pixels, at = thumb(tester);
+        await tester.timedDrag(find.byType(ScrollablePositionedList),
+            const Offset(0, -150), const Duration(milliseconds: 300));
+        await tester.pumpAndSettle();
+        final p = text(tester);
+        paces.add((thumb(tester) - at) / (p.pixels - from));
+        if (whole) {
+          // to the pixel: where the text is, of how far it goes
+          expect(thumb(tester), closeTo(exact(p) * travel(tester), 1),
+              reason: '${ch.title}, step $i');
+        }
+      }
+      // and at one speed: no leap where a small piece passes
+      final mean = paces.reduce((a, b) => a + b) / paces.length;
+      for (final pace in paces) {
+        expect(pace / mean, inInclusiveRange(whole ? 0.98 : 0.7, 1.4),
+            reason: '${ch.title}: $paces');
+      }
+    }
+  });
+
+  testWidgets('opened at a subsection, the thumb is where the text is',
+      (tester) async {
+    final stores = await load(tester);
+    final book = (stores[0] as ContentRepository).bookOrder;
+    final ch = book.firstWhere((l) => l.id == 944); // Appendix L
+    await tester.pumpWidget(app(stores, reader(book, ch, anchor: 'L.3')));
+    await tester.pumpAndSettle();
+    expect(find.text('L.3 J–P', findRichText: true), findsOneWidget);
+    expect(exact(text(tester)), greaterThan(0.3));
+    expect(thumb(tester), closeTo(exact(text(tester)) * travel(tester), 1));
+  });
+
+  testWidgets('the thumb dragged to the middle puts the text at its middle',
+      (tester) async {
+    final stores = await load(tester);
+    final book = (stores[0] as ContentRepository).bookOrder;
+    final ch = book.firstWhere((l) => l.id == 903); // Appendix C, laid whole
+    await tester.pumpWidget(app(stores, reader(book, ch)));
+    await tester.pumpAndSettle();
+    final track =
+        tester.getRect(find.byKey(const ValueKey('reading-scrollbar')));
+    final grab =
+        await tester.startGesture(Offset(track.center.dx, track.top + 26));
+    await grab.moveTo(Offset(track.center.dx, track.center.dy));
+    await tester.pump();
+    expect(exact(text(tester)), closeTo(0.5, 0.01));
+    await grab.up();
+    await tester.pumpAndSettle();
+    expect(thumb(tester), closeTo(travel(tester) / 2, 1));
+  });
 
   testWidgets('the longest chapter opens at once and builds only what is seen',
       (tester) async {

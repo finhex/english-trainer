@@ -158,6 +158,36 @@ void main() {
             last = thumb();
           }
           expect(last, greaterThan(0), reason: 'the reader moved on');
+
+          // a text laid out whole - nearly every one - has its thumb exactly
+          // where the text is: Appendix L's leapt where its few pieces met
+          await tester.pageBack();
+          await tester.pumpAndSettle();
+          final glossary = book.firstWhere((l) => l.id == 944);
+          Navigator.of(tester.element(find.byType(Scaffold).first)).push(
+              MaterialPageRoute(
+                  builder: (_) => ChapterReaderScreen(
+                      chapters: book, index: book.indexOf(glossary))));
+          await tester.pumpAndSettle();
+          final travel = tester
+                  .getSize(find.byKey(const ValueKey('reading-scrollbar')))
+                  .height -
+              52;
+          for (var i = 0; i < 8; i++) {
+            await tester.drag(
+                find.byType(ScrollablePositionedList), const Offset(0, -250));
+            await tester.pumpAndSettle();
+            final p = tester
+                .stateList<ScrollableState>(find.descendant(
+                    of: find.byType(ScrollablePositionedList),
+                    matching: find.byType(Scrollable)))
+                .firstWhere((s) => s.position.axis == Axis.vertical)
+                .position;
+            final at = (p.pixels - p.minScrollExtent) /
+                (p.maxScrollExtent - p.minScrollExtent);
+            expect(thumb(), closeTo(at * travel, 1),
+                reason: 'Appendix L, step $i');
+          }
         } finally {
           debugDefaultTargetPlatformOverride = null;
           tester.view.reset();
