@@ -1,9 +1,10 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter_markdown/flutter_markdown.dart';
+import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import 'widgets/copyable.dart';
 import 'package:markdown/markdown.dart' as md;
 
@@ -670,138 +671,58 @@ class ReadingView extends StatefulWidget {
   State<ReadingView> createState() => _ReadingViewState();
 }
 
-/// A chapter, a guide or a lesson's text.
+/// A chapter, a guide or a lesson's text, built as it comes into view.
 ///
-/// The text is cut into one piece per subsection (buildMarkdownBlocks) and
-/// shown in a list, so scrolling repaints only what is on screen: the whole
-/// text in one column was repainted on every frame, and a long appendix
-/// stuttered.
+/// The text is cut into one piece per subsection (buildMarkdownBlocks), and
+/// only the pieces on screen are built and laid out, so even Appendix M
+/// (138 KB) opens at once and scrolls without catching up on anything.
 ///
-/// The list is laid out whole before anyone scrolls it. A list that has only
-/// measured what is near the screen estimates its length, re-estimates with
-/// each piece it meets, and its scrollbar thumb resized and jumped. And a long
-/// text (Appendix M is 138 KB) laid out a few screens a frame WHILE it could
-/// be scrolled made those frames slow on a phone: the scrolling lagged until
-/// the layout had caught up. So a long text is laid out behind its spinner -
-/// a little each frame, as much as the device manages in a frame, so the
-/// spinner keeps turning - and shown when it is whole; scrolled from the
-/// first touch, it has nothing left to do. Nothing is built while a new route
-/// slides in. Opened at a subsection, it is shown at that subsection. An
-/// ordinary chapter is laid out at once and shown straight away.
+/// What that costs is the length: a list that has not laid out all of its
+/// pieces only estimates how long it is in pixels, and a scrollbar drawn from
+/// that estimate resized and jumped as the estimate changed. Laying the whole
+/// text out to know the length made the biggest chapters wait for seconds on
+/// a phone, and laying it out while it was being read made the scrolling lag.
+/// So the scrollbar here does not use the length at all: it shows which
+/// pieces are on screen (see _PieceScrollbar), which needs nothing laid out
+/// but what is visible. Opened at a subsection, the list starts at it.
 class _ReadingViewState extends State<ReadingView> {
   static const _heavy = 30000; // characters; below this the build is a blink
-  static const _whole = 1e7; // a cache extent that covers any text whole
-  final _scroll = ScrollController();
-  final _anchorKey = GlobalKey();
+  static const _anchor = ValueKey('reading-anchor');
+  final _jump = ItemScrollController();
+  final _positions = ItemPositionsListener.create();
+  bool _ready = false; // a long text waits for a new route to slide in
 
-  // a long text: not built yet (the route is sliding in), then laid out out
-  // of sight, then shown
-  bool _building = false;
-  bool _shown = false;
-  bool _sentToAnchor = false;
-  late double _cacheExtent;
-  double _step = 2; // viewports laid out per frame while out of sight
-  final _clock = Stopwatch();
-
-  // the text's pieces, made once: rebuilding them on every frame of the
-  // layout would parse the whole Markdown again each time
+  // the text's pieces, made once per text, theme and text size
   List<Widget>? _blocks;
   Object? _blocksFor;
-
-  bool get _isHeavy => widget.markdown.length > _heavy;
-
-  @override
-  void initState() {
-    super.initState();
-    _cacheExtent = _isHeavy ? 0 : _whole;
-    _shown = !_isHeavy;
-  }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_shown) {
-      // an ordinary chapter opened at a subsection: there once it is drawn
-      if (widget.anchor != null && !_sentToAnchor) {
-        _sentToAnchor = true;
-        WidgetsBinding.instance
-            .addPostFrameCallback((_) => _toAnchor(animate: true));
-      }
+    if (_ready) return;
+    if (widget.markdown.length <= _heavy) {
+      _ready = true;
       return;
     }
-    if (_building) return;
+    // building on the frame the page slides in would stutter the slide
     final opening = ModalRoute.of(context)?.animation;
     if (opening == null || opening.isCompleted) {
-      _startBuilding();
+      _showSoon();
       return;
     }
     void whenOpen(AnimationStatus status) {
       if (status == AnimationStatus.completed) {
         opening.removeStatusListener(whenOpen);
-        _startBuilding();
+        _showSoon();
       }
     }
 
     opening.addStatusListener(whenOpen);
   }
 
-  @override
-  void dispose() {
-    _scroll.dispose();
-    super.dispose();
-  }
-
-  void _startBuilding() {
-    if (!mounted || _building) return;
-    setState(() => _building = true);
-    _clock.start();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _layOutMore());
-  }
-
-  /// One more slice of the text laid out, out of sight. The slice grows
-  /// while a frame takes less than half its budget and shrinks when it takes
-  /// more, so a fast device finishes in a few frames and a slow one still
-  /// turns the spinner. Once the text is whole, it is shown.
-  void _layOutMore() {
-    if (!mounted || _shown) return;
-    if (!_scroll.hasClients) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _layOutMore());
-      return;
-    }
-    final frame = _clock.elapsedMilliseconds;
-    _clock.reset();
-    if (frame < 8) {
-      _step *= 2;
-    } else if (frame > 33 && _step > 0.5) {
-      _step /= 2;
-    }
-    final p = _scroll.position;
-    if (_cacheExtent >= p.maxScrollExtent + p.viewportDimension) {
-      setState(() {
-        _cacheExtent = _whole;
-        _shown = true;
+  void _showSoon() => WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() => _ready = true);
       });
-      if (widget.anchor != null) {
-        WidgetsBinding.instance
-            .addPostFrameCallback((_) => _toAnchor(animate: false));
-      }
-      return;
-    }
-    setState(() => _cacheExtent += p.viewportDimension * _step);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _layOutMore());
-  }
-
-  /// To the subsection the text was opened at - at once when it has just
-  /// been shown, so it never appears at its top first.
-  void _toAnchor({required bool animate}) {
-    if (!mounted) return;
-    final ctx = _anchorKey.currentContext;
-    if (ctx != null) {
-      Scrollable.ensureVisible(ctx,
-          duration: animate ? const Duration(milliseconds: 350) : Duration.zero,
-          alignment: 0.02);
-    }
-  }
 
   List<Widget> _textBlocks(BuildContext context) {
     final key = (
@@ -813,15 +734,14 @@ class _ReadingViewState extends State<ReadingView> {
     if (_blocks == null || _blocksFor != key) {
       _blocksFor = key;
       _blocks = buildMarkdownBlocks(context, widget.markdown,
-          anchor: widget.anchor, anchorKey: _anchorKey);
+          anchor: widget.anchor, anchorKey: _anchor);
     }
     return _blocks!;
   }
 
   @override
   Widget build(BuildContext context) {
-    const spinner = Center(child: CircularProgressIndicator());
-    if (!_shown && !_building) return spinner;
+    if (!_ready) return const Center(child: CircularProgressIndicator());
     final scheme = Theme.of(context).colorScheme;
     // keep the last lines clear of the Android system nav bar (3 buttons)
     final bottomInset = MediaQuery.of(context).padding.bottom;
@@ -866,26 +786,172 @@ class _ReadingViewState extends State<ReadingView> {
       // not read
       for (final w in widget.trailing) NotCopyable(child: w),
     ];
+    final start = items.indexWhere((w) => w.key == _anchor);
     // the text can be selected and copied (Copyable): this is the screen it
-    // is read on
-    final text = Copyable(
-      child: Scrollbar(
-        controller: _scroll,
-        // ignore notifications bubbling up from inner horizontal scrolls so
-        // the vertical scroll never jumps when a table/code block is swiped
-        notificationPredicate: (n) => n.depth == 0,
-        child: ListView.builder(
-          controller: _scroll,
-          scrollCacheExtent: ScrollCacheExtent.pixels(_cacheExtent),
-          padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + bottomInset),
+    // is read on; the scrollbar is not text
+    return Copyable(
+      child: Stack(children: [
+        ScrollablePositionedList.builder(
           itemCount: items.length,
           itemBuilder: (_, i) => items[i],
+          itemScrollController: _jump,
+          itemPositionsListener: _positions,
+          initialScrollIndex: start < 0 ? 0 : start,
+          initialAlignment: start < 0 ? 0 : 0.02,
+          padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + bottomInset),
         ),
-      ),
+        Positioned(
+          top: 0,
+          bottom: bottomInset,
+          right: 0,
+          child: NotCopyable(
+            child: _PieceScrollbar(
+                count: items.length, positions: _positions, jump: _jump),
+          ),
+        ),
+      ]),
     );
-    if (_shown) return text;
-    // laid out, but not painted and not touchable, until it is whole
-    return Stack(children: [Offstage(child: text), spinner]);
+  }
+}
+
+/// A scrollbar for a list that never knows its own length in pixels.
+///
+/// The thumb's place is where the reader is among the PIECES of the text:
+/// the share of pieces above the screen against the share below it,
+/// counting the parts of the first and last pieces that are cut off. That
+/// can only grow while the reader scrolls down, so the thumb never steps
+/// back, and it is 0 at the top and 1 at the end. It has one size, so it
+/// cannot change size either. Dragged, it jumps the text to the piece at
+/// that place.
+class _PieceScrollbar extends StatefulWidget {
+  final int count;
+  final ItemPositionsListener positions;
+  final ItemScrollController jump;
+  const _PieceScrollbar(
+      {required this.count, required this.positions, required this.jump});
+
+  @override
+  State<_PieceScrollbar> createState() => _PieceScrollbarState();
+}
+
+class _PieceScrollbarState extends State<_PieceScrollbar> {
+  static const _thumb = 52.0;
+  static const _width = 22.0;
+  double? _dragged; // where the finger holds the thumb, 0..1
+  bool _seen = false; // shown while scrolling, then fades
+  Timer? _fade;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.positions.itemPositions.addListener(_moved);
+  }
+
+  @override
+  void didUpdateWidget(_PieceScrollbar old) {
+    super.didUpdateWidget(old);
+    if (old.positions != widget.positions) {
+      old.positions.itemPositions.removeListener(_moved);
+      widget.positions.itemPositions.addListener(_moved);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.positions.itemPositions.removeListener(_moved);
+    _fade?.cancel();
+    super.dispose();
+  }
+
+  void _moved() {
+    if (!mounted) return;
+    setState(() => _seen = true);
+    _fade?.cancel();
+    _fade = Timer(const Duration(milliseconds: 1400), () {
+      if (mounted && _dragged == null) setState(() => _seen = false);
+    });
+  }
+
+  /// The pieces above the screen and below it, each counting the cut-off
+  /// part of the piece at the edge; null when the whole text is on screen.
+  ({double above, double below})? get _span {
+    final on = widget.positions.itemPositions.value
+        .where((p) => p.itemTrailingEdge > 0 && p.itemLeadingEdge < 1);
+    if (on.isEmpty) return null;
+    final first = on.reduce((a, b) => a.index < b.index ? a : b);
+    final last = on.reduce((a, b) => a.index > b.index ? a : b);
+    double cut(ItemPosition p, double edge) {
+      final h = p.itemTrailingEdge - p.itemLeadingEdge;
+      return h <= 0 ? 0 : ((edge - p.itemLeadingEdge) / h).clamp(0.0, 1.0);
+    }
+
+    final above = first.index + cut(first, 0);
+    final below = widget.count - (last.index + cut(last, 1));
+    if (above + below <= 0.001) return null;
+    return (above: above, below: below);
+  }
+
+  /// Where the reader is: 0 at the top, 1 at the end.
+  double get place {
+    final s = _span;
+    return s == null ? 0 : s.above / (s.above + s.below);
+  }
+
+  void _dragTo(double y, double height) {
+    final s = _span;
+    if (s == null) return;
+    final t = ((y - _thumb / 2) / (height - _thumb)).clamp(0.0, 1.0);
+    setState(() => _dragged = t);
+    // the piece that puts this much of the text above the screen
+    final onScreen = widget.count - s.above - s.below;
+    final index = (t * (widget.count - onScreen)).floor();
+    widget.jump.jumpTo(index: index.clamp(0, widget.count - 1));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return LayoutBuilder(builder: (context, box) {
+      final height = box.maxHeight;
+      if (_span == null || height < _thumb * 2) {
+        return const SizedBox(width: _width);
+      }
+      final at = (_dragged ?? place) * (height - _thumb);
+      return GestureDetector(
+        key: const ValueKey('reading-scrollbar'),
+        behavior: HitTestBehavior.translucent,
+        onVerticalDragStart: (d) => _dragTo(d.localPosition.dy, height),
+        onVerticalDragUpdate: (d) => _dragTo(d.localPosition.dy, height),
+        onVerticalDragEnd: (_) {
+          setState(() => _dragged = null);
+          _moved();
+        },
+        child: SizedBox(
+          width: _width,
+          height: height,
+          child: AnimatedOpacity(
+            opacity: _seen || _dragged != null ? 1 : 0,
+            duration: const Duration(milliseconds: 250),
+            child: Stack(children: [
+              Positioned(
+                key: const ValueKey('reading-thumb'),
+                top: at,
+                right: 3,
+                child: Container(
+                  width: _dragged != null ? 8 : 6,
+                  height: _thumb,
+                  decoration: BoxDecoration(
+                    color: scheme.onSurface
+                        .withValues(alpha: _dragged != null ? 0.55 : 0.35),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+              ),
+            ]),
+          ),
+        ),
+      );
+    });
   }
 }
 
