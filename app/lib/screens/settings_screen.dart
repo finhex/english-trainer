@@ -7,6 +7,7 @@ import '../strings.dart';
 import '../text_scale_store.dart';
 import '../theme_store.dart';
 import '../words_store.dart';
+import '../widgets/whole_list.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -102,6 +103,7 @@ class SettingsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(tr(lang, 'nav_settings'))),
       body: ListView(
+        scrollCacheExtent: wholeList, // a still scrollbar (whole_list.dart)
         children: [
           // Language: a row that opens a list. Three names in a segmented bar
           // ran off the side of a phone screen, and a list has room for more.

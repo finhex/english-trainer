@@ -7,6 +7,7 @@ import '../models.dart';
 import '../progress_store.dart';
 import '../strings.dart';
 import 'lesson_home_screen.dart';
+import '../widgets/whole_list.dart';
 
 /// The lesson list: the course lessons, numbered 1..N, each showing how far
 /// its practice has got. Tapping one opens the read-or-practice screen.
@@ -27,6 +28,7 @@ class LessonsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(tr(lang, 'lessons'))),
       body: ListView.builder(
+        scrollCacheExtent: wholeList, // a still scrollbar (whole_list.dart)
         padding: const EdgeInsets.only(bottom: 16),
         itemCount: lessons.length,
         itemBuilder: (context, i) {

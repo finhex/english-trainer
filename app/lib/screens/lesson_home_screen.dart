@@ -8,6 +8,7 @@ import '../progress_store.dart';
 import '../strings.dart';
 import 'lesson_detail_screen.dart';
 import 'practice_screen.dart';
+import '../widgets/whole_list.dart';
 
 /// What to do with a lesson — read the explanation, or run one of its
 /// practices. A full screen rather than a sheet, so each choice gets room for
@@ -46,6 +47,7 @@ class LessonHomeScreen extends StatelessWidget {
         ),
       ),
       body: ListView(
+        scrollCacheExtent: wholeList, // a still scrollbar (whole_list.dart)
         padding: const EdgeInsets.all(16),
         children: [
           _BigCard(

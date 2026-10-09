@@ -714,11 +714,15 @@ class _MoreExamplesState extends State<_MoreExamples> {
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 Icon(_open ? Icons.expand_less : Icons.expand_more,
                     size: 18, color: scheme.primary),
-                Text(widget.title,
-                    style: TextStyle(
-                        color: scheme.primary,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600)),
+                // wraps rather than running off a narrow phone at the
+                // largest text
+                Flexible(
+                  child: Text(widget.title,
+                      style: TextStyle(
+                          color: scheme.primary,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600)),
+                ),
               ]),
             ),
           ),

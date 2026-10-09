@@ -14,6 +14,7 @@ import '../widgets/diki_entry.dart';
 import '../widgets/wooordhunt_entry.dart';
 import '../widgets/yadictionary_entry.dart';
 import '../widgets/copyable.dart';
+import '../widgets/whole_list.dart';
 
 /// FreeDict's Wiktionary data names parts of speech in shorthand; the page
 /// shows them in full.
@@ -206,6 +207,7 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
       body: Copyable(
           child: ListView(
         controller: _scroll,
+        scrollCacheExtent: wholeList, // a still scrollbar (whole_list.dart)
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
         children: [
           Row(
@@ -379,11 +381,13 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
                       Icon(Icons.lightbulb_outline,
                           size: 18, color: scheme.onPrimaryContainer),
                       const SizedBox(width: 6),
-                      Text(tr(lang, 'in_simple_words'),
-                          style: Theme.of(context)
-                              .textTheme
-                              .labelLarge
-                              ?.copyWith(color: scheme.onPrimaryContainer)),
+                      Flexible(
+                        child: Text(tr(lang, 'in_simple_words'),
+                            style: Theme.of(context)
+                                .textTheme
+                                .labelLarge
+                                ?.copyWith(color: scheme.onPrimaryContainer)),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 6),

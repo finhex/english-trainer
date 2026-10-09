@@ -90,6 +90,23 @@ class _Row {
   const _Row(this.kind, this.text, [this.ch, this.subNum]);
 }
 
+/// The contents' rows, with the list's length known: their heights added up.
+///
+/// Given each row's height, a list still does not add them up for its
+/// length; it guesses it from the rows it has laid out so far, and changes
+/// the guess as it meets new ones. Scrolled through, the contents grew and
+/// shrank by up to a hundred screens, and the scrollbar's thumb jumped.
+class _KnownLength extends SliverChildBuilderDelegate {
+  final double Function() length;
+  _KnownLength(super.builder,
+      {required super.childCount, required this.length});
+
+  @override
+  double? estimateMaxScrollOffset(int firstIndex, int lastIndex,
+          double leadingScrollOffset, double trailingScrollOffset) =>
+      length();
+}
+
 /// The whole grammar/phonetics book, read-only, in original order:
 /// Parts → chapters → subsections, all always visible, with a book search.
 class BookScreen extends StatefulWidget {
@@ -293,6 +310,7 @@ class _BookScreenState extends State<BookScreen> {
 
     double? extentsWidth;
     List<double> extents = const [];
+    var length = 0.0;
     double extentOf(int i, double width) {
       if (extentsWidth != width) {
         extentsWidth = width;
@@ -312,6 +330,8 @@ class _BookScreenState extends State<BookScreen> {
                       _ => textHeight(r.text, subStyle, width - 78) + 12,
                     }
                 ]);
+        // added in the order the list adds them, to the same last digit
+        length = extents.fold(0.0, (a, b) => a + b);
       }
       return extents[i];
     }
@@ -369,13 +389,13 @@ class _BookScreenState extends State<BookScreen> {
           Expanded(
             child: rows.isEmpty
                 ? Center(child: Text(tr(lang, 'no_words')))
-                : ListView.builder(
+                : ListView.custom(
                     controller: _list,
                     padding: const EdgeInsets.only(bottom: 16),
-                    itemCount: rows.length,
                     itemExtentBuilder: (i, d) =>
                         i < rows.length ? extentOf(i, d.crossAxisExtent) : null,
-                    itemBuilder: (_, i) => buildRow(rows[i]),
+                    childrenDelegate: _KnownLength((_, i) => buildRow(rows[i]),
+                        childCount: rows.length, length: () => length),
                   ),
           ),
         ],

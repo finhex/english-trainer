@@ -764,11 +764,15 @@ class _FoldState extends State<_Fold> {
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 Icon(_open ? Icons.expand_less : Icons.expand_more,
                     size: 20, color: scheme.primary),
-                Text(widget.title,
-                    style: TextStyle(
-                        color: scheme.primary,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600)),
+                // "Ещё примеры предложений (123)" at the largest text is
+                // wider than a phone: it wraps instead of running off
+                Flexible(
+                  child: Text(widget.title,
+                      style: TextStyle(
+                          color: scheme.primary,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600)),
+                ),
               ]),
             ),
           ),

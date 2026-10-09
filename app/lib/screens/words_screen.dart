@@ -6,6 +6,7 @@ import '../strings.dart';
 import '../vocab_repository.dart';
 import '../words_store.dart';
 import 'word_list_screen.dart';
+import '../widgets/whole_list.dart';
 
 /// Vocabulary home: the 10k words grouped by CEFR level, with a known counter.
 class WordsScreen extends StatelessWidget {
@@ -20,6 +21,7 @@ class WordsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(tr(lang, 'nav_vocab'))),
       body: ListView(
+        scrollCacheExtent: wholeList, // a still scrollbar (whole_list.dart)
         padding: const EdgeInsets.all(12),
         children: [
           for (final level in vocab.levels)
@@ -97,21 +99,31 @@ class _LevelCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(name,
-                        style: Theme.of(context)
-                            .textTheme
-                            .titleMedium
-                            ?.copyWith(
-                                color: scheme.primary,
-                                fontWeight: FontWeight.bold)),
-                  ),
-                  Text('$known / $total $learnedLabel'),
-                  const SizedBox(width: 6),
-                  const Icon(Icons.chevron_right),
-                ],
+              LayoutBuilder(
+                builder: (context, card) => Row(
+                  children: [
+                    Expanded(
+                      child: Text(name,
+                          style: Theme.of(context)
+                              .textTheme
+                              .titleMedium
+                              ?.copyWith(
+                                  color: scheme.primary,
+                                  fontWeight: FontWeight.bold)),
+                    ),
+                    // at most a little over half the card: a count wider
+                    // than that - very large text on a narrow phone - wraps
+                    // instead of running off the card
+                    ConstrainedBox(
+                      constraints:
+                          BoxConstraints(maxWidth: card.maxWidth * 0.55),
+                      child: Text('$known / $total $learnedLabel',
+                          textAlign: TextAlign.end),
+                    ),
+                    const SizedBox(width: 6),
+                    const Icon(Icons.chevron_right),
+                  ],
+                ),
               ),
               const SizedBox(height: 10),
               ClipRRect(
