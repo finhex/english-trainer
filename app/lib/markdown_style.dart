@@ -1424,7 +1424,9 @@ class _ReadingScrollbarState extends State<_ReadingScrollbar> {
           width: _width,
           height: height,
           child: AnimatedOpacity(
-            opacity: _seen || _dragged != null ? 1 : 0,
+            // always there to take hold of - on a phone too - and brighter
+            // while the text moves
+            opacity: _seen || _dragged != null ? 1 : 0.5,
             duration: const Duration(milliseconds: 250),
             child: Stack(children: [
               Positioned(
@@ -1499,8 +1501,9 @@ class ConjBox extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
+      // wider than the screen, it scrolls sideways over a scrollbar of its
+      // own, as the book's tables do
+      child: HScroll(
         child: Container(
           decoration: BoxDecoration(
             border: Border.all(color: _blue),

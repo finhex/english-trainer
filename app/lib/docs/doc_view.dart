@@ -7,7 +7,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_svg/flutter_svg.dart';
 
-import '../markdown_style.dart' show ReadingView, themedSvg;
+import '../markdown_style.dart' show HScroll, ReadingView, themedSvg;
 
 /// The guides of the Docs tab as their pages look.
 ///
@@ -28,8 +28,8 @@ class DocPages {
   /// Loaded once, off the screen's thread: it is two megabytes, and not
   /// kept as text besides (the asset cache would hold it for good).
   static Future<DocPages> load() => _loading ??= () async {
-        final raw = await rootBundle.loadString('assets/docs_pages.json',
-            cache: false);
+        final raw =
+            await rootBundle.loadString('assets/docs_pages.json', cache: false);
         return DocPages._(await compute(_decode, raw));
       }();
 
@@ -397,7 +397,8 @@ class DocRenderer {
   /// A block-level element: its box, then what it lays out inside. An item
   /// of a flex row ([shrink]) is as wide as what it holds, as in CSS, not as
   /// wide as the row.
-  Widget _box(DocNode n, DocStyle parent, Color behind, {bool shrink = false}) {
+  Widget _box(DocNode n, DocStyle parent, Color behind,
+      {bool shrink = false, bool cell = false}) {
     final s = _styleOf(n.widths);
     final display = s['display'] ?? 'block';
     if (display == 'none') return const SizedBox.shrink();
@@ -415,11 +416,13 @@ class DocRenderer {
         _ => _flow(n, inh, here, shrink),
       };
     }
-    return _decorate(n, s, inh, body);
+    return _decorate(n, s, inh, body, cell: cell);
   }
 
-  /// Padding, border, background, shadow, corners, opacity, sizes.
-  Widget _decorate(DocNode n, DocStyle s, DocStyle inh, Widget body) {
+  /// Padding, border, background, shadow, corners, opacity, sizes. A table
+  /// cell's bottom border is its row's (see _table).
+  Widget _decorate(DocNode n, DocStyle s, DocStyle inh, Widget body,
+      {bool cell = false}) {
     final current = color(inh['color']);
     double side(String k) => len(s[k]) ?? 0;
     BorderSide edge(String sd) {
@@ -433,7 +436,7 @@ class DocRenderer {
     }
 
     final top = edge('top'), right = edge('right');
-    final bottom = edge('bottom'), left = edge('left');
+    final bottom = cell ? BorderSide.none : edge('bottom'), left = edge('left');
     final radius = math.min(len(s['border-radius']) ?? 0, 999.0);
     final r = BorderRadius.circular(radius);
     final bg = color(s['background-color']);
@@ -596,6 +599,9 @@ class DocRenderer {
     if (spans.isEmpty) return const SizedBox.shrink();
     return Text.rich(
       TextSpan(style: textStyle(inh), children: spans),
+      // white-space: nowrap - a formula kept on one line
+      softWrap:
+          !(inh['white-space'] == 'nowrap' || inh['white-space'] == 'pre'),
       textAlign: switch (inh['text-align']) {
         'center' => TextAlign.center,
         'right' || 'end' => TextAlign.right,
@@ -701,6 +707,25 @@ class DocRenderer {
       DocNode n, DocStyle inh, Color behind,
       {bool shrink = false}) {
     final out = <(String, Widget, double, double)>[];
+    // a ::before in a grid or a flex row is an item of it, the first - a
+    // list's bullet in its own column, beside the text
+    final b = n.before == null ? null : _styleOf(n.beforeWidths);
+    if (b != null && b['position'] != 'absolute') {
+      out.add((
+        b['flex'] ?? 'none',
+        Padding(
+          padding: EdgeInsets.only(
+              left: len(b['margin-left']) ?? 0, top: len(b['margin-top']) ?? 0),
+          child: Align(
+              alignment: Alignment.topLeft,
+              widthFactor: 1,
+              heightFactor: 1,
+              child: _beforeBox(n, b, inh)),
+        ),
+        0,
+        0
+      ));
+    }
     for (final k in n.kids) {
       if (k is String) {
         if (k.trim().isNotEmpty) out.add(('', _paragraph([k], inh), 0, 0));
@@ -942,6 +967,21 @@ class DocRenderer {
     if (ncol == 0) return const SizedBox.shrink();
     final weights = List<double>.filled(ncol, 4);
     final stated = <int, TableColumnWidth>{};
+    // a column is never narrower than its longest word, which a browser
+    // does not break: "Непереходный", not "Непереходн / ый"
+    final longest = List<double>.filled(ncol, 0);
+    final measured = <String, double>{};
+    double wordWidth(String word, DocStyle st) => measured.putIfAbsent(
+            '$word|${st['font-size']}|${st['font-weight']}|'
+            '${st['font-family']}|${st['letter-spacing']}', () {
+          final tp = TextPainter(
+              text: TextSpan(text: word, style: textStyle(st)),
+              textDirection: TextDirection.ltr)
+            ..layout();
+          final w = tp.width;
+          tp.dispose();
+          return w;
+        });
     for (final r in cells) {
       for (final (i, c) in r.indexed) {
         final w = _styleOf(c.widths)['width'];
@@ -953,15 +993,50 @@ class DocRenderer {
         }
         weights[i] =
             math.max(weights[i], c.text.trim().length.clamp(4, 48).toDouble());
+        // a column of text that does not wrap is as wide as that text
+        final cs = _styleOf(c.widths);
+        final st = _inherit(
+            _inherit(inh, _styleOf(rows[cells.indexOf(r)].widths)), cs);
+        final ws = st['white-space'];
+        final pad = (len(cs['padding-left']) ?? 0) +
+            (len(cs['padding-right']) ?? 0) +
+            (len(cs['border-left-width']) ?? 0) +
+            (len(cs['border-right-width']) ?? 0);
+        for (final word in c.text.split(RegExp(r'\s+'))) {
+          if (word.isEmpty) continue;
+          longest[i] = math.max(
+              longest[i], wordWidth(_transform(word, st), st) + pad + 1);
+        }
+        if ((ws == 'nowrap' || ws == 'pre') && !stated.containsKey(i)) {
+          stated[i] = const IntrinsicColumnWidth();
+        }
       }
     }
     final minW = len(s['min-width']) ?? 0;
+    // a row's line under it, drawn the row's height down: its cells are as
+    // tall as the row in a browser, not each as tall as its own text
+    BorderSide under(List<DocNode> r) {
+      for (final c in r) {
+        final cs = _styleOf(c.widths);
+        final w = len(cs['border-bottom-width']) ?? 0;
+        if (w > 0 && cs['border-bottom-style'] != 'none') {
+          return BorderSide(
+              color: color(cs['border-bottom-color'], color(inh['color'])) ??
+                  const Color(0xFF000000),
+              width: w);
+        }
+      }
+      return BorderSide.none;
+    }
+
     return LayoutBuilder(builder: (context, c) {
       final room = c.maxWidth;
       final table = Table(
         columnWidths: {
           for (var i = 0; i < ncol; i++)
-            i: stated[i] ?? FlexColumnWidth(weights[i])
+            i: stated[i] ??
+                MaxColumnWidth(
+                    FixedColumnWidth(longest[i]), FlexColumnWidth(weights[i]))
         },
         defaultVerticalAlignment: TableCellVerticalAlignment.top,
         children: [
@@ -969,24 +1044,29 @@ class DocRenderer {
             TableRow(
               decoration: () {
                 final bg = color(_styleOf(rows[ri].widths)['background-color']);
-                return bg == null || bg.a == 0
-                    ? null
-                    : BoxDecoration(color: bg);
+                final line = under(r);
+                if ((bg == null || bg.a == 0) && line == BorderSide.none) {
+                  return null;
+                }
+                return BoxDecoration(
+                    color: bg == null || bg.a == 0 ? null : bg,
+                    border: Border(bottom: line));
               }(),
               children: [
                 for (var i = 0; i < ncol; i++)
                   i < r.length
                       ? _box(r[i], _inherit(inh, _styleOf(rows[ri].widths)),
-                          behind)
+                          behind,
+                          cell: true)
                       : const SizedBox.shrink()
               ],
             ),
         ],
       );
       if (minW <= room) return table;
-      return SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: SizedBox(width: minW, child: table));
+      // sideways, with its scrollbar showing under it, as the book's tables
+      return HScroll(
+          forceVisible: true, child: SizedBox(width: minW, child: table));
     });
   }
 
@@ -1010,8 +1090,7 @@ class DocRenderer {
         return Align(
             alignment: Alignment.centerLeft, widthFactor: 1, child: pic);
       }
-      return SingleChildScrollView(
-          scrollDirection: Axis.horizontal, child: pic);
+      return HScroll(forceVisible: true, child: pic);
     });
   }
 }
@@ -1251,9 +1330,14 @@ class _DocPartViewState extends State<DocPartView> {
     }
     final page = pages.page(widget.id, widget.lang);
     final dark = Theme.of(context).brightness == Brightness.dark;
-    return LayoutBuilder(builder: (context, c) {
+    // the app's text size zooms the whole page, as a browser does: the boxes
+    // grow with the text, and a label keeps fitting its column; the guide's
+    // own size on top
+    final zoom = widget.zoom * MediaQuery.textScalerOf(context).scale(1);
+    return MediaQuery.withNoTextScaling(
+        child: LayoutBuilder(builder: (context, c) {
       final r = DocRenderer(page, c.maxWidth, dark,
-          anchor: widget.anchor, anchorKey: _anchorKey, zoom: widget.zoom);
+          anchor: widget.anchor, anchorKey: _anchorKey, zoom: zoom);
       final blocks = r.blocks();
       // the block the subsection is in
       var start = 0, at = 0;
@@ -1279,7 +1363,7 @@ class _DocPartViewState extends State<DocPartView> {
                 alignment: Alignment.topCenter,
                 child: ConstrainedBox(
                   // the page's column beside its contents rail
-                  constraints: BoxConstraints(maxWidth: 924 * widget.zoom),
+                  constraints: BoxConstraints(maxWidth: 924 * zoom),
                   child: SizedBox(width: double.infinity, child: b),
                 ),
               ),
@@ -1289,6 +1373,6 @@ class _DocPartViewState extends State<DocPartView> {
           loading: widget.loading,
         ),
       );
-    });
+    }));
   }
 }

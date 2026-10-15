@@ -15,6 +15,7 @@ import '../docs/doc_reading.dart';
 import '../docs/doc_view.dart';
 import '../widgets/size_slider.dart';
 import '../widgets/loading.dart';
+import '../widgets/side_scrollbar.dart';
 
 // numbered subsection ("### 15.1 Title", "#### 15.1.1 Title")
 final _subRe =
@@ -407,13 +408,20 @@ class _BookScreenState extends State<BookScreen> {
           Expanded(
             child: rows.isEmpty
                 ? Center(child: Text(tr(lang, 'no_words')))
-                : ListView.custom(
+                // hundreds of rows: a scrollbar to drag, on a phone too
+                : SideScrollbar(
                     controller: _list,
-                    padding: const EdgeInsets.only(bottom: 16),
-                    itemExtentBuilder: (i, d) =>
-                        i < rows.length ? extentOf(i, d.crossAxisExtent) : null,
-                    childrenDelegate: _KnownLength((_, i) => buildRow(rows[i]),
-                        childCount: rows.length, length: () => length),
+                    child: ListView.custom(
+                      controller: _list,
+                      padding: const EdgeInsets.only(bottom: 16),
+                      itemExtentBuilder: (i, d) => i < rows.length
+                          ? extentOf(i, d.crossAxisExtent)
+                          : null,
+                      childrenDelegate: _KnownLength(
+                          (_, i) => buildRow(rows[i]),
+                          childCount: rows.length,
+                          length: () => length),
+                    ),
                   ),
           ),
         ],

@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -10,6 +8,7 @@ import '../vocab_models.dart';
 import '../vocab_repository.dart';
 import '../words_store.dart';
 import 'word_detail_screen.dart';
+import '../widgets/side_scrollbar.dart';
 
 /// All words in one CEFR level, with search, a "hide known" toggle, and a
 /// random-word button (which skips words you already know).
@@ -23,7 +22,15 @@ class WordListScreen extends StatefulWidget {
 }
 
 class _WordListScreenState extends State<WordListScreen> {
+  final _list = ScrollController();
   String _query = '';
+
+  @override
+  void dispose() {
+    _list.dispose();
+    super.dispose();
+  }
+
   int _filter = 1; // 0 = all (known last), 1 = to-learn only, 2 = known only
 
   // the level's full word list, sorted once and reused — sorting 16k words on
@@ -187,82 +194,88 @@ class _WordListScreenState extends State<WordListScreen> {
           Expanded(
             child: words.isEmpty
                 ? Center(child: Text(tr(lang, 'no_words')))
-                : ListView.builder(
-                    padding: const EdgeInsets.only(bottom: 88),
-                    itemCount: words.length,
-                    // fixed row height → Flutter never re-measures items while
-                    // scrolling, so jumping deep into 16k words stays smooth;
-                    // tall enough for the word and its line at any text size
-                    itemExtent: math.max(
-                        62.0, 42 * MediaQuery.textScalerOf(context).scale(1)),
-                    itemBuilder: (context, i) {
-                      final w = words[i];
-                      final isKnown = store.isKnown(w.word);
-                      final hint = Theme.of(context).hintColor;
-                      final line = w.lineFor(lang);
-                      final showRu = line.isNotEmpty;
-                      return InkWell(
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => WordDetailScreen(word: w),
-                          ),
-                        ),
-                        child: Container(
-                          decoration: BoxDecoration(
-                            border: Border(
-                              bottom: BorderSide(
-                                  color: Theme.of(context).dividerColor,
-                                  width: .5),
+                // thousands of words: a scrollbar to drag, on a phone too
+                : SideScrollbar(
+                    controller: _list,
+                    child: ListView.builder(
+                      controller: _list,
+                      padding: const EdgeInsets.only(bottom: 88),
+                      itemCount: words.length,
+                      // fixed row height → Flutter never re-measures items while
+                      // scrolling, so jumping deep into 16k words stays smooth;
+                      // tall enough for the word and its line at any text size
+                      itemExtent: max(
+                          62.0, 42 * MediaQuery.textScalerOf(context).scale(1)),
+                      itemBuilder: (context, i) {
+                        final w = words[i];
+                        final isKnown = store.isKnown(w.word);
+                        final hint = Theme.of(context).hintColor;
+                        final line = w.lineFor(lang);
+                        final showRu = line.isNotEmpty;
+                        return InkWell(
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => WordDetailScreen(word: w),
                             ),
                           ),
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          child: Row(
-                            children: [
-                              SizedBox(
-                                width: 42,
-                                child: Text('${i + 1}',
-                                    maxLines: 1,
-                                    softWrap: false,
-                                    overflow: TextOverflow.visible,
-                                    textAlign: TextAlign.right,
-                                    style:
-                                        TextStyle(color: hint, fontSize: 12)),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              border: Border(
+                                bottom: BorderSide(
+                                    color: Theme.of(context).dividerColor,
+                                    width: .5),
                               ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(w.word,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                            fontWeight: FontWeight.w600,
-                                            fontSize: 15.5)),
-                                    Text(showRu ? line : w.pos.join(' · '),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                            fontSize: 13,
-                                            color: showRu
-                                                ? Theme.of(context)
-                                                    .colorScheme
-                                                    .primary
-                                                : hint)),
-                                  ],
+                            ),
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: Row(
+                              children: [
+                                SizedBox(
+                                  width: 42,
+                                  child: Text('${i + 1}',
+                                      maxLines: 1,
+                                      softWrap: false,
+                                      overflow: TextOverflow.visible,
+                                      textAlign: TextAlign.right,
+                                      style:
+                                          TextStyle(color: hint, fontSize: 12)),
                                 ),
-                              ),
-                              const SizedBox(width: 8),
-                              isKnown
-                                  ? const Icon(Icons.check_circle,
-                                      color: Color(0xFF3CA84B), size: 20)
-                                  : Icon(Icons.chevron_right, color: hint),
-                            ],
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(w.word,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                              fontWeight: FontWeight.w600,
+                                              fontSize: 15.5)),
+                                      Text(showRu ? line : w.pos.join(' · '),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                              fontSize: 13,
+                                              color: showRu
+                                                  ? Theme.of(context)
+                                                      .colorScheme
+                                                      .primary
+                                                  : hint)),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                isKnown
+                                    ? const Icon(Icons.check_circle,
+                                        color: Color(0xFF3CA84B), size: 20)
+                                    : Icon(Icons.chevron_right, color: hint),
+                              ],
+                            ),
                           ),
-                        ),
-                      );
-                    },
+                        );
+                      },
+                    ),
                   ),
           ),
         ],

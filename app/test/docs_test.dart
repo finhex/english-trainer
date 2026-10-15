@@ -10,6 +10,7 @@ import 'package:english_trainer/theme_store.dart';
 import 'package:english_trainer/vocab_repository.dart';
 import 'package:english_trainer/words_store.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -185,13 +186,19 @@ void main() {
         l.id
     ];
     final bad = <String>[];
-    Future<void> draw(int id, String lang, double width, bool dark) async {
+    Future<void> draw(int id, String lang, double width, bool dark,
+        [double text = 1]) async {
       tester.view.physicalSize = Size(width, 900);
       await tester.pumpWidget(MaterialApp(
         theme: ThemeData(brightness: dark ? Brightness.dark : Brightness.light),
+        // the app's text size
+        builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(text)),
+            child: child!),
         home: Scaffold(
             body: DocPartView(
-                key: ValueKey('$id$lang$width$dark'), id: id, lang: lang)),
+                key: ValueKey('$id$lang$width$dark$text'), id: id, lang: lang)),
       ));
       for (var i = 0; i < 300; i++) {
         await tester.runAsync(
@@ -205,12 +212,31 @@ void main() {
       for (var i = 0; i < 20 && tester.binding.hasScheduledFrame; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
-      final what = '$id $lang ${width.round()}${dark ? ' dark' : ''}';
+      final what = '$id $lang ${width.round()}${dark ? ' dark' : ''}'
+          '${text == 1 ? '' : ' text ${text * 100}%'}';
       final ex = tester.takeException();
       if (ex != null) bad.add('$what: $ex');
       if (find.byType(CircularProgressIndicator).evaluate().isNotEmpty) {
         bad.add('$what: not drawn');
+        return;
       }
+      // no text squeezed into a sliver, a letter a line: a Russian list's
+      // bullet once took the column its text should have had
+      void look(RenderObject o) {
+        if (o is RenderParagraph) {
+          final words = o.text.toPlainText().trim();
+          final size = o.text.style?.fontSize ?? 14;
+          if (words.length >= 8 &&
+              o.size.width < 3 * size &&
+              o.size.height > 4 * size) {
+            bad.add('$what: "${words.substring(0, 20.clamp(0, words.length))}"'
+                ' squeezed into ${o.size.width.round()} px');
+          }
+        }
+        o.visitChildren(look);
+      }
+
+      look(tester.renderObject(find.byType(DocPartView)));
     }
 
     for (final id in ids) {
@@ -222,6 +248,9 @@ void main() {
       await draw(id, 'en', 1280, false);
       await draw(id, 'ru', 1280, true);
       await draw(id, 'en', 390, true);
+      // the app's text larger: the page zoomed with it
+      await draw(id, 'ru', 1000, true, 1.25);
+      await draw(id, 'ru', 390, false, 1.5);
     }
     expect(bad, isEmpty, reason: bad.take(20).join('\n'));
   }, timeout: const Timeout(Duration(minutes: 15)));
