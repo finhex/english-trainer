@@ -108,7 +108,7 @@ On a Windows PC with Visual Studio: `flutter build windows --release`, output in
 ```bash
 cd ~/Documents/Claude/_git-backups/apps/words/app
 flutter analyze              # should say "No issues found!"
-flutter test                 # 97 tests, about 4 minutes
+flutter test                 # 101 tests, about 4 minutes
 CAMBRIDGE_ALL=1 DIKI_ALL=1 flutter test test/cambridge_entry_test.dart test/diki_entry_test.dart
 WOOORDHUNT_ALL=1 YADICTIONARY_ALL=1 flutter test test/wooordhunt_entry_test.dart test/yadictionary_entry_test.dart
 flutter doctor               # environment health
@@ -163,6 +163,41 @@ stopped being the Afterword and became *Get*, and the Afterword came back as
 322. Nothing in the app is keyed on a book chapter's id (they carry no
 practice), so that costs nothing, but check `--dry-run` for a title that
 changes where you did not expect one.
+
+### 5a′. The guides (Docs tab) were edited
+
+The illustrated guides are the HTML pages in `docs/`, English and Russian
+(`english-<topic>-en.html` / `-ru.html`). The Docs tab shows them as their
+pages look, at any size, or as plain text.
+
+```bash
+python3 content_pipeline/build_docs.py   # about a minute; needs bs4, lxml and node
+```
+
+It writes two files:
+- `app/assets/docs.json`: each Part as a chapter (the contents list, the
+  search, the plain-text view);
+- `app/assets/docs_pages.json`: each Part as its page looks. The page's own
+  stylesheet is applied to every element at every width it tells apart
+  (`docs_css.py`), the diagrams are drawn by the page's own script
+  (`docs_diagrams.js`, under node), and the colours stay named, for the
+  light and the dark theme.
+
+A new guide needs a line in its `GUIDES` list (its file name and the first of
+its ids: the next is 3600), and its colour classes in `ROLES`.
+
+The guides' typefaces are bundled in `app/assets/fonts/`, all under the SIL
+Open Font License: Golos Text, Bitter, and JetBrains Mono (from
+github.com/google/fonts). `DocSymbols.ttf` and `DocMath.ttf` hold the few
+glyphs none of the three has (✓ ✗ and ⊘ ↔ ≠), cut from Noto Sans Symbols 2
+and Noto Sans Math:
+
+```bash
+python3 -m fontTools.subset NotoSansSymbols2-Regular.ttf --unicodes=U+2713,U+2717 --output-file=DocSymbols.ttf
+python3 -m fontTools.subset NotoSansMath-Regular.ttf --unicodes=U+2298,U+2194,U+2260 --output-file=DocMath.ttf
+```
+
+If a guide gains a character none of them has, add it to one of these.
 
 ### 5b. Course corrections
 

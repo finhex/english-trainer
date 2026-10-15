@@ -178,5 +178,14 @@
  "ya_synonyms": "synonimy",
  "ya_machine": "Tłumaczenie maszynowe",
  "loading_book": "Ładowanie książki…",
- "loading_chapter": "Ładowanie rozdziału…"
+ "loading_chapter": "Ładowanie rozdziału…",
+ "nav_docs": "Poradniki",
+ "search_docs": "Szukaj w poradnikach",
+ "loading_docs": "Ładowanie poradników…",
+ "doc_part": "Część",
+ "doc_appendix": "Dodatek",
+ "reading_options": "Opcje czytania",
+ "doc_view": "Widok",
+ "doc_view_page": "Strona",
+ "doc_view_plain": "Zwykły tekst"
 }

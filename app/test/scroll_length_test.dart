@@ -77,19 +77,19 @@ void main() {
   }
 
   for (final platform in TargetPlatform.values) {
-    for (final size in ['normal', 'xlarge']) {
+    for (final size in [1.0, 2.0]) {
       // the largest text on one platform: wrapping changes rows' heights
-      if (size != 'normal' && platform != TargetPlatform.android) continue;
+      if (size != 1.0 && platform != TargetPlatform.android) continue;
       testWidgets(
           'no list changes its length while scrolled: ${platform.name}, '
-          '$size text', (tester) async {
+          'text at ${(size * 100).round()}%', (tester) async {
         debugDefaultTargetPlatformOverride = platform;
         try {
           tester.view.physicalSize = const Size(400, 800);
           tester.view.devicePixelRatio = 1;
           await loadAll(tester);
           await tester
-              .runAsync(() => (loaded[5] as TextScaleStore).setMode(size));
+              .runAsync(() => (loaded[5] as TextScaleStore).setScale(size));
           await tester.pumpWidget(EnglishTrainerApp(
             content: loaded[0] as ContentRepository,
             progress: loaded[1] as ProgressStore,

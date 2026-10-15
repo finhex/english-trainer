@@ -1,0 +1,228 @@
+import 'package:english_trainer/content_repository.dart';
+import 'package:english_trainer/docs/doc_reading.dart';
+import 'package:english_trainer/docs/doc_view.dart';
+import 'package:english_trainer/locale_store.dart';
+import 'package:english_trainer/main.dart';
+import 'package:english_trainer/polish_pack.dart';
+import 'package:english_trainer/progress_store.dart';
+import 'package:english_trainer/text_scale_store.dart';
+import 'package:english_trainer/theme_store.dart';
+import 'package:english_trainer/vocab_repository.dart';
+import 'package:english_trainer/words_store.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_markdown/flutter_markdown.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// The Docs tab: the illustrated guides from docs/, found as the book's
+/// chapters are and drawn as their pages look - on a phone as on a wide
+/// screen, in both themes and both languages - at any size, or as plain text.
+void main() {
+  late List<Object> loaded;
+
+  Future<void> loadAll(WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
+    DocPages.forget();
+    loaded = (await tester.runAsync(() async {
+      await PolishPack.load();
+      final l = [
+        await ContentRepository.load(),
+        await ProgressStore.load(),
+        await VocabRepository.load(),
+        await WordsStore.load(),
+        await LocaleStore.load(),
+        await TextScaleStore.load(),
+        await ThemeStore.load(),
+      ];
+      await DocReading.instance.load();
+      return l;
+    }))!;
+  }
+
+  Widget app() => EnglishTrainerApp(
+        content: loaded[0] as ContentRepository,
+        progress: loaded[1] as ProgressStore,
+        vocab: loaded[2] as VocabRepository,
+        wordsStore: loaded[3] as WordsStore,
+        locale: loaded[4] as LocaleStore,
+        textScale: loaded[5] as TextScaleStore,
+        theme: loaded[6] as ThemeStore,
+      );
+
+  /// Frames until a guide's page has loaded and drawn its diagrams.
+  Future<void> settlePage(WidgetTester tester) async {
+    for (var i = 0; i < 200; i++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pump(const Duration(milliseconds: 20));
+      if (i > 5 && find.byType(CircularProgressIndicator).evaluate().isEmpty) {
+        break;
+      }
+    }
+    // the diagrams, and the scrollbar's fade
+    for (var i = 0; i < 40 && tester.binding.hasScheduledFrame; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  testWidgets('the guides: listed, searched and opened at a subsection',
+      (tester) async {
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await loadAll(tester);
+    final docs = (loaded[0] as ContentRepository).docsOrder;
+    expect(docs.length, 83, reason: 'the Parts of the five guides');
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.description_outlined));
+    await tester.pump();
+    expect(find.text('Loading the docs…'), findsOneWidget);
+    await tester.pumpAndSettle();
+    // a guide stands where a Part of the book does, its Parts its chapters
+    expect(find.text('The Sentence Blueprint'), findsOneWidget);
+    expect(find.text('The atom: a subject and a predicate'), findsOneWidget);
+
+    // found as the book's chapters are, capitals or not
+    await tester.enterText(find.byType(TextField).first, 'PRESENT SIMPLE');
+    await tester.pumpAndSettle();
+    final card = find.textContaining('Present Simple', findRichText: true);
+    expect(card, findsWidgets);
+    await tester.tap(find.text('2.1  Present Simple', findRichText: true));
+    await tester.pump();
+    await settlePage(tester);
+    // drawn as its page: the card's name near the top, its timeline under it
+    final title = find.text('Present Simple', findRichText: true).hitTestable();
+    expect(title, findsWidgets);
+    expect(tester.getTopLeft(title.first).dy, lessThan(300));
+    expect(find.byType(SvgPicture), findsWidgets);
+  });
+
+  testWidgets('a guide at any size, typed; or as plain text', (tester) async {
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await loadAll(tester);
+    addTearDown(() async {
+      await DocReading.instance.setZoom(1);
+      await DocReading.instance.setPlain(false);
+    });
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.description_outlined));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('The atom: a subject and a predicate'));
+    await tester.pump();
+    await settlePage(tester);
+    final heading = find.text('The Sentence Blueprint', findRichText: true);
+    final before = tester.getSize(heading.first).height;
+
+    await tester.tap(find.byKey(const ValueKey('reading-options')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('size-typed')), '150');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(DocReading.instance.zoom, 1.5);
+    // a size beyond the range is the largest there is
+    await tester.enterText(find.byKey(const ValueKey('size-typed')), '900');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(DocReading.instance.zoom, DocReading.max);
+    await tester.enterText(find.byKey(const ValueKey('size-typed')), '150');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    await settlePage(tester);
+    expect(tester.getSize(heading.first).height, greaterThan(before * 1.3),
+        reason: 'the page drawn half as large again');
+
+    // the plain text, in the book's reader, and back
+    await tester.tap(find.text('Plain text'));
+    await tester.pumpAndSettle();
+    expect(DocReading.instance.plain, isTrue);
+    expect(find.byType(MarkdownBody), findsWidgets);
+    expect(find.byType(DocPartView), findsNothing);
+    await tester.tap(find.text('Page'));
+    await tester.pumpAndSettle();
+    await settlePage(tester);
+    expect(find.byType(DocPartView), findsOneWidget);
+  });
+
+  testWidgets('Settings: the text size typed, or moved a step', (tester) async {
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await loadAll(tester);
+    final store = loaded[5] as TextScaleStore;
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.settings_outlined));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('size-typed')), '135');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(store.scale, 1.35);
+    // a step up goes to the next step, 140%; down from there to 135%... 135
+    await tester.tap(find.byKey(const ValueKey('size-larger')));
+    await tester.pumpAndSettle();
+    expect(store.scale, 1.4);
+    await tester.tap(find.byKey(const ValueKey('size-smaller')));
+    await tester.pumpAndSettle();
+    expect(store.scale, 1.35);
+    await tester.runAsync(() => store.setScale(1));
+  });
+
+  testWidgets(
+      'every Part of every guide draws: phone and wide, both themes, '
+      'both languages', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    DocPages.forget();
+    final ids = [
+      for (final l
+          in (await tester.runAsync(ContentRepository.load))!.docsOrder)
+        l.id
+    ];
+    final bad = <String>[];
+    Future<void> draw(int id, String lang, double width, bool dark) async {
+      tester.view.physicalSize = Size(width, 900);
+      await tester.pumpWidget(MaterialApp(
+        theme: ThemeData(brightness: dark ? Brightness.dark : Brightness.light),
+        home: Scaffold(
+            body: DocPartView(
+                key: ValueKey('$id$lang$width$dark'), id: id, lang: lang)),
+      ));
+      for (var i = 0; i < 300; i++) {
+        await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 10)));
+        await tester.pump(const Duration(milliseconds: 20));
+        if (i > 3 &&
+            find.byType(CircularProgressIndicator).evaluate().isEmpty) {
+          break;
+        }
+      }
+      for (var i = 0; i < 20 && tester.binding.hasScheduledFrame; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      final what = '$id $lang ${width.round()}${dark ? ' dark' : ''}';
+      final ex = tester.takeException();
+      if (ex != null) bad.add('$what: $ex');
+      if (find.byType(CircularProgressIndicator).evaluate().isNotEmpty) {
+        bad.add('$what: not drawn');
+      }
+    }
+
+    for (final id in ids) {
+      await draw(id, 'en', 390, false); // a phone
+      await draw(id, 'ru', 390, false);
+    }
+    // wide, and dark: a Part of each guide
+    for (final id in [3100, 3120, 3202, 3206, 3302, 3402, 3501]) {
+      await draw(id, 'en', 1280, false);
+      await draw(id, 'ru', 1280, true);
+      await draw(id, 'en', 390, true);
+    }
+    expect(bad, isEmpty, reason: bad.take(20).join('\n'));
+  }, timeout: const Timeout(Duration(minutes: 15)));
+}

@@ -144,7 +144,7 @@ class Lesson {
   final int uniqueSentences;
   final int level; // 1..6 (A1..C2); 0 for guides
   final String levelName;
-  final String section; // 'grammar' | 'other' | 'course'
+  final String section; // 'grammar' | 'other' | 'course' | 'doc'
   final int? courseNo; // 1..33 for imported course lessons (not the global ord)
   /// The imported course keeps its ORIGINAL HTML, pre-split into the pieces
   /// its own app stacks on screen (one variant per theme). Course lessons are
@@ -156,6 +156,10 @@ class Lesson {
   final String titleRu; // Russian chapter title ('' if none)
   final String grammarMdRu; // Russian grammar explanation ('' if none)
   final Map<String, LessonPractice> practices; // per-practice goal/pos/items
+
+  /// A guide's Part as its guide numbers it ("0", "2", "A1"); null for the
+  /// book, whose chapters are numbered by their ids.
+  final String? num;
 
   Lesson({
     required this.id,
@@ -175,6 +179,7 @@ class Lesson {
     required this.titleRu,
     required this.grammarMdRu,
     required this.practices,
+    this.num,
   });
 
   /// Goal for a given practice in this lesson (default 70).
@@ -206,6 +211,9 @@ class Lesson {
   /// numbered as a chapter.
   bool get isAppendix => RegExp(r'^Appendix [A-Z]\.').hasMatch(title);
 
+  /// A Part of one of the illustrated guides in the Docs tab.
+  bool get isDoc => section == 'doc';
+
   /// What the contents list puts in front of the title: a chapter's number,
   /// and an appendix's place among the appendices - Appendix A is 1, O is 15
   /// (the user's choice over the letter, and over carrying on from the last
@@ -213,7 +221,8 @@ class Lesson {
   /// and L-O 944-947, because the course took the ids between, and the list
   /// once printed exactly that.
   String get number =>
-      isAppendix ? '${title.codeUnitAt(9) - 'A'.codeUnitAt(0) + 1}' : '$id';
+      num ??
+      (isAppendix ? '${title.codeUnitAt(9) - 'A'.codeUnitAt(0) + 1}' : '$id');
 
   /// Grammar explanation in the given UI language (Russian when available).
   String grammarFor(String lang) =>
@@ -268,5 +277,6 @@ class Lesson {
           (type, v) => MapEntry(
               type, LessonPractice.fromJson(type, v as Map<String, dynamic>)),
         ),
+        num: j['num'] as String?,
       );
 }

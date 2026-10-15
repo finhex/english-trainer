@@ -9,7 +9,12 @@ class ContentRepository {
   final List<Lesson> lessons;
   final AppConfig config;
   final Map<String, String> partsRu; // english Part name -> russian
-  ContentRepository(this.lessons, this.config, this.partsRu);
+
+  /// The illustrated guides of the Docs tab, each Part a chapter
+  /// (assets/docs.json, made by content_pipeline/build_docs.py).
+  final List<Lesson> docs;
+  ContentRepository(this.lessons, this.config, this.partsRu,
+      [this.docs = const []]);
 
   static Future<ContentRepository> load() async {
     final raw = await rootBundle.loadString('assets/content.json');
@@ -25,7 +30,19 @@ class ContentRepository {
       partsRu = (json.decode(r) as Map<String, dynamic>)
           .map((k, v) => MapEntry(k, v as String));
     } catch (_) {}
-    return ContentRepository(lessons, config, partsRu);
+    var docs = <Lesson>[];
+    try {
+      final d = json.decode(await rootBundle.loadString('assets/docs.json'))
+          as Map<String, dynamic>;
+      docs = (d['lessons'] as List)
+          .map((e) => Lesson.fromJson(e as Map<String, dynamic>))
+          .toList()
+        ..sort((a, b) => a.ord.compareTo(b.ord));
+      // a guide's name in Russian, as a Part's is
+      (d['partsRu'] as Map<String, dynamic>)
+          .forEach((en, ru) => partsRu[en] = ru as String);
+    } catch (_) {}
+    return ContentRepository(lessons, config, partsRu, docs);
   }
 
   /// Part name in the given UI language (Russian when available).
@@ -55,6 +72,9 @@ class ContentRepository {
   List<Lesson> get bookOrder =>
       lessons.where((l) => l.section != 'course').toList()
         ..sort((a, b) => a.id.compareTo(b.id));
+
+  /// The guides' Parts in reading order: guide by guide, Part by Part.
+  List<Lesson> get docsOrder => docs;
 
   /// The whole book grouped by Part, Parts and chapters in book order.
   Map<String, List<Lesson>> get bookByPart {

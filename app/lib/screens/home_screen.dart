@@ -7,7 +7,7 @@ import 'words_screen.dart';
 import 'book_screen.dart';
 import 'settings_screen.dart';
 
-/// Bottom navigation shell: Lessons / Vocabulary / Book / Settings.
+/// Bottom navigation shell: Lessons / Vocabulary / Book / Docs / Settings.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
   @override
@@ -21,6 +21,7 @@ class _HomeScreenState extends State<HomeScreen> {
     LessonsScreen(),
     WordsScreen(),
     BookScreen(),
+    BookScreen(docs: true),
     SettingsScreen(),
   ];
 
@@ -58,6 +59,10 @@ class _HomeScreenState extends State<HomeScreen> {
               icon: const Icon(Icons.auto_stories_outlined),
               selectedIcon: const Icon(Icons.auto_stories),
               label: tr(lang, 'nav_book')),
+          NavigationDestination(
+              icon: const Icon(Icons.description_outlined),
+              selectedIcon: const Icon(Icons.description),
+              label: tr(lang, 'nav_docs')),
           NavigationDestination(
               icon: const Icon(Icons.settings_outlined),
               selectedIcon: const Icon(Icons.settings),

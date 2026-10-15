@@ -20,6 +20,7 @@ dependencies:
   # course's own app uses, so the lessons look exactly as they do there
   flutter_widget_from_html_core: ^0.17.3
   scrollable_positioned_list: ^0.3.8
+  flutter_svg: ^2.3.0
 
 dev_dependencies:
   flutter_test:
@@ -39,6 +40,14 @@ flutter:
   uses-material-design: true
   assets:
     - assets/content.json
+    - assets/docs.json
+    # the guides' pages as they look, loaded when the Docs tab opens one
+    # (content_pipeline/build_docs.py)
+    - assets/docs_pages.json
+    - assets/fonts/OFL-Bitter.txt
+    - assets/fonts/OFL-GolosText.txt
+    - assets/fonts/OFL-JetBrainsMono.txt
+    - assets/fonts/OFL-Noto.txt
     - assets/parts_ru.json
     - assets/words.json
     - assets/word_ru.json
@@ -61,3 +70,28 @@ flutter:
     # The Polish layer. Delete assets/pl/ together with this line to remove
     # Polish entirely; nothing else in the app depends on it.
     - assets/pl/
+
+  # The guides' own typefaces (SIL Open Font License, see assets/fonts/OFL-*),
+  # variable fonts: lib/docs/doc_view.dart sets their weight.
+  fonts:
+    - family: Golos Text
+      fonts:
+        - asset: assets/fonts/GolosText-wght.ttf
+    - family: Bitter
+      fonts:
+        - asset: assets/fonts/Bitter-wght.ttf
+        - asset: assets/fonts/Bitter-Italic-wght.ttf
+          style: italic
+    - family: JetBrains Mono
+      fonts:
+        - asset: assets/fonts/JetBrainsMono-wght.ttf
+        - asset: assets/fonts/JetBrainsMono-Italic-wght.ttf
+          style: italic
+    # ✓ ✗ and ⊘ ↔ ≠, which none of the three has: cut from Noto Sans
+    # Symbols 2 and Noto Sans Math, those glyphs only
+    - family: Doc Symbols
+      fonts:
+        - asset: assets/fonts/DocSymbols.ttf
+    - family: Doc Math
+      fonts:
+        - asset: assets/fonts/DocMath.ttf

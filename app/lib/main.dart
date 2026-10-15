@@ -1,9 +1,13 @@
+import 'package:flutter/foundation.dart'
+    show LicenseEntryWithLineBreaks, LicenseRegistry;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 
 import 'app_theme.dart';
 import 'content_repository.dart';
+import 'docs/doc_reading.dart';
 import 'locale_store.dart';
 import 'polish_pack.dart';
 import 'progress_store.dart';
@@ -15,6 +19,18 @@ import 'screens/home_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // the guides' typefaces, in the licences page (Settings, About)
+  LicenseRegistry.addLicense(() async* {
+    for (final (font, file) in [
+      ('Bitter', 'Bitter'),
+      ('Golos Text', 'GolosText'),
+      ('JetBrains Mono', 'JetBrainsMono'),
+      ('Noto Sans Symbols 2, Noto Sans Math', 'Noto'),
+    ]) {
+      yield LicenseEntryWithLineBreaks(
+          [font], await rootBundle.loadString('assets/fonts/OFL-$file.txt'));
+    }
+  });
   // the removable Polish layer; absent, the app is English/Russian as before
   await PolishPack.load();
   final content = await ContentRepository.load();
@@ -24,6 +40,7 @@ Future<void> main() async {
   final locale = await LocaleStore.load();
   final textScale = await TextScaleStore.load();
   final theme = await ThemeStore.load();
+  await DocReading.instance.load();
   runApp(EnglishTrainerApp(
     content: content,
     progress: progress,

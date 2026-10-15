@@ -5,6 +5,7 @@ import '../polish_pack.dart';
 import '../progress_store.dart';
 import '../strings.dart';
 import '../text_scale_store.dart';
+import '../widgets/size_slider.dart';
 import '../theme_store.dart';
 import '../words_store.dart';
 import '../widgets/whole_list.dart';
@@ -175,11 +176,10 @@ class SettingsScreen extends StatelessWidget {
               ],
             ),
           ),
-          // Text size (accessibility): Normal / Large / Extra-large.
-          // Labels are "A" at three sizes, and are NOT themselves scaled so the
-          // control always shows the relative sizes clearly.
+          // Text size (accessibility): a slider, with a smaller and a larger
+          // "A" either side and the size in per cent.
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
             child: Row(
               children: [
                 const Icon(Icons.format_size),
@@ -188,25 +188,18 @@ class SettingsScreen extends StatelessWidget {
                   child: Text(tr(lang, 'text_size'),
                       style: Theme.of(context).textTheme.titleMedium),
                 ),
-                MediaQuery.withNoTextScaling(
-                  child: SegmentedButton<String>(
-                    showSelectedIcon: false,
-                    segments: const [
-                      ButtonSegment(
-                          value: 'normal',
-                          label: Text('A', style: TextStyle(fontSize: 13))),
-                      ButtonSegment(
-                          value: 'large',
-                          label: Text('A', style: TextStyle(fontSize: 18))),
-                      ButtonSegment(
-                          value: 'xlarge',
-                          label: Text('A', style: TextStyle(fontSize: 23))),
-                    ],
-                    selected: {textScale.mode},
-                    onSelectionChanged: (s) => textScale.setMode(s.first),
-                  ),
-                ),
               ],
+            ),
+          ),
+          // any size from 80% to 200%, not only three
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8, 0, 12, 8),
+            child: SizeSlider(
+              value: textScale.scale,
+              min: TextScaleStore.min,
+              max: TextScaleStore.max,
+              step: TextScaleStore.step,
+              onChanged: textScale.setScale,
             ),
           ),
           const Divider(),

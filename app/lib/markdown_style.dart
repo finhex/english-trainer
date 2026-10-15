@@ -7,6 +7,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import 'widgets/copyable.dart';
 import 'widgets/loading.dart';
@@ -21,7 +22,38 @@ Map<String, MarkdownElementBuilder> markdownBuilders(BuildContext context) {
     'code': _CodeBlockBuilder(scheme),
     for (final e in kMarks.entries)
       e.value.tag: _MarkBuilder(markColor(context, e.value.tag)),
+    'mark_hex': _HexMarkBuilder(Theme.of(context).brightness),
   };
+}
+
+/// A colour of a guide's own - the role of a word in a sentence, a tense's
+/// aspect - written with both themes' shades: {{#2F6DB8/#6FB0F2:Subject}}.
+final hexMark = RegExp(r'\{\{(#[0-9A-Fa-f]{6})/(#[0-9A-Fa-f]{6}):(.+?)\}\}');
+
+Color hexColor(String hex) =>
+    Color(int.parse('FF${hex.substring(1)}', radix: 16));
+
+class _HexMarkSyntax extends md.InlineSyntax {
+  _HexMarkSyntax() : super(hexMark.pattern);
+  @override
+  bool onMatch(md.InlineParser parser, Match match) {
+    parser.addNode(md.Element.text('mark_hex', match[3]!)
+      ..attributes['light'] = match[1]!
+      ..attributes['dark'] = match[2]!);
+    return true;
+  }
+}
+
+class _HexMarkBuilder extends MarkdownElementBuilder {
+  final Brightness brightness;
+  _HexMarkBuilder(this.brightness);
+  @override
+  Widget? visitElementAfter(md.Element element, TextStyle? preferredStyle) =>
+      Text(element.textContent,
+          style: (preferredStyle ?? const TextStyle()).copyWith(
+              color: hexColor(element.attributes[
+                  brightness == Brightness.dark ? 'dark' : 'light']!),
+              fontWeight: FontWeight.w600));
 }
 
 /// The imported course colors its text — blue glosses, gray notes, red
@@ -82,6 +114,7 @@ md.ExtensionSet get appExtensionSet => md.ExtensionSet(
       [
         ...md.ExtensionSet.gitHubFlavored.inlineSyntaxes,
         for (final m in kMarks.values) _MarkSyntax(m.open, m.tag),
+        _HexMarkSyntax(),
       ],
     );
 
@@ -160,6 +193,12 @@ List<Widget> buildMarkdownBlocks(BuildContext context, String src,
       }
       if (i < lines.length) i++; // skip the closing fence
       // the course's conjugation box travels as structured data, not a table
+      // a guide's diagram, in the guide's colours (see SvgDiagram)
+      if (info == 'svg') {
+        out.add(SvgDiagram(source: code.join('\n')));
+        lastWasText = false;
+        continue;
+      }
       if (info == 'conj') {
         try {
           final data = json.decode(code.join('\n')) as Map<String, dynamic>;
@@ -267,6 +306,82 @@ class _CodeBlock extends StatelessWidget {
   }
 }
 
+/// A diagram's SVG in a theme: build_docs.py writes the colours it uses
+/// above it, a name with a light and a dark shade each
+/// (`--c-now #C23E2B #FF7C64`), and `@bg` for what lies behind it.
+String themedSvg(String source, bool dark, Color background) {
+  final lines = source.split('\n');
+  final start = math.max(lines.indexWhere((l) => l.startsWith('<svg')), 0);
+  var svg = lines.sublist(start).join('\n');
+  final bg = (background.toARGB32() & 0xFFFFFF).toRadixString(16);
+  for (final line in lines.take(start)) {
+    final p = line.split(' ');
+    if (p.length < 3) continue;
+    final shade = dark ? p[2] : p[1];
+    svg = svg.replaceAll(
+        'var(${p[0]})', shade == '@bg' ? '#${bg.padLeft(6, '0')}' : shade);
+  }
+  return svg;
+}
+
+/// A guide's diagram: a timeline, a scene, the mark a legend explains.
+///
+/// The guides draw them in SVG, in colours of their own by name, each with a
+/// light and a dark shade; build_docs.py writes the names and both shades
+/// above the picture (`--c-now #C23E2B #FF7C64`), and the theme's shade goes
+/// in here. `@bg` is the reader's own background: the halo round a label
+/// that hides the lines behind it.
+class SvgDiagram extends StatelessWidget {
+  final String source;
+  const SvgDiagram({super.key, required this.source});
+
+  static const _pad = 8.0;
+
+  /// The picture's width and height as drawn, 300 x 150 without a viewBox.
+  (double, double) get _box {
+    final m = RegExp(r'viewBox="([^"]+)"').firstMatch(source);
+    final v = m?[1]!.trim().split(RegExp(r'[\s,]+')).map(double.parse);
+    return v == null || v.length < 4
+        ? (300.0, 150.0)
+        : (v.elementAt(2), v.elementAt(3));
+  }
+
+  /// How wide it is drawn in [room]: a timeline (800 across) as it is, but
+  /// never under 560 so its labels stay readable - scrolled sideways on a
+  /// phone; a small scene or mark half as large again.
+  double widthIn(double room) {
+    final (w, _) = _box;
+    final want = w >= 400 ? w : w * 1.5;
+    return math.max(math.min(want, room), w >= 400 ? math.min(560, want) : 0);
+  }
+
+  /// Its height in [room], with the sideways scrollbar when it needs one.
+  double heightIn(double room) {
+    final (w, h) = _box;
+    final width = widthIn(room);
+    return width * h / w + _pad * 2 + (width > room ? 21 : 0);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final svg = themedSvg(
+        source, theme.brightness == Brightness.dark, theme.colorScheme.surface);
+    final (w, h) = _box;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: _pad),
+      child: LayoutBuilder(builder: (context, room) {
+        final width = widthIn(room.maxWidth);
+        final picture =
+            SvgPicture.string(svg, width: width, height: width * h / w);
+        return width > room.maxWidth
+            ? HScroll(forceVisible: true, child: picture)
+            : Align(alignment: Alignment.centerLeft, child: picture);
+      }),
+    );
+  }
+}
+
 /// An adaptive markdown table. Up to 3 columns stretch to fill the full width
 /// (no empty gap, no overflow); 4+ columns keep a readable fixed width and
 /// scroll sideways with an always-visible bottom scrollbar.
@@ -275,8 +390,28 @@ class _MdTable extends StatelessWidget {
   final ColorScheme scheme;
   const _MdTable({required this.rows, required this.scheme});
 
-  // minimal inline markdown → styled spans (bold / italic / code)
+  // a guide's own colours (hexMark), then the rest of the cell
   InlineSpan _inline(String text, TextStyle base) {
+    final spans = <InlineSpan>[];
+    var last = 0;
+    for (final m in hexMark.allMatches(text)) {
+      if (m.start > last) {
+        spans.add(_marked(text.substring(last, m.start), base));
+      }
+      final dark = scheme.brightness == Brightness.dark;
+      spans.add(TextSpan(
+          text: m[3],
+          style: base.copyWith(
+              color: hexColor(dark ? m[2]! : m[1]!),
+              fontWeight: FontWeight.w600)));
+      last = m.end;
+    }
+    if (last < text.length) spans.add(_marked(text.substring(last), base));
+    return TextSpan(children: spans);
+  }
+
+  // minimal inline markdown → styled spans (bold / italic / code)
+  InlineSpan _marked(String text, TextStyle base) {
     final spans = <InlineSpan>[];
     final re = RegExp(r'==(.+?)==|%%(.+?)%%|!!(.+?)!!|\+\+(.+?)\+\+'
         r'|\*\*(.+?)\*\*|\*(.+?)\*|`(.+?)`|_(.+?)_');
@@ -662,6 +797,12 @@ class ReadingView extends StatefulWidget {
   final List<Widget> trailing;
   final String? anchor; // subsection number to scroll to (e.g. "15.1")
   final String loading; // the line under the spinner of a long text
+
+  /// A text already drawn - a guide's page (lib/docs/doc_view.dart) - in
+  /// place of [markdown]: none till it is loaded, the spinner meanwhile.
+  final List<Widget>? blocks;
+  final int start; // the block to open at
+  final GlobalKey? anchorKey; // the subsection within it, put at the top
   const ReadingView({
     super.key,
     required this.title,
@@ -671,7 +812,22 @@ class ReadingView extends StatefulWidget {
     this.trailing = const [],
     this.anchor,
     this.loading = '',
-  });
+  })  : blocks = null,
+        start = 0,
+        anchorKey = null;
+
+  const ReadingView.blocks({
+    super.key,
+    required List<Widget> this.blocks,
+    this.start = 0,
+    this.anchorKey,
+    this.loading = '',
+  })  : title = '',
+        levelName = '',
+        meta = '',
+        markdown = '',
+        trailing = const [],
+        anchor = null;
 
   @override
   State<ReadingView> createState() => _ReadingViewState();
@@ -722,7 +878,8 @@ class _ReadingViewState extends State<ReadingView> {
   Object? _guessFor;
   double _screen = 0;
 
-  bool get _whole => widget.markdown.length <= _heavy;
+  // a page already drawn is laid out whole too
+  bool get _whole => widget.blocks != null || widget.markdown.length <= _heavy;
 
   @override
   void initState() {
@@ -741,7 +898,9 @@ class _ReadingViewState extends State<ReadingView> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_ready) return;
-    if (widget.markdown.length <= _blink) {
+    // a short text is laid out at once; a longer one, and a guide's page,
+    // once the page has slid in
+    if (widget.blocks == null && widget.markdown.length <= _blink) {
       _ready = true;
       return;
     }
@@ -759,6 +918,22 @@ class _ReadingViewState extends State<ReadingView> {
     }
 
     opening.addStatusListener(whenOpen);
+  }
+
+  bool _settled = false;
+
+  /// A subsection inside one of a page's blocks (a card in a gallery): once
+  /// laid out, put at the top of the screen too.
+  void _settle() {
+    final key = widget.anchorKey;
+    if (_settled || key == null) return;
+    _settled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final at = key.currentContext;
+      if (at != null && at.mounted) {
+        Scrollable.ensureVisible(at, alignment: 0.02);
+      }
+    });
   }
 
   void _showSoon() => WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -854,52 +1029,59 @@ class _ReadingViewState extends State<ReadingView> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_ready) return Loading(widget.loading);
+    if (!_ready || (widget.blocks?.isEmpty ?? false)) {
+      return Loading(widget.loading);
+    }
     final scheme = Theme.of(context).colorScheme;
     // keep the last lines clear of the Android system nav bar (3 buttons)
     final bottomInset = MediaQuery.of(context).padding.bottom;
-    final items = <Widget>[
-      Text(widget.title,
-          style: Theme.of(context)
-              .textTheme
-              .headlineSmall
-              ?.copyWith(fontWeight: FontWeight.bold)),
-      const SizedBox(height: 8),
-      Wrap(
-        spacing: 8,
-        runSpacing: 6,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          if (widget.levelName.isNotEmpty)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: scheme.primaryContainer,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Text(widget.levelName,
-                  style: TextStyle(
-                      color: scheme.onPrimaryContainer,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 12)),
-            ),
-          if (widget.meta.isNotEmpty)
-            Text(widget.meta,
-                style: Theme.of(context)
-                    .textTheme
-                    .bodyMedium
-                    ?.copyWith(color: scheme.primary)),
-        ],
-      ),
-      const SizedBox(height: 14),
-      const Divider(height: 1),
-      const SizedBox(height: 14),
-      ..._textBlocks(context),
-      // what follows the text - a lesson's practice buttons - is pressed,
-      // not read
-      for (final w in widget.trailing) NotCopyable(child: w),
-    ];
-    final start = items.indexWhere((w) => w.key == _anchor);
+    final items = widget.blocks ??
+        <Widget>[
+          Text(widget.title,
+              style: Theme.of(context)
+                  .textTheme
+                  .headlineSmall
+                  ?.copyWith(fontWeight: FontWeight.bold)),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              if (widget.levelName.isNotEmpty)
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: scheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(widget.levelName,
+                      style: TextStyle(
+                          color: scheme.onPrimaryContainer,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 12)),
+                ),
+              if (widget.meta.isNotEmpty)
+                Text(widget.meta,
+                    style: Theme.of(context)
+                        .textTheme
+                        .bodyMedium
+                        ?.copyWith(color: scheme.primary)),
+            ],
+          ),
+          const SizedBox(height: 14),
+          const Divider(height: 1),
+          const SizedBox(height: 14),
+          ..._textBlocks(context),
+          // what follows the text - a lesson's practice buttons - is pressed,
+          // not read
+          for (final w in widget.trailing) NotCopyable(child: w),
+        ];
+    final start = widget.blocks != null
+        ? widget.start
+        : items.indexWhere((w) => w.key == _anchor);
+    _settle();
     // the text can be selected and copied (Copyable): this is the screen it
     // is read on; the scrollbar is not text
     return Copyable(
@@ -1004,6 +1186,7 @@ class _Gauge {
     if (w is _MdTable) return _table(w.rows);
     if (w is _CodeBlock) return _code(w.text);
     if (w is ConjBox) return _conj(w.data);
+    if (w is SvgDiagram) return w.heightIn(width);
     if (w is Text) {
       final s = w.style ?? theme.bodyMedium;
       return _lines(plain(w.data ?? '').length, s?.fontSize ?? 14, width,

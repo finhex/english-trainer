@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -163,14 +165,17 @@ class _WordListScreenState extends State<WordListScreen> {
           // count of the current view + total learned
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
-            child: Row(
+            // at either end, or the second under the first when the text is
+            // too large for both on a line
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: 12,
               children: [
                 Text('${words.length} ${tr(lang, 'words_lc')}',
                     style: Theme.of(context)
                         .textTheme
                         .bodySmall
                         ?.copyWith(color: Theme.of(context).hintColor)),
-                const Spacer(),
                 Text('${tr(lang, 'learned')}: ${all.where(known).length}',
                     style: Theme.of(context)
                         .textTheme
@@ -186,8 +191,10 @@ class _WordListScreenState extends State<WordListScreen> {
                     padding: const EdgeInsets.only(bottom: 88),
                     itemCount: words.length,
                     // fixed row height → Flutter never re-measures items while
-                    // scrolling, so jumping deep into 16k words stays smooth.
-                    itemExtent: 62,
+                    // scrolling, so jumping deep into 16k words stays smooth;
+                    // tall enough for the word and its line at any text size
+                    itemExtent: math.max(
+                        62.0, 42 * MediaQuery.textScalerOf(context).scale(1)),
                     itemBuilder: (context, i) {
                       final w = words[i];
                       final isKnown = store.isKnown(w.word);

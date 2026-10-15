@@ -11,11 +11,18 @@ import '../app_config.dart';
 import '../progress_store.dart';
 import '../strings.dart';
 import 'practice_screen.dart';
+import '../docs/doc_reading.dart';
+import '../docs/doc_view.dart';
+import '../widgets/size_slider.dart';
 import '../widgets/loading.dart';
 
 // numbered subsection ("### 15.1 Title", "#### 15.1.1 Title")
 final _subRe =
     RegExp(r'^#{2,4}\s+(\d+\.\d+(?:\.\d+)*)\s+(.*)$', multiLine: true);
+
+// a guide's: its Parts are numbered 0, 1 ... and A1, A2 ... ("### A1.2 Title")
+final _docSubRe =
+    RegExp(r'^#{2,4}\s+((?:[A-Z]\d+|\d+)\.\d+)\s+(.*)$', multiLine: true);
 
 /// A numbered subsection: its number, its title, and - for the search - its
 /// text, lowercased only once somebody searches. Lowercasing every
@@ -72,7 +79,7 @@ final _partNumCache = <String, (int, String)>{};
 List<_Sub> _subsOf(Lesson ch, String lang) =>
     _subsCache.putIfAbsent('${ch.id}_$lang', () {
       final md = ch.grammarFor(lang);
-      final ms = _subRe.allMatches(md).toList();
+      final ms = (ch.isDoc ? _docSubRe : _subRe).allMatches(md).toList();
       return [
         for (var k = 0; k < ms.length; k++)
           // its text runs from its heading to the next subsection heading
@@ -109,8 +116,12 @@ class _KnownLength extends SliverChildBuilderDelegate {
 
 /// The whole grammar/phonetics book, read-only, in original order:
 /// Parts → chapters → subsections, all always visible, with a book search.
+///
+/// The Docs tab is the same screen over the illustrated guides: each guide
+/// stands where a Part does, and its Parts are the chapters.
 class BookScreen extends StatefulWidget {
-  const BookScreen({super.key});
+  final bool docs;
+  const BookScreen({super.key, this.docs = false});
   @override
   State<BookScreen> createState() => _BookScreenState();
 }
@@ -158,7 +169,7 @@ class _BookScreenState extends State<BookScreen> {
           controller: _search,
           decoration: InputDecoration(
             prefixIcon: const Icon(Icons.search),
-            hintText: tr(lang, 'search_book'),
+            hintText: tr(lang, widget.docs ? 'search_docs' : 'search_book'),
             border: const OutlineInputBorder(),
             isDense: true,
             suffixIcon: _query.isEmpty
@@ -180,20 +191,25 @@ class _BookScreenState extends State<BookScreen> {
     final lang = context.watch<LocaleStore>().lang;
     if (!_warm) {
       return Scaffold(
-        appBar: AppBar(title: Text(tr(lang, 'nav_book'))),
+        appBar: AppBar(
+            title: Text(tr(lang, widget.docs ? 'nav_docs' : 'nav_book'))),
         body: Column(children: [
           _searchField(lang),
-          Expanded(child: Loading(tr(lang, 'loading_book'))),
+          Expanded(
+              child: Loading(
+                  tr(lang, widget.docs ? 'loading_docs' : 'loading_book'))),
         ]),
       );
     }
-    final order = repo.bookOrder;
+    final order = widget.docs ? repo.docsOrder : repo.bookOrder;
     final scheme = Theme.of(context).colorScheme;
     final q = _query.toLowerCase();
 
-    // "part 2", "part 11-b", "part 11 b", "part2", "часть 2" → exact Part-number query
-    final pq =
-        RegExp(r'^(?:part|часть)\s*(\d+)\s*-?\s*([a-z]?)$').firstMatch(q);
+    // "part 2", "part 11-b", "part 11 b", "part2", "часть 2" → exact Part-number
+    // query; the guides have no such Parts, so there it is plain text
+    final pq = widget.docs
+        ? null
+        : RegExp(r'^(?:part|часть)\s*(\d+)\s*-?\s*([a-z]?)$').firstMatch(q);
     final pqNum = pq != null ? int.parse(pq.group(1)!) : -1;
     final pqSuf = pq?.group(2) ?? '';
 
@@ -316,7 +332,8 @@ class _BookScreenState extends State<BookScreen> {
         extentsWidth = width;
         // the same rows, width and text size measure the same: a second visit
         // to the tab, or a rebuild, reuses them
-        final key = '$lang|$q|$width|${scaler.scale(100)}|${rows.length}';
+        final key = '${widget.docs}|$lang|$q|$width|${scaler.scale(100)}|'
+            '${rows.length}';
         extents = _extentCache.putIfAbsent(
             key,
             () => [
@@ -382,7 +399,8 @@ class _BookScreenState extends State<BookScreen> {
     // the contents are for finding a chapter, not for copying: only the
     // search field takes a selection here (the chapters themselves do)
     return Scaffold(
-      appBar: AppBar(title: Text(tr(lang, 'nav_book'))),
+      appBar:
+          AppBar(title: Text(tr(lang, widget.docs ? 'nav_docs' : 'nav_book'))),
       body: Column(
         children: [
           _searchField(lang),
@@ -432,6 +450,60 @@ class _ChapterReaderScreenState extends State<ChapterReaderScreen> {
     }
   }
 
+  /// A guide's reading options: its size - typed, or on a slider - and its
+  /// look, the page as designed or plain text.
+  void _readingOptions(BuildContext context, String lang) =>
+      showModalBottomSheet<void>(
+        context: context,
+        showDragHandle: true,
+        builder: (context) => ListenableBuilder(
+          listenable: DocReading.instance,
+          builder: (context, _) {
+            final reading = DocReading.instance;
+            final title = Theme.of(context).textTheme.titleMedium;
+            return SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(tr(lang, 'reading_options'),
+                        style: Theme.of(context).textTheme.titleLarge),
+                    const SizedBox(height: 12),
+                    Text(tr(lang, 'text_size'), style: title),
+                    SizeSlider(
+                      value: reading.zoom,
+                      min: DocReading.min,
+                      max: DocReading.max,
+                      step: DocReading.step,
+                      onChanged: reading.setZoom,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(tr(lang, 'doc_view'), style: title),
+                    const SizedBox(height: 8),
+                    SegmentedButton<bool>(
+                      segments: [
+                        ButtonSegment(
+                            value: false,
+                            icon: const Icon(Icons.dashboard_outlined),
+                            label: Text(tr(lang, 'doc_view_page'))),
+                        ButtonSegment(
+                            value: true,
+                            icon: const Icon(Icons.notes),
+                            label: Text(tr(lang, 'doc_view_plain'))),
+                      ],
+                      selected: {reading.plain},
+                      onSelectionChanged: (s) => reading.setPlain(s.first),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     final lang = context.watch<LocaleStore>().lang;
@@ -442,28 +514,71 @@ class _ChapterReaderScreenState extends State<ChapterReaderScreen> {
     // An appendix is named by its letter - "Appendix A." - so it is not
     // numbered or called a chapter as well; and a guide or appendix has its
     // Part for a level, which the chip would only repeat.
-    final heading =
-        ch.isAppendix ? ch.topicFor(lang) : '${ch.id}. ${ch.topicFor(lang)}';
+    // a guide's Part is headed by its title; the guide and the Part's
+    // number go under it
+    final heading = ch.isAppendix || ch.isDoc
+        ? ch.topicFor(lang)
+        : '${ch.id}. ${ch.topicFor(lang)}';
+    final meta = ch.isDoc
+        ? '${repo.partName(ch.part, lang)}  ·  '
+            '${tr(lang, RegExp(r'^[A-Z]').hasMatch(ch.number) ? 'doc_appendix' : 'doc_part')} '
+            '${ch.number}'
+        : ch.isAppendix
+            ? ''
+            : '${repo.partName(ch.part, lang)}  ·  '
+                '${tr(lang, 'chapter')} ${ch.id}';
+    Widget plain() => ReadingView(
+          key: ValueKey(ch.id),
+          title: heading,
+          levelName: ch.levelName == ch.part ? '' : ch.levelName,
+          meta: meta,
+          markdown: ch.grammarFor(lang),
+          anchor: _anchor,
+          loading: tr(lang, 'loading_chapter'),
+          // the book chapters keep their own practices (fill the gap,
+          // word types, build the sentence) - they are not listed under
+          // Lessons
+          trailing: _chapterPractices(context, ch, lang),
+        );
     return Scaffold(
       appBar: AppBar(
         title: Text(heading, maxLines: 1, overflow: TextOverflow.ellipsis),
+        actions: [
+          if (ch.isDoc)
+            IconButton(
+              key: const ValueKey('reading-options'),
+              icon: const Icon(Icons.text_fields),
+              tooltip: tr(lang, 'reading_options'),
+              onPressed: () => _readingOptions(context, lang),
+            ),
+        ],
       ),
-      body: ReadingView(
-        key: ValueKey(ch.id),
-        title: heading,
-        levelName: ch.levelName == ch.part ? '' : ch.levelName,
-        meta: ch.isAppendix
-            ? ''
-            : '${repo.partName(ch.part, lang)}  ·  '
-                '${tr(lang, 'chapter')} ${ch.id}',
-        markdown: ch.grammarFor(lang),
-        anchor: _anchor,
-        loading: tr(lang, 'loading_chapter'),
-        // the book chapters keep their own practices (fill the gap,
-        // word types, build the sentence) - they are not listed under
-        // Lessons
-        trailing: _chapterPractices(context, ch, lang),
-      ),
+      body: !ch.isDoc
+          ? plain()
+          : ListenableBuilder(
+              listenable: DocReading.instance,
+              builder: (context, _) {
+                final reading = DocReading.instance;
+                // a guide's Part as its page looks - or its plain text, the
+                // book's way, its size on top of the app's
+                if (!reading.plain) {
+                  return DocPartView(
+                      key: ValueKey(ch.id),
+                      id: ch.id,
+                      lang: lang,
+                      anchor: _anchor,
+                      zoom: reading.zoom,
+                      loading: tr(lang, 'loading_chapter'));
+                }
+                final mq = MediaQuery.of(context);
+                return MediaQuery(
+                  data: mq.copyWith(
+                      textScaler: TextScaler.linear(
+                          mq.textScaler.scale(1) * reading.zoom)),
+                  child: plain(),
+                );
+              },
+            ),
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
