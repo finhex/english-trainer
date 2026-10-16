@@ -707,6 +707,9 @@ class HScroll extends StatefulWidget {
   final EdgeInsets padding;
   final bool forceVisible; // caller knows the content overflows (wide table)
   final BoxDecoration? decoration; // wraps ONLY the scroll area (bar stays out)
+  // or a whole frame round the scroll area - a guide's table card - the bar
+  // under it
+  final Widget Function(Widget area)? frame;
   final Color? thumbColor; // defaults to the accent colour
   const HScroll(
       {super.key,
@@ -714,7 +717,8 @@ class HScroll extends StatefulWidget {
       this.thumbColor,
       this.padding = EdgeInsets.zero,
       this.forceVisible = false,
-      this.decoration});
+      this.decoration,
+      this.frame});
   @override
   State<HScroll> createState() => HScrollState();
 }
@@ -785,30 +789,30 @@ class HScrollState extends State<HScroll> {
       PointerDeviceKind.trackpad,
       PointerDeviceKind.stylus,
     });
+    final Widget area = NotificationListener<ScrollMetricsNotification>(
+      onNotification: (_) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => _update());
+        return false;
+      },
+      child: ScrollConfiguration(
+        behavior: behavior,
+        child: SingleChildScrollView(
+          controller: _c,
+          scrollDirection: Axis.horizontal,
+          padding: widget.padding,
+          child: widget.child,
+        ),
+      ),
+    );
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Container(
-          decoration: widget.decoration,
-          child: NotificationListener<ScrollMetricsNotification>(
-            onNotification: (_) {
-              WidgetsBinding.instance.addPostFrameCallback((_) => _update());
-              return false;
-            },
-            child: ScrollConfiguration(
-              behavior: behavior,
-              child: SingleChildScrollView(
-                controller: _c,
-                scrollDirection: Axis.horizontal,
-                padding: widget.padding,
-                child: widget.child,
-              ),
-            ),
-          ),
-        ),
+        widget.frame?.call(area) ??
+            Container(decoration: widget.decoration, child: area),
         if (showBar)
           Padding(
+            key: const ValueKey('hscroll-bar'),
             padding: const EdgeInsets.fromLTRB(2, 5, 2, 2),
             child: LayoutBuilder(
               builder: (context, cns) {

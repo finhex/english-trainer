@@ -423,7 +423,41 @@ class DocRenderer {
         _ => _flow(n, inh, here, shrink),
       };
     }
+    // a card that scrolls sideways with a table wider than the room: the
+    // table moves inside the card, and its scrollbar is under the card, as
+    // under the book's tables
+    final wide = _scrolledTable(n, s);
+    if (wide > 0) {
+      final frame = (len(s['padding-left']) ?? 0) +
+          (len(s['padding-right']) ?? 0) +
+          (len(s['border-left-width']) ?? 0) +
+          (len(s['border-right-width']) ?? 0);
+      return LayoutBuilder(
+          builder: (context, c) => wide + frame <= c.maxWidth
+              ? _decorate(n, s, inh, body, cell: cell)
+              : HScroll(
+                  forceVisible: true,
+                  frame: (area) => _decorate(n, s, inh, area, cell: cell),
+                  child: SizedBox(width: wide, child: body)));
+    }
     return _decorate(n, s, inh, body, cell: cell);
+  }
+
+  /// How wide the table is that a sideways-scrolling box (overflow-x: auto)
+  /// holds and nothing else - its min-width; 0 for any other box.
+  double _scrolledTable(DocNode n, DocStyle s) {
+    if (s['overflow-x'] != 'auto' && s['overflow-x'] != 'scroll') return 0;
+    var w = 0.0;
+    for (final k in n.kids) {
+      if (k is! DocNode) {
+        if ('$k'.trim().isNotEmpty) return 0;
+        continue;
+      }
+      final ks = _styleOf(k.widths);
+      if (ks['display'] != 'table') return 0;
+      w = math.max(w, len(ks['min-width']) ?? 0);
+    }
+    return w;
   }
 
   /// Padding, border, background, shadow, corners, opacity, sizes. A table
@@ -456,7 +490,9 @@ class DocRenderer {
           side('padding-bottom') + bottom.width),
       child: body,
     );
-    if ((s['overflow-x'] == 'hidden' || s['overflow-y'] == 'hidden') &&
+    // what a box with rounded corners hides or scrolls stays inside them
+    if ((const {'hidden', 'auto', 'scroll'}.contains(s['overflow-x']) ||
+            s['overflow-y'] == 'hidden') &&
         radius > 0) {
       out = ClipRRect(borderRadius: r, child: out);
     }
@@ -977,53 +1013,138 @@ class DocRenderer {
     ];
     final ncol = cells.fold(0, (m, r) => math.max(m, r.length));
     if (ncol == 0) return const SizedBox.shrink();
-    final weights = List<double>.filled(ncol, 4);
-    final stated = <int, TableColumnWidth>{};
-    // a column is never narrower than its longest word, which a browser
-    // does not break: "Непереходный", not "Непереходн / ый"
-    final longest = List<double>.filled(ncol, 0);
+    // the width a page gives a column's cell: pixels, or a share of the
+    // table's
+    final stated = <int, double>{}, share = <int, double>{};
+    // a column's narrowest - its longest word, which a browser does not
+    // break: "Непереходный", not "Непереходн / ый" - and its widest: every
+    // line of its cells unwrapped (CSS min- and max-content)
+    final mins = List<double>.filled(ncol, 0);
+    final maxes = List<double>.filled(ncol, 0);
     final measured = <String, double>{};
-    double wordWidth(String word, DocStyle st) => measured.putIfAbsent(
-            '$word|${st['font-size']}|${st['font-weight']}|'
+    double width(String text, DocStyle st) => measured.putIfAbsent(
+            '$text|${st['font-size']}|${st['font-weight']}|'
             '${st['font-family']}|${st['letter-spacing']}', () {
           final tp = TextPainter(
-              text: TextSpan(text: word, style: textStyle(st)),
+              text: TextSpan(text: text, style: textStyle(st)),
               textDirection: TextDirection.ltr)
             ..layout();
           final w = tp.width;
           tp.dispose();
           return w;
         });
-    for (final r in cells) {
-      for (final (i, c) in r.indexed) {
-        final w = _styleOf(c.widths)['width'];
-        if (w != null && w.endsWith('%')) {
-          stated[i] = FractionColumnWidth(
-              double.parse(w.substring(0, w.length - 1)) / 100);
-        } else if (w != null && len(w) != null) {
-          stated[i] = FixedColumnWidth(len(w)!);
-        }
-        weights[i] =
-            math.max(weights[i], c.text.trim().length.clamp(4, 48).toDouble());
-        // a column of text that does not wrap is as wide as that text
-        final cs = _styleOf(c.widths);
-        final st = _inherit(
-            _inherit(inh, _styleOf(rows[cells.indexOf(r)].widths)), cs);
-        final ws = st['white-space'];
-        final pad = (len(cs['padding-left']) ?? 0) +
-            (len(cs['padding-right']) ?? 0) +
-            (len(cs['border-left-width']) ?? 0) +
-            (len(cs['border-right-width']) ?? 0);
-        for (final word in c.text.split(RegExp(r'\s+'))) {
-          if (word.isEmpty) continue;
-          longest[i] = math.max(
-              longest[i], wordWidth(_transform(word, st), st) + pad + 1);
-        }
-        if ((ws == 'nowrap' || ws == 'pre') && !stated.containsKey(i)) {
-          stated[i] = const IntrinsicColumnWidth();
+    double edges(DocStyle x) => [
+          'padding-left',
+          'padding-right',
+          'border-left-width',
+          'border-right-width',
+          'margin-left',
+          'margin-right'
+        ].fold(0.0, (a, k) => a + (len(x[k]) ?? 0));
+
+    (double, double) content(DocNode n, DocStyle st) {
+      var least = 0.0, widest = 0.0, line = 0.0, trail = 0.0;
+      void end() {
+        widest = math.max(widest, line - trail);
+        line = trail = 0;
+      }
+
+      void text(String raw, DocStyle st) {
+        var t = _transform(raw.replaceAll(RegExp(r'\s+'), ' '), st);
+        if (line == 0) t = t.trimLeft();
+        if (t.isEmpty) return;
+        line += width(t, st);
+        trail = t.endsWith(' ') ? width(' ', st) : 0;
+        final nowrap =
+            st['white-space'] == 'nowrap' || st['white-space'] == 'pre';
+        for (final word in nowrap ? [t.trim()] : t.split(' ')) {
+          if (word.isNotEmpty) least = math.max(least, width(word, st));
         }
       }
+
+      void walk(Object x, DocStyle st) {
+        if (x is String) return text(x, st);
+        final k = x as DocNode;
+        final ks = _styleOf(k.widths);
+        if ((ks['display'] ?? '') == 'none') return;
+        if (k.tag == 'br') return end();
+        final kst = _inherit(st, ks);
+        if (_isBlock(k)) {
+          end();
+          final (a, b) = content(k, kst);
+          least = math.max(least, a + edges(ks));
+          widest = math.max(widest, b + edges(ks));
+          return;
+        }
+        line += edges(ks);
+        if (k.before != null) {
+          text(k.before!, {...kst, ..._styleOf(k.beforeWidths)});
+        }
+        for (final c in k.kids) {
+          walk(c, kst);
+        }
+      }
+
+      final b = n.before == null ? null : _styleOf(n.beforeWidths);
+      if (b != null && b['position'] != 'absolute') {
+        text(n.before!, {...st, ...b});
+      }
+      for (final k in n.kids) {
+        walk(k, st);
+      }
+      end();
+      return (least, math.max(least, widest));
     }
+
+    for (final (ri, r) in cells.indexed) {
+      for (final (i, c) in r.indexed) {
+        final cs = _styleOf(c.widths);
+        final w = cs['width'];
+        if (w != null && w.endsWith('%')) {
+          share[i] = double.parse(w.substring(0, w.length - 1)) / 100;
+        } else if (w != null && len(w) != null) {
+          stated[i] = len(w)!;
+        }
+        final st = _inherit(_inherit(inh, _styleOf(rows[ri].widths)), cs);
+        final (a, b) = content(c, st);
+        // a pixel over, as a browser rounds a text's width up
+        mins[i] = math.max(mins[i], a + edges(cs) + 1);
+        maxes[i] = math.max(maxes[i], b + edges(cs) + 1);
+      }
+    }
+
+    // the table's width shared out as a browser does (CSS automatic table
+    // layout): a column the page gives a width keeps it, and the others get
+    // their widest and what is left over in proportion to it - or, short of
+    // room, their narrowest and the room there is in proportion to how much
+    // wider each would be
+    List<double> columns(double tableWidth) {
+      final w = List<double>.filled(ncol, 0);
+      var left = tableWidth;
+      final auto = <int>[];
+      for (var i = 0; i < ncol; i++) {
+        final given =
+            stated[i] ?? (share[i] == null ? null : share[i]! * tableWidth);
+        if (given == null) {
+          auto.add(i);
+        } else {
+          w[i] = math.max(given, mins[i]);
+          left -= w[i];
+        }
+      }
+      final least = auto.fold(0.0, (a, i) => a + mins[i]);
+      final most = auto.fold(0.0, (a, i) => a + maxes[i]);
+      for (final i in auto) {
+        w[i] = left >= most
+            ? (most > 0 ? left * maxes[i] / most : left / auto.length)
+            : left > least && most > least
+                ? mins[i] +
+                    (left - least) * (maxes[i] - mins[i]) / (most - least)
+                : mins[i];
+      }
+      return w;
+    }
+
     final minW = len(s['min-width']) ?? 0;
     // a row's line under it, drawn the row's height down: its cells are as
     // tall as the row in a browser, not each as tall as its own text
@@ -1043,12 +1164,18 @@ class DocRenderer {
 
     return LayoutBuilder(builder: (context, c) {
       final room = c.maxWidth;
+      // as wide as the room (the guides' tables are width:100%), and their
+      // min-width at least
+      final widths = columns(math.max(
+          minW,
+          room.isFinite
+              ? room
+              : [for (var i = 0; i < ncol; i++) stated[i] ?? maxes[i]]
+                  .fold(0.0, (a, b) => a + b)));
+      final total = widths.fold(0.0, (a, b) => a + b);
       final table = Table(
         columnWidths: {
-          for (var i = 0; i < ncol; i++)
-            i: stated[i] ??
-                MaxColumnWidth(
-                    FixedColumnWidth(longest[i]), FlexColumnWidth(weights[i]))
+          for (var i = 0; i < ncol; i++) i: FixedColumnWidth(widths[i])
         },
         defaultVerticalAlignment: TableCellVerticalAlignment.top,
         children: [
@@ -1075,10 +1202,10 @@ class DocRenderer {
             ),
         ],
       );
-      if (minW <= room) return table;
+      if (total <= room + 0.5) return table;
       // sideways, with its scrollbar showing under it, as the book's tables
       return HScroll(
-          forceVisible: true, child: SizedBox(width: minW, child: table));
+          forceVisible: true, child: SizedBox(width: total, child: table));
     });
   }
 

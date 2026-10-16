@@ -12,6 +12,7 @@ import 'package:english_trainer/vocab_repository.dart';
 import 'package:english_trainer/words_store.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -288,5 +289,50 @@ void main() {
         expect(RegExp(r'→\s*\**\s*✓').hasMatch(md), isFalse, reason: l.title);
       }
     }
+  });
+
+  testWidgets(
+      'a table: its columns as a browser shares them, its scrollbar '
+      'under its card', (tester) async {
+    // on a phone the passive's table broke "they will have been building"
+    // in two, a browser does not; and its scrollbar was inside its card,
+    // where the book has its tables' under them. In the guides' own fonts
+    // (last in this file: they stay loaded)
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(411, 900);
+    addTearDown(tester.view.reset);
+    await tester.runAsync(() async {
+      for (final (family, file) in [
+        ('Golos Text', 'GolosText-wght.ttf'),
+        ('Bitter', 'Bitter-wght.ttf'),
+        ('JetBrains Mono', 'JetBrainsMono-wght.ttf'),
+      ]) {
+        await (FontLoader(family)
+              ..addFont(rootBundle.load('assets/fonts/$file')))
+            .load();
+      }
+    });
+    DocPages.forget();
+    await tester.pumpWidget(const MaterialApp(
+        home: Scaffold(body: DocPartView(id: 3301, lang: 'ru'))));
+    await settlePage(tester);
+    final line =
+        find.text('they will have been building', findRichText: true).first;
+    expect(tester.getSize(line).height, lessThan(13 * 1.6)); // one line
+    final table = find.byType(Table).first;
+    final card = find
+        .ancestor(
+            of: table,
+            matching: find.byWidgetPredicate((w) =>
+                w is DecoratedBox &&
+                w.decoration is BoxDecoration &&
+                (w.decoration as BoxDecoration).borderRadius != null))
+        .first;
+    final bar = find.descendant(
+        of: find.ancestor(of: table, matching: find.byType(HScroll)).first,
+        matching: find.byKey(const ValueKey('hscroll-bar')));
+    expect(bar, findsOneWidget);
+    expect(tester.getRect(bar).top,
+        greaterThanOrEqualTo(tester.getRect(card).bottom - 0.5));
   });
 }

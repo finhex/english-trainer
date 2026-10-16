@@ -21,12 +21,17 @@ import re
 from bs4 import Tag
 
 # What a browser gives an element before any stylesheet (the bits these
-# pages rely on).
+# pages rely on). The guides have no doctype, so a browser shows them in
+# quirks mode, where a table does not inherit its page's font size, weight,
+# style and line height but starts over from the defaults (Firefox's and
+# Chrome's quirks sheets alike).
 UA = """
 html,body,div,section,article,header,footer,main,nav,figure,figcaption,
 p,h1,h2,h3,h4,h5,h6,ul,ol,blockquote,form,address{display:block}
 li{display:list-item}
 table{display:table;border-collapse:separate}
+table{line-height:normal;font-size:16px;font-weight:400;font-style:normal;
+font-variant-numeric:normal;text-align:start;white-space:normal}
 thead,tbody,tfoot{display:table-row-group}
 tr{display:table-row}
 td,th{display:table-cell;padding:1px;vertical-align:middle}
