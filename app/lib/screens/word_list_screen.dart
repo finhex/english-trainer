@@ -9,6 +9,7 @@ import '../vocab_repository.dart';
 import '../words_store.dart';
 import 'word_detail_screen.dart';
 import '../widgets/side_scrollbar.dart';
+import '../widgets/whole_words.dart';
 
 /// All words in one CEFR level, with search, a "hide known" toggle, and a
 /// random-word button (which skips words you already know).
@@ -159,10 +160,11 @@ class _WordListScreenState extends State<WordListScreen> {
                 ),
                 segments: [
                   ButtonSegment(
-                      value: 1, label: Text(tr(lang, 'filter_learn'))),
+                      value: 1, label: OneLine(tr(lang, 'filter_learn'))),
                   ButtonSegment(
-                      value: 2, label: Text(tr(lang, 'filter_known'))),
-                  ButtonSegment(value: 0, label: Text(tr(lang, 'filter_all'))),
+                      value: 2, label: OneLine(tr(lang, 'filter_known'))),
+                  ButtonSegment(
+                      value: 0, label: OneLine(tr(lang, 'filter_all'))),
                 ],
                 selected: {_filter},
                 onSelectionChanged: (s) => setState(() => _filter = s.first),

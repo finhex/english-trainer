@@ -11,6 +11,7 @@ import '../progress_store.dart';
 import '../strings.dart';
 import 'practice_screen.dart';
 import '../widgets/copyable.dart';
+import '../widgets/side_scrollbar.dart';
 
 /// Grammar explanation (always readable) + the lesson's practices. Which
 /// practices exist, their labels/icons/order and target numbers all come from
@@ -214,68 +215,61 @@ class _CourseHtmlState extends State<_CourseHtml> {
             // the lesson's text can be selected and copied; its practice
             // cards below are pressed, not read (NotCopyable)
             child: Copyable(
-                child: Scrollbar(
+                child: SideScrollbar(
                     controller: _scroll,
-                    thumbVisibility: true,
-                    // this scrollbar, not a second one Flutter adds on a desktop
-                    child: ScrollConfiguration(
-                      behavior: ScrollConfiguration.of(context)
-                          .copyWith(scrollbars: false),
-                      child: SingleChildScrollView(
-                        controller: _scroll,
-                        padding: EdgeInsets.fromLTRB(
-                            inner, inner, inner, inner + bottomInset),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            for (final part in parts)
-                              for (final seg in _splitTables(part))
-                                seg.isTable
-                                    ? _TableScroll(
-                                        html: seg.html,
-                                        centered: seg.centered,
-                                        textStyle: theme.textTheme.bodyMedium)
-                                    : HtmlWidget(seg.html,
-                                        textStyle: theme.textTheme.bodyMedium),
-                            if (practices.isNotEmpty) ...[
-                              const SizedBox(height: 20),
-                              const Divider(height: 1),
-                              const SizedBox(height: 12),
-                              NotCopyable(
-                                child: Padding(
-                                  padding:
-                                      const EdgeInsets.only(left: 4, bottom: 8),
-                                  child: Text(tr(lang, 'practice'),
-                                      style: theme.textTheme.titleMedium),
-                                ),
+                    child: SingleChildScrollView(
+                      controller: _scroll,
+                      padding: EdgeInsets.fromLTRB(
+                          inner, inner, inner, inner + bottomInset),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (final part in parts)
+                            for (final seg in _splitTables(part))
+                              seg.isTable
+                                  ? _TableScroll(
+                                      html: seg.html,
+                                      centered: seg.centered,
+                                      textStyle: theme.textTheme.bodyMedium)
+                                  : HtmlWidget(seg.html,
+                                      textStyle: theme.textTheme.bodyMedium),
+                          if (practices.isNotEmpty) ...[
+                            const SizedBox(height: 20),
+                            const Divider(height: 1),
+                            const SizedBox(height: 12),
+                            NotCopyable(
+                              child: Padding(
+                                padding:
+                                    const EdgeInsets.only(left: 4, bottom: 8),
+                                child: Text(tr(lang, 'practice'),
+                                    style: theme.textTheme.titleMedium),
                               ),
-                              for (final p in practices)
-                                NotCopyable(
-                                    child: Card(
-                                  margin:
-                                      const EdgeInsets.symmetric(vertical: 4),
-                                  child: ListTile(
-                                    leading: Icon(iconFor(p.icon),
-                                        color: theme.colorScheme.primary),
-                                    title: Text(practiceLabel(lang, p.type)),
-                                    subtitle: Text(
-                                        '${progress.isPracticeCompleted(lesson.id, p.type) ? lesson.goalFor(p.type) : progress.practiceProgress(lesson.id, p.type)}'
-                                        ' / ${lesson.goalFor(p.type)}'),
-                                    trailing: progress.isPracticeCompleted(
-                                            lesson.id, p.type)
-                                        ? const Icon(Icons.check_circle,
-                                            color: Color(0xFF3CA84B))
-                                        : const Icon(Icons.chevron_right),
-                                    onTap: () => Navigator.of(context)
-                                        .push(MaterialPageRoute(
-                                      builder: (_) => PracticeScreen(
-                                          lessonId: lesson.id, type: p.type),
-                                    )),
-                                  ),
-                                )),
-                            ],
+                            ),
+                            for (final p in practices)
+                              NotCopyable(
+                                  child: Card(
+                                margin: const EdgeInsets.symmetric(vertical: 4),
+                                child: ListTile(
+                                  leading: Icon(iconFor(p.icon),
+                                      color: theme.colorScheme.primary),
+                                  title: Text(practiceLabel(lang, p.type)),
+                                  subtitle: Text(
+                                      '${progress.isPracticeCompleted(lesson.id, p.type) ? lesson.goalFor(p.type) : progress.practiceProgress(lesson.id, p.type)}'
+                                      ' / ${lesson.goalFor(p.type)}'),
+                                  trailing: progress.isPracticeCompleted(
+                                          lesson.id, p.type)
+                                      ? const Icon(Icons.check_circle,
+                                          color: Color(0xFF3CA84B))
+                                      : const Icon(Icons.chevron_right),
+                                  onTap: () => Navigator.of(context)
+                                      .push(MaterialPageRoute(
+                                    builder: (_) => PracticeScreen(
+                                        lessonId: lesson.id, type: p.type),
+                                  )),
+                                ),
+                              )),
                           ],
-                        ),
+                        ],
                       ),
                     ))),
           ),
@@ -367,8 +361,11 @@ class _TableScroll extends StatelessWidget {
         if (!avail.isFinite || cols == 0) {
           return HtmlWidget(html, textStyle: textStyle);
         }
+        // the widths here are for the normal text size: a larger one needs
+        // them as much larger, or a word no longer fits its cell ("Do / es")
+        final k = MediaQuery.textScalerOf(context).scale(14) / 14;
         // the width below which the columns stop being readable
-        final floor = cols * (nested ? 150.0 : 110.0);
+        final floor = cols * (nested ? 150.0 : 110.0) * k;
         if (avail >= floor) {
           // the renderer ignores <center>, so a box the source centres is
           // centred here; a plain table keeps the left margin it was written at
@@ -378,7 +375,7 @@ class _TableScroll extends StatelessWidget {
         // The renderer splits a table's width evenly between its columns and
         // ignores width hints, so the narrow tense-label column still takes a
         // full share. Keep the total tight so scrolling stays short.
-        final width = cols * (nested ? 200.0 : 150.0);
+        final width = cols * (nested ? 200.0 : 150.0) * k;
         return HScroll(
           forceVisible: true,
           thumbColor: Theme.of(context).colorScheme.outline,

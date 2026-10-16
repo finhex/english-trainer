@@ -8,6 +8,8 @@ import '../progress_store.dart';
 import '../strings.dart';
 import 'lesson_home_screen.dart';
 import '../widgets/whole_list.dart';
+import '../widgets/side_scrollbar.dart';
+import '../widgets/whole_words.dart';
 
 /// The lesson list: the course lessons, numbered 1..N, each showing how far
 /// its practice has got. Tapping one opens the read-or-practice screen.
@@ -27,34 +29,38 @@ class LessonsScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(tr(lang, 'lessons'))),
-      body: ListView.builder(
-        scrollCacheExtent: wholeList, // a still scrollbar (whole_list.dart)
-        padding: const EdgeInsets.only(bottom: 16),
-        itemCount: lessons.length,
-        itemBuilder: (context, i) {
-          final lesson = lessons[i];
-          // total progress across the lesson's practices
-          var goal = 0, current = 0;
-          var allDone = true;
-          for (final p in content.config.orderedPractices) {
-            if (lesson.itemsOfType(p.type).isEmpty) continue;
-            goal += lesson.goalFor(p.type);
-            final done = progress.isPracticeCompleted(lesson.id, p.type);
-            current += done
-                ? lesson.goalFor(p.type)
-                : progress.practiceProgress(lesson.id, p.type);
-            if (!done) allDone = false;
-          }
-          return _LessonTile(
-            lesson: lesson,
-            number: i + 1,
-            goal: goal,
-            current: current,
-            done: goal > 0 && allDone,
-            lang: lang,
-          );
-        },
-      ),
+      body: SideScrolled(
+          builder: (c) => ListView.builder(
+                controller: c,
+                scrollCacheExtent:
+                    wholeList, // a still scrollbar (whole_list.dart)
+                padding: const EdgeInsets.only(bottom: 16),
+                itemCount: lessons.length,
+                itemBuilder: (context, i) {
+                  final lesson = lessons[i];
+                  // total progress across the lesson's practices
+                  var goal = 0, current = 0;
+                  var allDone = true;
+                  for (final p in content.config.orderedPractices) {
+                    if (lesson.itemsOfType(p.type).isEmpty) continue;
+                    goal += lesson.goalFor(p.type);
+                    final done =
+                        progress.isPracticeCompleted(lesson.id, p.type);
+                    current += done
+                        ? lesson.goalFor(p.type)
+                        : progress.practiceProgress(lesson.id, p.type);
+                    if (!done) allDone = false;
+                  }
+                  return _LessonTile(
+                    lesson: lesson,
+                    number: i + 1,
+                    goal: goal,
+                    current: current,
+                    done: goal > 0 && allDone,
+                    lang: lang,
+                  );
+                },
+              )),
     );
   }
 }
@@ -101,7 +107,9 @@ class _LessonTile extends StatelessWidget {
                       fontSize: 16)),
         ),
       ),
-      title: Text(lesson.topicFor(lang),
+      // wrapped between words: a long Russian word at a large text size
+      // made the title a little smaller instead of breaking in two
+      title: WholeWords(lesson.topicFor(lang),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(fontWeight: FontWeight.w600)),

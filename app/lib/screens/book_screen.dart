@@ -16,6 +16,7 @@ import '../docs/doc_view.dart';
 import '../widgets/size_slider.dart';
 import '../widgets/loading.dart';
 import '../widgets/side_scrollbar.dart';
+import '../widgets/whole_words.dart';
 
 // numbered subsection ("### 15.1 Title", "#### 15.1.1 Title")
 final _subRe =
@@ -495,11 +496,11 @@ class _ChapterReaderScreenState extends State<ChapterReaderScreen> {
                         ButtonSegment(
                             value: false,
                             icon: const Icon(Icons.dashboard_outlined),
-                            label: Text(tr(lang, 'doc_view_page'))),
+                            label: OneLine(tr(lang, 'doc_view_page'))),
                         ButtonSegment(
                             value: true,
                             icon: const Icon(Icons.notes),
-                            label: Text(tr(lang, 'doc_view_plain'))),
+                            label: OneLine(tr(lang, 'doc_view_plain'))),
                       ],
                       selected: {reading.plain},
                       onSelectionChanged: (s) => reading.setPlain(s.first),
@@ -595,7 +596,7 @@ class _ChapterReaderScreenState extends State<ChapterReaderScreen> {
               Expanded(
                 child: OutlinedButton.icon(
                   icon: const Icon(Icons.chevron_left),
-                  label: Text(tr(lang, 'prev_chapter')),
+                  label: OneLine(tr(lang, 'prev_chapter')),
                   onPressed: hasPrev ? () => _go(-1) : null,
                 ),
               ),
@@ -603,7 +604,7 @@ class _ChapterReaderScreenState extends State<ChapterReaderScreen> {
               Expanded(
                 child: FilledButton.icon(
                   icon: const Icon(Icons.chevron_right),
-                  label: Text(tr(lang, 'next_chapter')),
+                  label: OneLine(tr(lang, 'next_chapter')),
                   onPressed: hasNext ? () => _go(1) : null,
                 ),
               ),

@@ -23,3 +23,27 @@ class SideScrollbar extends StatelessWidget {
         ),
       );
 }
+
+/// A [SideScrollbar] with a controller of its own, for a screen that keeps
+/// none: [builder] makes the list with the controller it is given.
+class SideScrolled extends StatefulWidget {
+  final Widget Function(ScrollController controller) builder;
+  const SideScrolled({super.key, required this.builder});
+
+  @override
+  State<SideScrolled> createState() => _SideScrolledState();
+}
+
+class _SideScrolledState extends State<SideScrolled> {
+  final _controller = ScrollController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => SideScrollbar(
+      controller: _controller, child: widget.builder(_controller));
+}

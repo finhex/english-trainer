@@ -9,6 +9,7 @@ import '../strings.dart';
 import 'lesson_detail_screen.dart';
 import 'practice_screen.dart';
 import '../widgets/whole_list.dart';
+import '../widgets/side_scrollbar.dart';
 
 /// What to do with a lesson — read the explanation, or run one of its
 /// practices. A full screen rather than a sheet, so each choice gets room for
@@ -46,33 +47,36 @@ class LessonHomeScreen extends StatelessWidget {
           ],
         ),
       ),
-      body: ListView(
-        scrollCacheExtent: wholeList, // a still scrollbar (whole_list.dart)
-        padding: const EdgeInsets.all(16),
-        children: [
-          _BigCard(
-            icon: Icons.menu_book_outlined,
-            title: tr(lang, 'read_lesson'),
-            subtitle: tr(lang, 'read_lesson_sub'),
-            onTap: () => Navigator.of(context).push(MaterialPageRoute(
-              builder: (_) => LessonDetailScreen(
-                  lessonId: lesson.id, practiceUnlocked: unlocked),
-            )),
-          ),
-          for (final p in practices)
-            _PracticeCard(
-              config: p,
-              lang: lang,
-              goal: lesson.goalFor(p.type),
-              current: progress.practiceProgress(lesson.id, p.type),
-              done: progress.isPracticeCompleted(lesson.id, p.type),
-              onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) =>
-                    PracticeScreen(lessonId: lesson.id, type: p.type),
+      body: SideScrolled(
+          builder: (c) => ListView(
+                controller: c,
+                scrollCacheExtent:
+                    wholeList, // a still scrollbar (whole_list.dart)
+                padding: const EdgeInsets.all(16),
+                children: [
+                  _BigCard(
+                    icon: Icons.menu_book_outlined,
+                    title: tr(lang, 'read_lesson'),
+                    subtitle: tr(lang, 'read_lesson_sub'),
+                    onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                      builder: (_) => LessonDetailScreen(
+                          lessonId: lesson.id, practiceUnlocked: unlocked),
+                    )),
+                  ),
+                  for (final p in practices)
+                    _PracticeCard(
+                      config: p,
+                      lang: lang,
+                      goal: lesson.goalFor(p.type),
+                      current: progress.practiceProgress(lesson.id, p.type),
+                      done: progress.isPracticeCompleted(lesson.id, p.type),
+                      onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                        builder: (_) =>
+                            PracticeScreen(lessonId: lesson.id, type: p.type),
+                      )),
+                    ),
+                ],
               )),
-            ),
-        ],
-      ),
     );
   }
 }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models.dart';
 import '../strings.dart';
 import 'copyable.dart';
+import 'side_scrollbar.dart';
 
 // Polish letters have to be kept: stripped, "łóżko" and "żko" both come out
 // as "ko", and a wrong tile in the reverse practice would be marked right.
@@ -245,35 +246,38 @@ class _SentenceExerciseState extends State<SentenceExercise> {
         // it scrolls from the bottom, so the row being filled stays in view.
         Expanded(
           child: !_finished
-              ? SingleChildScrollView(
-                  reverse: true,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Divider(height: 1),
-                      // only two positions are on screen at a time, earliest
-                      // first; filling either one reveals the next
-                      for (final r in _openRows.take(2)) ...[
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          child: Wrap(
-                            alignment: WrapAlignment.center,
-                            spacing: 10,
-                            runSpacing: 10,
-                            children: [
-                              for (final word in item.rows[r])
-                                _Tile(
-                                  label: word,
-                                  onTap: () => _pick(r, word),
+              ? SideScrolled(
+                  builder: (c) => SingleChildScrollView(
+                        controller: c,
+                        reverse: true,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Divider(height: 1),
+                            // only two positions are on screen at a time, earliest
+                            // first; filling either one reveals the next
+                            for (final r in _openRows.take(2)) ...[
+                              Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 12),
+                                child: Wrap(
+                                  alignment: WrapAlignment.center,
+                                  spacing: 10,
+                                  runSpacing: 10,
+                                  children: [
+                                    for (final word in item.rows[r])
+                                      _Tile(
+                                        label: word,
+                                        onTap: () => _pick(r, word),
+                                      ),
+                                  ],
                                 ),
+                              ),
+                              const Divider(height: 1),
                             ],
-                          ),
+                          ],
                         ),
-                        const Divider(height: 1),
-                      ],
-                    ],
-                  ),
-                )
+                      ))
               : const SizedBox.shrink(),
         ),
         const SizedBox(height: 12),

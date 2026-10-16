@@ -2,6 +2,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import '../models.dart';
 import '../strings.dart';
+import 'side_scrollbar.dart';
 
 /// Tap word-tiles to assemble the sentence (the "Соберите фразу" exercise).
 /// Correct tiles + distractors are shuffled; the answer must match the
@@ -76,40 +77,44 @@ class _WordOrderExerciseState extends State<WordOrderExercise> {
         // over and scroll inside it, which keeps the check button below at a
         // fixed place on the screen instead of drifting with every tap.
         Expanded(
-          child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // assembled answer area
-                Container(
-                  constraints: const BoxConstraints(minHeight: 96),
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: Theme.of(context).dividerColor),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (final t in _answer)
-                        _TileChip(text: t.text, onTap: () => _unpick(t)),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 24),
-                // available tiles
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final t in _tray)
-                      _TileChip(text: t.text, onTap: () => _pick(t)),
-                  ],
-                ),
-              ],
-            ),
-          ),
+          child: SideScrolled(
+              builder: (c) => SingleChildScrollView(
+                    controller: c,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // assembled answer area
+                        Container(
+                          constraints: const BoxConstraints(minHeight: 96),
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            border: Border.all(
+                                color: Theme.of(context).dividerColor),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              for (final t in _answer)
+                                _TileChip(
+                                    text: t.text, onTap: () => _unpick(t)),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 24),
+                        // available tiles
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            for (final t in _tray)
+                              _TileChip(text: t.text, onTap: () => _pick(t)),
+                          ],
+                        ),
+                      ],
+                    ),
+                  )),
         ),
         const SizedBox(height: 12),
         FilledButton(

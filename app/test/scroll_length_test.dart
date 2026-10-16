@@ -9,6 +9,7 @@ import 'package:english_trainer/screens/word_detail_screen.dart';
 import 'package:english_trainer/text_scale_store.dart';
 import 'package:english_trainer/theme_store.dart';
 import 'package:english_trainer/vocab_repository.dart';
+import 'package:english_trainer/widgets/side_scrollbar.dart';
 import 'package:english_trainer/words_store.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -59,6 +60,20 @@ void main() {
         ..sort((a, b) => b.maxScrollExtent.compareTo(a.maxScrollExtent)))
       .first;
 
+  /// Whether the screen's list has a scrollbar to see and drag on every
+  /// platform (SideScrollbar) - the Lessons had none, where the Book had.
+  bool hasBar(WidgetTester tester) {
+    final p = mainList(tester);
+    final list = find.byType(Scrollable).hitTestable().evaluate().firstWhere(
+        (e) => ((e as StatefulElement).state as ScrollableState).position == p);
+    var found = false;
+    list.visitAncestorElements((a) {
+      found = a.widget is SideScrollbar;
+      return !found;
+    });
+    return found;
+  }
+
   /// Scrolls the screen's list from top to bottom and returns how much its
   /// length moved on the way: 0 for a list that knows it.
   Future<double> drift(WidgetTester tester) async {
@@ -101,8 +116,12 @@ void main() {
           ));
           await tester.pumpAndSettle();
           final moved = <String, double>{};
-          Future<void> check(String screen) async =>
-              moved[screen] = await drift(tester);
+          final noBar = <String>[];
+          Future<void> check(String screen) async {
+            if (!hasBar(tester)) noBar.add(screen);
+            moved[screen] = await drift(tester);
+          }
+
           Future<void> open(Finder f) async {
             await tester.tap(f.first);
             await tester.pumpAndSettle();
@@ -127,12 +146,15 @@ void main() {
           await open(find.textContaining('A1'));
           await check('a level of words');
           await back();
+          await open(find.byIcon(Icons.description_outlined));
+          await check("the guides' contents");
           await open(find.byIcon(Icons.settings_outlined));
           await check('the settings');
           expect({
             for (final e in moved.entries)
               if (e.value > 1) e.key: e.value
           }, isEmpty, reason: 'lengths that moved while scrolling, in pixels');
+          expect(noBar, isEmpty, reason: 'lists without a scrollbar to drag');
 
           // the longest chapter: read a screen at a time, its thumb never
           // steps back
@@ -234,6 +256,7 @@ void main() {
           await tester.pump();
           expect(mainList(tester).maxScrollExtent, greaterThan(800),
               reason: '$tab: a page several screens long');
+          expect(hasBar(tester), isTrue, reason: '$tab: a scrollbar to drag');
           moved['${platform.name} $tab'] = await drift(tester);
         }
       } finally {

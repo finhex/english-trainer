@@ -9,6 +9,7 @@ import '../widgets/size_slider.dart';
 import '../theme_store.dart';
 import '../words_store.dart';
 import '../widgets/whole_list.dart';
+import '../widgets/side_scrollbar.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -103,145 +104,163 @@ class SettingsScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(tr(lang, 'nav_settings'))),
-      body: ListView(
-        scrollCacheExtent: wholeList, // a still scrollbar (whole_list.dart)
-        children: [
-          // Language: a row that opens a list. Three names in a segmented bar
-          // ran off the side of a phone screen, and a list has room for more.
-          ListTile(
-            contentPadding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            leading: const Icon(Icons.language),
-            title: Text(tr(lang, 'language'),
-                style: Theme.of(context).textTheme.titleMedium),
-            subtitle: Text(_languages[lang] ?? lang),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => showModalBottomSheet<void>(
-              context: context,
-              showDragHandle: true,
-              builder: (sheet) => SafeArea(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (final e in _languages.entries)
-                      // Polish only while the assets/pl pack is installed
-                      if (e.key != 'pl' || PolishPack.available)
-                        ListTile(
-                          title: Text(e.value),
-                          trailing: e.key == lang
-                              ? Icon(Icons.check,
-                                  color: Theme.of(context).colorScheme.primary)
-                              : null,
-                          selected: e.key == lang,
-                          onTap: () {
-                            locale.setLang(e.key);
-                            Navigator.of(sheet).pop();
-                          },
+      body: SideScrolled(
+          builder: (c) => ListView(
+                controller: c,
+                scrollCacheExtent:
+                    wholeList, // a still scrollbar (whole_list.dart)
+                children: [
+                  // Language: a row that opens a list. Three names in a segmented bar
+                  // ran off the side of a phone screen, and a list has room for more.
+                  ListTile(
+                    contentPadding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                    leading: const Icon(Icons.language),
+                    title: Text(tr(lang, 'language'),
+                        style: Theme.of(context).textTheme.titleMedium),
+                    subtitle: Text(_languages[lang] ?? lang),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => showModalBottomSheet<void>(
+                      context: context,
+                      showDragHandle: true,
+                      builder: (sheet) => SafeArea(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            for (final e in _languages.entries)
+                              // Polish only while the assets/pl pack is installed
+                              if (e.key != 'pl' || PolishPack.available)
+                                ListTile(
+                                  title: Text(e.value),
+                                  trailing: e.key == lang
+                                      ? Icon(Icons.check,
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .primary)
+                                      : null,
+                                  selected: e.key == lang,
+                                  onTap: () {
+                                    locale.setLang(e.key);
+                                    Navigator.of(sheet).pop();
+                                  },
+                                ),
+                            const SizedBox(height: 8),
+                          ],
                         ),
-                    const SizedBox(height: 8),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          // Theme: follow the system, or force light / dark.
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-            child: Row(
-              children: [
-                const Icon(Icons.brightness_6_outlined),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Text(tr(lang, 'theme'),
-                      style: Theme.of(context).textTheme.titleMedium),
-                ),
-                SegmentedButton<String>(
-                  showSelectedIcon: false,
-                  segments: [
-                    ButtonSegment(
-                        value: 'system',
-                        icon: const Icon(Icons.brightness_auto, size: 18),
-                        tooltip: tr(lang, 'theme_system')),
-                    ButtonSegment(
-                        value: 'light',
-                        icon: const Icon(Icons.light_mode_outlined, size: 18),
-                        tooltip: tr(lang, 'theme_light')),
-                    ButtonSegment(
-                        value: 'dark',
-                        icon: const Icon(Icons.dark_mode_outlined, size: 18),
-                        tooltip: tr(lang, 'theme_dark')),
-                  ],
-                  selected: {themeStore.name},
-                  onSelectionChanged: (s) => themeStore.setMode(s.first),
-                ),
-              ],
-            ),
-          ),
-          // Text size (accessibility): a slider, with a smaller and a larger
-          // "A" either side and the size in per cent.
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: Row(
-              children: [
-                const Icon(Icons.format_size),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Text(tr(lang, 'text_size'),
-                      style: Theme.of(context).textTheme.titleMedium),
-                ),
-              ],
-            ),
-          ),
-          // any size from 80% to 200%, not only three
-          Padding(
-            padding: const EdgeInsets.fromLTRB(8, 0, 12, 8),
-            child: SizeSlider(
-              value: textScale.scale,
-              min: TextScaleStore.min,
-              max: TextScaleStore.max,
-              step: TextScaleStore.step,
-              onChanged: textScale.setScale,
-            ),
-          ),
-          const Divider(),
-          ListTile(
-            leading: const Icon(Icons.restart_alt),
-            title: Text(tr(lang, 'reset_grammar')),
-            subtitle: Text(tr(lang, 'reset_grammar_sub')),
-            onTap: () async {
-              if (!await _confirm(
-                  context, lang, 'reset_grammar', 'confirm_reset_grammar')) {
-                return;
-              }
-              await progress.reset();
-              if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(tr(lang, 'grammar_reset_done'))));
-              }
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.restart_alt),
-            title: Text(tr(lang, 'reset_words')),
-            subtitle: Text(tr(lang, 'reset_words_sub')),
-            onTap: () async {
-              if (!await _confirm(
-                  context, lang, 'reset_words', 'confirm_reset_words')) {
-                return;
-              }
-              await words.reset();
-              if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(tr(lang, 'words_reset_done'))));
-              }
-            },
-          ),
-          const AboutListTile(
-            icon: Icon(Icons.info_outline),
-            applicationName: 'English Trainer',
-            applicationVersion: '0.1.0',
-          ),
-        ],
-      ),
+                      ),
+                    ),
+                  ),
+                  // Theme: follow the system, or force light / dark. The name
+                  // and the switch side by side, or the switch under the name
+                  // when they do not fit (a large text size): squeezed
+                  // beside it, the name broke in two ("The / me")
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      runSpacing: 8,
+                      children: [
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.brightness_6_outlined),
+                            const SizedBox(width: 16),
+                            Text(tr(lang, 'theme'),
+                                style: Theme.of(context).textTheme.titleMedium),
+                          ],
+                        ),
+                        SegmentedButton<String>(
+                          showSelectedIcon: false,
+                          segments: [
+                            ButtonSegment(
+                                value: 'system',
+                                icon:
+                                    const Icon(Icons.brightness_auto, size: 18),
+                                tooltip: tr(lang, 'theme_system')),
+                            ButtonSegment(
+                                value: 'light',
+                                icon: const Icon(Icons.light_mode_outlined,
+                                    size: 18),
+                                tooltip: tr(lang, 'theme_light')),
+                            ButtonSegment(
+                                value: 'dark',
+                                icon: const Icon(Icons.dark_mode_outlined,
+                                    size: 18),
+                                tooltip: tr(lang, 'theme_dark')),
+                          ],
+                          selected: {themeStore.name},
+                          onSelectionChanged: (s) =>
+                              themeStore.setMode(s.first),
+                        ),
+                      ],
+                    ),
+                  ),
+                  // Text size (accessibility): a slider, with a smaller and a larger
+                  // "A" either side and the size in per cent.
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.format_size),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Text(tr(lang, 'text_size'),
+                              style: Theme.of(context).textTheme.titleMedium),
+                        ),
+                      ],
+                    ),
+                  ),
+                  // any size from 80% to 200%, not only three
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(8, 0, 12, 8),
+                    child: SizeSlider(
+                      value: textScale.scale,
+                      min: TextScaleStore.min,
+                      max: TextScaleStore.max,
+                      step: TextScaleStore.step,
+                      onChanged: textScale.setScale,
+                    ),
+                  ),
+                  const Divider(),
+                  ListTile(
+                    leading: const Icon(Icons.restart_alt),
+                    title: Text(tr(lang, 'reset_grammar')),
+                    subtitle: Text(tr(lang, 'reset_grammar_sub')),
+                    onTap: () async {
+                      if (!await _confirm(context, lang, 'reset_grammar',
+                          'confirm_reset_grammar')) {
+                        return;
+                      }
+                      await progress.reset();
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                            content: Text(tr(lang, 'grammar_reset_done'))));
+                      }
+                    },
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.restart_alt),
+                    title: Text(tr(lang, 'reset_words')),
+                    subtitle: Text(tr(lang, 'reset_words_sub')),
+                    onTap: () async {
+                      if (!await _confirm(context, lang, 'reset_words',
+                          'confirm_reset_words')) {
+                        return;
+                      }
+                      await words.reset();
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                            content: Text(tr(lang, 'words_reset_done'))));
+                      }
+                    },
+                  ),
+                  const AboutListTile(
+                    icon: Icon(Icons.info_outline),
+                    applicationName: 'English Trainer',
+                    applicationVersion: '0.1.0',
+                  ),
+                ],
+              )),
     );
   }
 }

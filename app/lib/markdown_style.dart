@@ -664,12 +664,20 @@ class _MdTable extends StatelessWidget {
             ),
           );
         }
-        if (cols * minCol <= avail) {
+        // a column is never narrower than its longest word at this text
+        // size: 150 pixels split "Ditransitive" in two at 200%
+        final longest = _longestWords(context, body, cols);
+        if (cols * minCol <= avail &&
+            longest.fold(0.0, (a, b) => a + b) <= avail) {
           // A table stretched across a 1900px desktop window gives absurdly
           // wide cells, so cap the TABLE (the prose around it stays full width).
           const maxTable = 900.0;
           final table = Table(
-            defaultColumnWidth: const FlexColumnWidth(),
+            columnWidths: {
+              for (var i = 0; i < cols; i++)
+                i: MaxColumnWidth(
+                    FixedColumnWidth(longest[i]), const FlexColumnWidth()),
+            },
             border: border,
             defaultVerticalAlignment: TableCellVerticalAlignment.top,
             children: children,
@@ -687,7 +695,10 @@ class _MdTable extends StatelessWidget {
         return HScroll(
           forceVisible: true, // this branch is only used when it overflows
           child: card(Table(
-            defaultColumnWidth: const FixedColumnWidth(150),
+            columnWidths: {
+              for (var i = 0; i < cols; i++)
+                i: FixedColumnWidth(math.max(minCol, longest[i])),
+            },
             border: border,
             defaultVerticalAlignment: TableCellVerticalAlignment.top,
             children: children,
@@ -695,6 +706,41 @@ class _MdTable extends StatelessWidget {
         );
       },
     );
+  }
+
+  /// Each column's longest word, with its cell's padding, at the app's text
+  /// size (bold, as some words are).
+  static List<double> _longestWords(
+      BuildContext context, List<List<String>> body, int cols) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final longest = List<double>.filled(cols, 0);
+    final measured = <String, double>{};
+    for (final r in body) {
+      for (final (i, cell) in r.indexed) {
+        final plain = cell
+            .replaceAllMapped(hexMark, (m) => m[3]!)
+            .replaceAll(RegExp(r'==|%%|!!|\+\+|\*\*|[*_`]'), '');
+        for (final word in plain.split(RegExp(r'\s+|(?<=-)'))) {
+          if (word.isEmpty) continue;
+          final w = measured.putIfAbsent(word, () {
+            final painter = TextPainter(
+                text: TextSpan(
+                    text: word,
+                    style: const TextStyle(
+                        fontSize: 13, fontWeight: FontWeight.bold)),
+                textDirection: TextDirection.ltr,
+                textScaler: scaler,
+                maxLines: 1)
+              ..layout();
+            final w = painter.width;
+            painter.dispose();
+            return w;
+          });
+          longest[i] = math.max(longest[i], w + 18 + 1);
+        }
+      }
+    }
+    return longest;
   }
 }
 

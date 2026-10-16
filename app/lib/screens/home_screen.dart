@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../locale_store.dart';
@@ -43,32 +45,62 @@ class _HomeScreenState extends State<HomeScreen> {
             _opened.contains(i) ? _screens[i] : const SizedBox.shrink(),
         ],
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: [
-          NavigationDestination(
-              icon: const Icon(Icons.menu_book_outlined),
-              selectedIcon: const Icon(Icons.menu_book),
-              label: tr(lang, 'nav_lessons')),
-          NavigationDestination(
-              icon: const Icon(Icons.style_outlined),
-              selectedIcon: const Icon(Icons.style),
-              label: tr(lang, 'nav_vocab')),
-          NavigationDestination(
-              icon: const Icon(Icons.auto_stories_outlined),
-              selectedIcon: const Icon(Icons.auto_stories),
-              label: tr(lang, 'nav_book')),
-          NavigationDestination(
-              icon: const Icon(Icons.description_outlined),
-              selectedIcon: const Icon(Icons.description),
-              label: tr(lang, 'nav_docs')),
-          NavigationDestination(
-              icon: const Icon(Icons.settings_outlined),
-              selectedIcon: const Icon(Icons.settings),
-              label: tr(lang, 'nav_settings')),
-        ],
+      bottomNavigationBar: LayoutBuilder(
+        builder: (context, box) {
+          final tabs = [
+            for (final (key, icon, selected) in _tabs)
+              NavigationDestination(
+                  icon: Icon(icon),
+                  selectedIcon: Icon(selected),
+                  label: tr(lang, key)),
+          ];
+          return MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+                textScaler: _labelScale(
+                    context, [for (final t in tabs) t.label], box.maxWidth)),
+            child: NavigationBar(
+              selectedIndex: _index,
+              onDestinationSelected: (i) => setState(() => _index = i),
+              destinations: tabs,
+            ),
+          );
+        },
       ),
     );
+  }
+
+  static const _tabs = [
+    ('nav_lessons', Icons.menu_book_outlined, Icons.menu_book),
+    ('nav_vocab', Icons.style_outlined, Icons.style),
+    ('nav_book', Icons.auto_stories_outlined, Icons.auto_stories),
+    ('nav_docs', Icons.description_outlined, Icons.description),
+    ('nav_settings', Icons.settings_outlined, Icons.settings),
+  ];
+
+  /// The tabs' names each on one line, whole. Flutter's bar draws a name at
+  /// up to 130% of its size and breaks a word too wide for its tab -
+  /// "Vocabular / y" - so its text is no larger than lets the widest name
+  /// fit, all five the same size.
+  static TextScaler _labelScale(
+      BuildContext context, List<String> labels, double width) {
+    final style = Theme.of(context).textTheme.labelMedium ??
+        const TextStyle(fontSize: 12);
+    final size = style.fontSize ?? 12;
+    final insets = MediaQuery.paddingOf(context);
+    // a tab's width, less a little on each side
+    final room = (width - insets.horizontal) / labels.length - 8;
+    var widest = 0.0;
+    for (final label in labels) {
+      final painter = TextPainter(
+          text: TextSpan(text: label, style: style),
+          textDirection: TextDirection.ltr,
+          maxLines: 1)
+        ..layout();
+      widest = math.max(widest, painter.width);
+      painter.dispose();
+    }
+    final asked = MediaQuery.textScalerOf(context).scale(size) / size;
+    final fits = widest > 0 ? room / widest : asked;
+    return TextScaler.linear(math.min(asked, math.min(1.3, fits)));
   }
 }
