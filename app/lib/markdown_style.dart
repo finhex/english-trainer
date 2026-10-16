@@ -23,6 +23,7 @@ Map<String, MarkdownElementBuilder> markdownBuilders(BuildContext context) {
     for (final e in kMarks.entries)
       e.value.tag: _MarkBuilder(markColor(context, e.value.tag)),
     'mark_hex': _HexMarkBuilder(Theme.of(context).brightness),
+    'verdict': _VerdictBuilder(Theme.of(context).brightness == Brightness.dark),
   };
 }
 
@@ -49,11 +50,12 @@ class _HexMarkBuilder extends MarkdownElementBuilder {
   _HexMarkBuilder(this.brightness);
   @override
   Widget? visitElementAfter(md.Element element, TextStyle? preferredStyle) =>
-      Text(element.textContent,
+      Text.rich(TextSpan(
+          text: element.textContent,
           style: (preferredStyle ?? const TextStyle()).copyWith(
               color: hexColor(element.attributes[
                   brightness == Brightness.dark ? 'dark' : 'light']!),
-              fontWeight: FontWeight.w600));
+              fontWeight: FontWeight.w600)));
 }
 
 /// The imported course colors its text — blue glosses, gray notes, red
@@ -102,10 +104,95 @@ class _MarkBuilder extends MarkdownElementBuilder {
   final Color color;
   _MarkBuilder(this.color);
   @override
+  // a span, not a Text of its own: flutter_markdown flows only spans with
+  // the words round them - a Text made each coloured word a box of its own,
+  // on a line of its own, and stretched the justified line round it
   Widget? visitElementAfter(md.Element element, TextStyle? preferredStyle) =>
-      Text(element.textContent,
+      Text.rich(TextSpan(
+          text: element.textContent,
           style: (preferredStyle ?? const TextStyle())
-              .copyWith(color: color, fontWeight: FontWeight.w500));
+              .copyWith(color: color, fontWeight: FontWeight.w500)));
+}
+
+/// ✗ and ✓ beside a wrong and a right sentence, as small red and green
+/// badges: clearer than the bare marks, and the same in the book, the
+/// lessons and the guides.
+Color verdictColor(bool right, bool dark) => right
+    ? (dark ? const Color(0xFF62D07A) : const Color(0xFF2E7D32))
+    : (dark ? const Color(0xFFFF6B6B) : const Color(0xFFD32F2F));
+
+Widget verdictBadge(bool right, double size, bool dark) {
+  final c = verdictColor(right, dark);
+  return Container(
+    width: size * 1.15,
+    height: size * 1.15,
+    margin: EdgeInsets.only(right: size * 0.15),
+    decoration:
+        BoxDecoration(color: c.withValues(alpha: 0.16), shape: BoxShape.circle),
+    alignment: Alignment.center,
+    child: Icon(right ? Icons.check_rounded : Icons.close_rounded,
+        size: size * 0.85, color: c),
+  );
+}
+
+/// A text with its ✗ and ✓ as badges.
+List<InlineSpan> verdictSpans(String text, TextStyle? style, bool dark) {
+  final out = <InlineSpan>[];
+  var last = 0;
+  for (final m in RegExp(r'[✗✓]\s?').allMatches(text)) {
+    if (m.start > last) {
+      out.add(TextSpan(text: text.substring(last, m.start), style: style));
+    }
+    out.add(WidgetSpan(
+        alignment: PlaceholderAlignment.middle,
+        child:
+            verdictBadge(m[0]!.startsWith('✓'), style?.fontSize ?? 15, dark)));
+    last = m.end;
+  }
+  if (last < text.length) {
+    out.add(TextSpan(text: text.substring(last), style: style));
+  }
+  return out;
+}
+
+/// " → " before a ✓: "✗ wrong → ✓ right" puts the right one on a line of
+/// its own, under the wrong one, its badge in place of the arrow - as the
+/// guides show it.
+const _correctionArrow = r' *→ *(?=[*_]*✓)';
+final correctionArrow = RegExp(_correctionArrow);
+
+class _CorrectionSyntax extends md.InlineSyntax {
+  _CorrectionSyntax() : super(_correctionArrow);
+  @override
+  bool onMatch(md.InlineParser parser, Match match) {
+    // an arrow that begins its text is only dropped
+    if (parser.source.substring(0, match.start).trim().isNotEmpty) {
+      parser.addNode(md.Element.empty('br'));
+    }
+    return true;
+  }
+}
+
+class _VerdictSyntax extends md.InlineSyntax {
+  _VerdictSyntax() : super(r'[✗✓] ?');
+  @override
+  bool onMatch(md.InlineParser parser, Match match) {
+    parser.addNode(md.Element.text('verdict', match[0]!.trim()));
+    return true;
+  }
+}
+
+class _VerdictBuilder extends MarkdownElementBuilder {
+  final bool dark;
+  _VerdictBuilder(this.dark);
+  @override
+  Widget? visitElementAfter(md.Element element, TextStyle? preferredStyle) =>
+      Text.rich(TextSpan(children: [
+        WidgetSpan(
+            alignment: PlaceholderAlignment.middle,
+            child: verdictBadge(element.textContent == '✓',
+                preferredStyle?.fontSize ?? 15, dark)),
+      ]));
 }
 
 /// GitHub-flavored markdown plus our colored-mark inline syntaxes.
@@ -115,6 +202,8 @@ md.ExtensionSet get appExtensionSet => md.ExtensionSet(
         ...md.ExtensionSet.gitHubFlavored.inlineSyntaxes,
         for (final m in kMarks.values) _MarkSyntax(m.open, m.tag),
         _HexMarkSyntax(),
+        _CorrectionSyntax(),
+        _VerdictSyntax(),
       ],
     );
 
@@ -392,6 +481,10 @@ class _MdTable extends StatelessWidget {
 
   // a guide's own colours (hexMark), then the rest of the cell
   InlineSpan _inline(String text, TextStyle base) {
+    // a correction on a line of its own, as in the text (_CorrectionSyntax)
+    text = text
+        .replaceFirst(RegExp('^$_correctionArrow'), '')
+        .replaceAll(correctionArrow, '\n');
     final spans = <InlineSpan>[];
     var last = 0;
     for (final m in hexMark.allMatches(text)) {
@@ -413,12 +506,15 @@ class _MdTable extends StatelessWidget {
   // minimal inline markdown → styled spans (bold / italic / code)
   InlineSpan _marked(String text, TextStyle base) {
     final spans = <InlineSpan>[];
-    final re = RegExp(r'==(.+?)==|%%(.+?)%%|!!(.+?)!!|\+\+(.+?)\+\+'
-        r'|\*\*(.+?)\*\*|\*(.+?)\*|`(.+?)`|_(.+?)_');
+    final re = RegExp(
+        r'==(.+?)==|%%(.+?)%%|!!(.+?)!!|\+\+(.+?)\+\+'
+        r'|\*\*(.+?)\*\*|\*(.+?)\*|`(.+?)`|_(.+?)_',
+        dotAll: true); // across a correction's line break
     var last = 0;
     for (final m in re.allMatches(text)) {
       if (m.start > last) {
-        spans.add(TextSpan(text: text.substring(last, m.start), style: base));
+        spans.addAll(verdictSpans(text.substring(last, m.start), base,
+            scheme.brightness == Brightness.dark));
       }
       // the course's colored text, in cells too
       if (m.group(1) != null) {
@@ -459,7 +555,8 @@ class _MdTable extends StatelessWidget {
       last = m.end;
     }
     if (last < text.length) {
-      spans.add(TextSpan(text: text.substring(last), style: base));
+      spans.addAll(verdictSpans(
+          text.substring(last), base, scheme.brightness == Brightness.dark));
     }
     return TextSpan(children: spans);
   }
@@ -586,9 +683,9 @@ class _MdTable extends StatelessWidget {
             ),
           );
         }
+        // its scrollbar right under it
         return HScroll(
           forceVisible: true, // this branch is only used when it overflows
-          padding: const EdgeInsets.only(bottom: 14),
           child: card(Table(
             defaultColumnWidth: const FixedColumnWidth(150),
             border: border,
@@ -1226,19 +1323,27 @@ class _Gauge {
 
   double _markdown(String data) {
     final heads = [sheet.h1, sheet.h2, sheet.h3, sheet.h4, sheet.h5, sheet.h6];
-    var h = 0.0, blocks = 0, chars = 0, open = false, quote = false;
+    var h = 0.0, blocks = 0, chars = 0, lines = 0, open = false, quote = false;
     var indent = 0.0;
+    final pad = sheet.blockquotePadding;
+    // the lines of the text since the last line break in it
+    void flush() {
+      if (chars == 0) return;
+      lines += _lines(
+          chars,
+          (quote ? sheet.blockquote : sheet.p)?.fontSize ?? 14,
+          width - (quote ? (pad?.horizontal ?? 16) + 4 : indent));
+      chars = 0;
+    }
+
     void end() {
       if (!open) return;
-      final style = quote ? sheet.blockquote : sheet.p;
-      final pad = sheet.blockquotePadding;
-      h += _lines(chars, style?.fontSize ?? 14,
-                  width - (quote ? (pad?.horizontal ?? 16) + 4 : indent)) *
-              _line(style) +
+      flush();
+      h += lines * _line(quote ? sheet.blockquote : sheet.p) +
           (quote ? pad?.vertical ?? 16 : 0);
       blocks++;
       open = false;
-      chars = 0;
+      lines = 0;
     }
 
     for (final raw in data.split('\n')) {
@@ -1273,7 +1378,15 @@ class _Gauge {
         final nested = raw.length - raw.trimLeft().length > 1;
         indent = item ? (sheet.listIndent ?? 24) * (nested ? 2 : 1) : 0;
       }
-      chars += plain(t).length + 1;
+      // a correction starts a line of its own (_CorrectionSyntax), and so
+      // does the text after a hard line break
+      final parts = t.split(correctionArrow);
+      for (var i = 0; i < parts.length; i++) {
+        if (i > 0) flush();
+        final n = plain(parts[i]).length;
+        if (n > 0) chars += n + 1;
+      }
+      if (raw.endsWith('  ') || raw.endsWith(r'\')) flush();
     }
     end();
     return h + math.max(0, blocks - 1) * (sheet.blockSpacing ?? 8);
@@ -1301,12 +1414,17 @@ class _Gauge {
     final cols = body.fold<int>(0, (m, r) => math.max(m, r.length));
     final fits = cols * 150 <= width;
     final column = fits ? math.min(width, 900) / cols : 150.0;
-    var h = fits ? 0.7 : 0.7 + 14 + 21;
+    var h = fits ? 0.7 : 0.7 + 21;
     for (final r in body) {
       var most = 1;
       for (final c in r) {
-        most = math.max(
-            most, _lines(plain(c).length, 13, column - 18, fill: 0.85));
+        // a correction on a line of its own (_MdTable._inline)
+        var n = 0;
+        for (final part in c.trim().split(correctionArrow)) {
+          final k = plain(part).length;
+          if (k > 0) n += _lines(k, 13, column - 18, fill: 0.85);
+        }
+        most = math.max(most, n);
       }
       h += most * scaler.scale(13) * 1.3 + 14.7;
     }

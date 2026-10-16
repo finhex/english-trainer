@@ -303,4 +303,36 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Loading the book…'), findsNothing);
   });
+
+  testWidgets('a correction starts its own line, its ✓ where the arrow was',
+      (tester) async {
+    // "✗ wrong → ✓ right" ran on as one line, the arrow pointing at the
+    // right one; the guides put it under the wrong one, and the book does
+    await tester.pumpWidget(const MaterialApp(
+      home: Scaffold(
+        body: ReadingView(
+          title: 'T',
+          levelName: '',
+          meta: '',
+          markdown: '- ✗ *He go.* → ✓ *He goes.* **Cause:** -s.\n\n'
+              '| Wrong | Right |\n|---|---|\n'
+              '| ✗ *She go.* → ✓ *She goes.* | → ✓ *They go.* |\n',
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    final texts = [
+      for (final r in tester.widgetList<RichText>(find.byType(RichText)))
+        r.text.toPlainText()
+    ];
+    String line(String word) => texts.firstWhere((t) => t.contains(word));
+    // one text still, the right one on the next line; no arrow left
+    expect(line('He go.'), matches(RegExp(r'He go\.\n￼?He goes\. Cause')));
+    expect(line('She go.'), matches(RegExp(r'She go\.\n￼?She goes\.')));
+    // a cell that starts with the arrow just loses it
+    expect(line('They go.'), isNot(startsWith('\n')));
+    expect(texts.where((t) => t.contains('→')), isEmpty);
+    expect(find.byIcon(Icons.check_rounded), findsNWidgets(3));
+    expect(find.byIcon(Icons.close_rounded), findsNWidgets(2));
+  });
 }

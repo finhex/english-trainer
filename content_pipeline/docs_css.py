@@ -43,6 +43,7 @@ li ul,li ol{margin:0}
 b,strong{font-weight:700}
 i,em{font-style:italic}
 u{text-decoration:underline}
+a{text-decoration:underline}
 figure{margin:1em 40px}
 code{font-family:monospace}
 svg{display:inline}

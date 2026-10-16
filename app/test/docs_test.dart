@@ -3,6 +3,7 @@ import 'package:english_trainer/docs/doc_reading.dart';
 import 'package:english_trainer/docs/doc_view.dart';
 import 'package:english_trainer/locale_store.dart';
 import 'package:english_trainer/main.dart';
+import 'package:english_trainer/markdown_style.dart';
 import 'package:english_trainer/polish_pack.dart';
 import 'package:english_trainer/progress_store.dart';
 import 'package:english_trainer/text_scale_store.dart';
@@ -254,4 +255,38 @@ void main() {
     }
     expect(bad, isEmpty, reason: bad.take(20).join('\n'));
   }, timeout: const Timeout(Duration(minutes: 15)));
+
+  testWidgets('a coloured word stays in its sentence; ✗ and ✓ are badges',
+      (tester) async {
+    // a coloured mark was a box of its own: its sentence broke round it,
+    // a line for each part, and a justified line stretched apart
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: Builder(
+          builder: (context) => MarkdownBody(
+            data: 'one !!two!! three ==four== {{#2F6DB8/#6FB0F2:five}} six\n\n'
+                '✗ Wrong one.  \n✓ Right one.',
+            extensionSet: appExtensionSet,
+            builders: markdownBuilders(context),
+          ),
+        ),
+      ),
+    ));
+    expect(find.text('one two three four five six', findRichText: true),
+        findsOneWidget);
+    expect(find.byIcon(Icons.close_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+  });
+
+  test('a correction starts its own line, not after an arrow', () async {
+    // "✗ wrong → ✓ right" read as one run-on line on a phone
+    TestWidgetsFlutterBinding.ensureInitialized();
+    SharedPreferences.setMockInitialValues({});
+    final repo = await ContentRepository.load();
+    for (final l in repo.docsOrder) {
+      for (final md in [l.grammarMd, l.grammarMdRu]) {
+        expect(RegExp(r'→\s*\**\s*✓').hasMatch(md), isFalse, reason: l.title);
+      }
+    }
+  });
 }

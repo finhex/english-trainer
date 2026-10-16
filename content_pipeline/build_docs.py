@@ -209,6 +209,29 @@ def root_names(html):
     return set(re.findall(r"(--[\w-]+)\s*:", root))
 
 
+def corrections_on_their_line(soup):
+    """'✗ wrong → ✓ right': the right one starts a line of its own, in place
+    of the arrow - whether the two are in one text or in two spans."""
+    texts = [t for t in soup.find_all(string=True)
+             if not isinstance(t, Comment) and t.parent is not None and
+             t.parent.name not in ("script", "style")]
+    for i, t in enumerate(texts):
+        s = str(t)
+        nxt = next((str(x) for x in texts[i + 1:] if str(x).strip()), "")
+        if re.search(r"→\s*$", s) and nxt.lstrip().startswith("✓"):
+            s = re.sub(r"\s*→\s*$", "\u2028", s)
+        s = re.sub(r"\s*→\s*(?=✓)", "\u2028", s)
+        if "\u2028" not in s:
+            continue
+        nodes = []
+        for k, piece in enumerate(s.split("\u2028")):
+            if k:
+                nodes.append(soup.new_tag("br"))
+            if piece:
+                nodes.append(NavigableString(piece))
+        t.replace_with(*nodes)
+
+
 def numbered(section):
     """A Part's subsections in order - the cards, entries and headings the
     contents list numbers 2.1, 2.2 ... (the same as Guide.heading does)."""
@@ -244,6 +267,7 @@ class Page:
 
         body = re.sub(r"<svg\b.*?</svg>", keep, body, flags=re.S)
         self.soup = BeautifulSoup(body, "lxml")
+        corrections_on_their_line(self.soup)
         if script:
             drawn = draw_diagrams(script, self.soup)
             for fig in self.soup.find_all("figure"):
@@ -407,6 +431,7 @@ class Guide:
 
         html = re.sub(r"<svg\b.*?</svg>", keep, html, flags=re.S)
         self.soup = BeautifulSoup(html, "lxml")
+        corrections_on_their_line(self.soup)
         self.drawn = draw_diagrams(script, self.soup) if script else {}
         self.num = ""  # the Part being made, for its subsections' numbers
         self.k = 0
@@ -816,7 +841,10 @@ class Guide:
                 continue
             mark = f"{n}. " if ordered else "- "
             pad = " " * (len(mark) + depth)
-            body = ("  \n" + pad).join(lines)
+            # a line break within a line (a correction under its mistake)
+            # breaks there too, indented as the item's lines are
+            body = ("  \n" + pad).join(
+                x.replace(NL, "  \n" + pad) for x in lines)
             item = " " * depth + mark + safe_start(body)
             for sub in li.find_all(["ul", "ol"], recursive=False):
                 item += "\n" + self.listing(sub, depth + len(mark))
@@ -830,8 +858,19 @@ class Guide:
             for td in tr.find_all(["th", "td"], recursive=False):
                 parts = [self.text(x, cell=True) for x in td.children
                          if isinstance(x, Tag) and x.name == "div"]
-                text = " · ".join(p for p in parts if p) if parts else \
-                    self.text(td, cell=True)
+                # parts the page shows one under the other (.asp and its
+                # gloss .asp-ru) kept apart: "Simple — факт, целиком", not
+                # "Simpleфакт, целиком"
+                kids = [x for x in td.children
+                        if isinstance(x, Tag) or str(x).strip()]
+                if not parts and len(kids) > 1 and all(
+                        isinstance(x, Tag) and x.name in ("span", "div") and
+                        x.get("class") for x in kids):
+                    parts = [self.text(x, cell=True) for x in kids]
+                    text = " — ".join(p for p in parts if p)
+                else:
+                    text = " · ".join(p for p in parts if p) if parts else \
+                        self.text(td, cell=True)
                 cells.append(text)
             if "no" in tr.get("class", []) and cells:
                 cells[0] = f"✗ {cells[0]}"

@@ -7,7 +7,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_svg/flutter_svg.dart';
 
-import '../markdown_style.dart' show HScroll, ReadingView, themedSvg;
+import '../markdown_style.dart'
+    show HScroll, ReadingView, themedSvg, verdictSpans;
 
 /// The guides of the Docs tab as their pages look.
 ///
@@ -139,6 +140,12 @@ const _inherited = {
   'list-style',
   'font-variant-numeric',
   'visibility',
+  // not inherited in CSS, but a line-through or an underline is drawn
+  // through all the text inside the element (the struck-out "not used"
+  // forms in a table, a link)
+  'text-decoration',
+  'text-decoration-color',
+  'text-decoration-thickness',
 };
 
 /// An element's style: CSS properties and their computed values.
@@ -513,7 +520,11 @@ class DocRenderer {
           color: bg, borderRadius: r > 0 ? BorderRadius.circular(r) : null),
       child: (n.before ?? '').isEmpty
           ? null
-          : Text(_transform(n.before!, st), style: textStyle(st)),
+          // a ✗ or ✓ put before a line (the prepositions' mistakes) as a badge
+          : Text.rich(TextSpan(
+              style: textStyle(st),
+              children: verdictSpans(
+                  _transform(n.before!, st), textStyle(st), dark))),
     );
     if (op < 1) box = Opacity(opacity: op, child: box);
     return box;
@@ -588,8 +599,8 @@ class DocRenderer {
       final b = _styleOf(owner!.beforeWidths);
       if (b['position'] != 'absolute') {
         final st = {...inh, ...b};
-        spans.add(TextSpan(
-            text: _transform(owner.before!, st), style: textStyle(st)));
+        spans.addAll(
+            verdictSpans(_transform(owner.before!, st), textStyle(st), dark));
       }
     }
     for (final x in run) {
@@ -613,7 +624,8 @@ class DocRenderer {
 
   void _inline(Object x, DocStyle inh, List<InlineSpan> out) {
     if (x is String) {
-      out.add(TextSpan(text: _transform(x, inh), style: textStyle(inh)));
+      // its ✗ and ✓ as red and green badges, as in the book
+      out.addAll(verdictSpans(_transform(x, inh), textStyle(inh), dark));
       return;
     }
     final n = x as DocNode;
@@ -656,7 +668,7 @@ class DocRenderer {
     final kids = <InlineSpan>[];
     if (n.before != null) {
       final b = {...st, ..._styleOf(n.beforeWidths)};
-      kids.add(TextSpan(text: _transform(n.before!, b), style: textStyle(b)));
+      kids.addAll(verdictSpans(_transform(n.before!, b), textStyle(b), dark));
     }
     for (final k in n.kids) {
       _inline(k, st, kids);
