@@ -5,9 +5,11 @@ An **offline** app for learning English grammar and vocabulary, in **English,
 
 Built with Flutter. Runs on **Android**, **Windows** and **Linux**.
 From a phone to a 4K monitor: on a big screen every page keeps a readable
-column, centred, wider with a larger text size. It opens at once, on a
-screen that shows its loading: a line filling up, the per cent, and what is
-being loaded.
+column, centred, wider with a larger text size. The text size goes up to
+200% on a phone and 400% on a computer (as far as the window's width
+allows), and the titles, tabs and icons grow with it. It opens at once, on
+a screen that shows its loading: a line filling up, the per cent, and what
+is being loaded.
 
 > **This repo is private, and builds are for personal use only.** It bundles
 > the Cambridge dictionaries, the diki.pl, WooordHunt and Yandex Dictionary

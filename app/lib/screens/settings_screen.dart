@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../locale_store.dart';
@@ -223,18 +225,15 @@ class SettingsScreen extends StatelessWidget {
                           segments: [
                             ButtonSegment(
                                 value: 'system',
-                                icon:
-                                    const Icon(Icons.brightness_auto, size: 18),
+                                icon: const Icon(Icons.brightness_auto),
                                 tooltip: tr(lang, 'theme_system')),
                             ButtonSegment(
                                 value: 'light',
-                                icon: const Icon(Icons.light_mode_outlined,
-                                    size: 18),
+                                icon: const Icon(Icons.light_mode_outlined),
                                 tooltip: tr(lang, 'theme_light')),
                             ButtonSegment(
                                 value: 'dark',
-                                icon: const Icon(Icons.dark_mode_outlined,
-                                    size: 18),
+                                icon: const Icon(Icons.dark_mode_outlined),
                                 tooltip: tr(lang, 'theme_dark')),
                           ],
                           selected: {themeStore.name},
@@ -259,13 +258,20 @@ class SettingsScreen extends StatelessWidget {
                       ],
                     ),
                   ),
-                  // any size from 80% to 200%, not only three
+                  // any size from 80% to as large as the window's width
+                  // allows - 200% on a phone, 400% on a computer - shown as
+                  // it is here: a larger one chosen in a wider window is
+                  // kept for when the window is wide again
                   Padding(
                     padding: const EdgeInsets.fromLTRB(8, 0, 12, 8),
                     child: SizeSlider(
-                      value: textScale.scale,
+                      value: math.min(
+                          textScale.scale,
+                          TextScaleStore.maxFor(
+                              MediaQuery.sizeOf(context).width)),
                       min: TextScaleStore.min,
-                      max: TextScaleStore.max,
+                      max: TextScaleStore.maxFor(
+                          MediaQuery.sizeOf(context).width),
                       step: TextScaleStore.step,
                       onChanged: textScale.setScale,
                     ),

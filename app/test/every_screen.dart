@@ -119,11 +119,19 @@ Future<void> everyScreen(WidgetTester tester,
 
   Finder kind(String name) =>
       find.byWidgetPredicate((w) => w.runtimeType.toString() == name);
-  // a row of a list on screen: the i-th, or the last there is room for
+  // a row of a list on screen: the i-th, or the last there is room for -
+  // or, where a text so large leaves no row wholly in view, the i-th of the
+  // list on screen, to be scrolled to
   Finder row(int i) {
-    final rows = find
+    var rows = find
         .descendant(of: find.byType(Scrollable), matching: find.byType(InkWell))
         .hitTestable();
+    if (rows.evaluate().isEmpty) {
+      rows = find.descendant(
+          of: find.byType(Scrollable).hitTestable(),
+          matching: find.byType(InkWell),
+          skipOffstage: false);
+    }
     return rows.at(math.min(i, rows.evaluate().length - 1));
   }
 

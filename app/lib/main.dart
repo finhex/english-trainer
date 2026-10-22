@@ -14,6 +14,7 @@ import 'theme_store.dart';
 import 'vocab_repository.dart';
 import 'words_store.dart';
 import 'screens/home_screen.dart';
+import 'widgets/chosen_size.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -86,10 +87,10 @@ class EnglishTrainerApp extends StatelessWidget {
           // reached for the page underneath a pushed one, and selected the
           // labels of lists and buttons, which nobody wants to copy.
           builder: (context, child) {
-            final scale = context.watch<TextScaleStore>().scale;
-            return MediaQuery(
-              data: MediaQuery.of(context)
-                  .copyWith(textScaler: TextScaler.linear(scale)),
+            // the chosen size - the text's, its icons', its bars' - on
+            // whatever screen this is (widgets/chosen_size.dart)
+            return ChosenSize(
+              chosen: context.watch<TextScaleStore>().scale,
               // A phone turned on its side has Android's three-button bar -
               // and maybe the camera's cut-out - at its left or right edge,
               // over whatever is drawn there. Every screen keeps clear of

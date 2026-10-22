@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../cambridge_text.dart' show cleanText;
 import '../ru_dict_text.dart';
 import '../strings.dart';
+import 'chosen_size.dart';
 import 'ru_dict_parts.dart';
 
 /// Everything the Yandex Dictionary data has for one word: its entries -
@@ -109,7 +110,7 @@ class YaDictionaryEntry extends StatelessWidget {
             if (head.isNotEmpty)
               InkWell(
                 onTap: () => onSpeak(head),
-                child: Icon(Icons.volume_up, size: 18, color: p.hint),
+                child: TextSizedIcon(Icons.volume_up, size: 18, color: p.hint),
               ),
           ],
         ),

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -10,6 +12,7 @@ import 'lesson_home_screen.dart';
 import '../widgets/whole_list.dart';
 import '../widgets/whole_words.dart';
 import '../widgets/page_width.dart';
+import '../widgets/chosen_size.dart';
 
 /// The lesson list: the course lessons, numbered 1..N, each showing how far
 /// its practice has got. Tapping one opens the read-or-practice screen.
@@ -88,23 +91,29 @@ class _LessonTile extends StatelessWidget {
     final value = goal == 0 ? 0.0 : (current / goal).clamp(0.0, 1.0);
     return ListTile(
       contentPadding: const EdgeInsets.fromLTRB(16, 8, 12, 8),
-      // the same numbered square the grammar lessons used
+      // the same numbered square the grammar lessons used, larger with the
+      // text up to the 56 pixels a list row gives what leads it; a number
+      // too wide for it is drawn smaller (three digits at 200%)
       leading: SizedBox(
-        width: 44,
-        height: 44,
+        width: math.min(atTextSize(context, 44), 56),
+        height: math.min(atTextSize(context, 44), 56),
         child: Container(
           decoration: BoxDecoration(
             color: done ? const Color(0xFF3CA84B) : scheme.primary,
             borderRadius: BorderRadius.circular(8),
           ),
           alignment: Alignment.center,
-          child: done
-              ? Icon(Icons.check, color: scheme.onPrimary, size: 22)
-              : Text('$number',
-                  style: TextStyle(
-                      color: scheme.onPrimary,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16)),
+          padding: const EdgeInsets.all(4),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: done
+                ? TextSizedIcon(Icons.check, color: scheme.onPrimary, size: 22)
+                : Text('$number',
+                    style: TextStyle(
+                        color: scheme.onPrimary,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16)),
+          ),
         ),
       ),
       // wrapped between words: a long Russian word at a large text size

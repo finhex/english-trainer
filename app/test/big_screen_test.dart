@@ -18,6 +18,9 @@ void main() {
     ('en', 1.0, const Size(2560, 1440), 1.0),
     // 4K, the system at 200%: 1920 x 1080 logical pixels, dense
     ('ru', 1.5, const Size(3840, 2160), 2.0),
+    // 4K with the system at 100%, the text at its largest; and an ultrawide
+    ('en', 4.0, const Size(3840, 2160), 1.0),
+    ('pl', 4.0, const Size(3440, 1440), 1.0),
   ]) {
     testWidgets(
         'a page, not the window: ${size.width.round()}x${size.height.round()}'

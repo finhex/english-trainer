@@ -13,6 +13,7 @@ import 'strings.dart';
 import 'text_scale_store.dart';
 import 'theme_store.dart';
 import 'vocab_repository.dart';
+import 'widgets/chosen_size.dart';
 import 'words_store.dart';
 
 /// The app's start: its window at once, showing how its loading goes - a
@@ -117,11 +118,9 @@ class _AppLoaderState extends State<AppLoader> {
         theme: buildAppTheme(Brightness.light),
         darkTheme: buildAppTheme(Brightness.dark),
         themeMode: widget.theme.mode,
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context)
-              .copyWith(textScaler: TextScaler.linear(widget.textScale.scale)),
-          child: child!,
-        ),
+        // the chosen size on this screen, as in the app (chosen_size.dart)
+        builder: (context, child) =>
+            ChosenSize(chosen: widget.textScale.scale, child: child!),
         home: _Loading(
           lang: widget.locale.lang,
           progress: _progress,

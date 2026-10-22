@@ -16,6 +16,7 @@ import '../widgets/gap_fill_exercise.dart';
 import '../widgets/sentence_exercise.dart';
 import '../widgets/copyable.dart';
 import '../widgets/whole_words.dart';
+import '../widgets/chosen_size.dart';
 
 /// The practice engine for ONE practice mode (word_order OR gap_fill).
 ///
@@ -179,8 +180,9 @@ class _PracticeScreenState extends State<PracticeScreen> {
     final lang = _lang;
     return Scaffold(
       appBar: AppBar(
-        // two-line title needs the extra height, or the subtitle is clipped
-        toolbarHeight: 68,
+        // two-line title needs the extra height, or the subtitle is clipped:
+        // two lines at the text size, and the bar's margins
+        toolbarHeight: 30 + 38 * barTitleScaleOf(context),
         title: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -210,7 +212,8 @@ class _PracticeScreenState extends State<PracticeScreen> {
           ),
         ],
         bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(28),
+          // the count's line at the text size, and the space under it
+          preferredSize: Size.fromHeight(8 + atTextSize(context, 20)),
           child: PageWidth(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
@@ -384,7 +387,8 @@ class _AnswerRow extends StatelessWidget {
         const SizedBox(height: 2),
         Row(
           children: [
-            Icon(good ? Icons.check : Icons.close, size: 18, color: color),
+            TextSizedIcon(good ? Icons.check : Icons.close,
+                size: 18, color: color),
             const SizedBox(width: 6),
             Expanded(
               child: Text(text,

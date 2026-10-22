@@ -25,10 +25,20 @@ void main() {
     // a dense phone: 1080 pixels at 2.625 each, 411.43 wide - a width a
     // word can fall just short of
     ('ru', 1.3, 1080 / 2.625, 2.625),
+    // the largest sizes, where they begin (TextScaleStore.maxFor): 300% from
+    // 600 pixels - a small tablet, a phone on its side, a narrow window -
+    // and 400% from 1200, a computer's; Linux's first window, and the whole
+    // of a 1080p screen
+    ('ru', 3.0, 600.0, 1.0),
+    ('pl', 3.0, 860.0, 1.0),
+    ('ru', 4.0, 1200.0, 1.0),
+    ('pl', 4.0, 1280.0, 1.0),
+    ('en', 4.0, 1920.0, 1.0),
   ]) {
     testWidgets(
         'every word whole: $lang, text at ${(scale * 100).round()}%, '
-        'a ${width.round()}-pixel phone at ${dpr}x', (tester) async {
+        'a ${width.round()}-pixel ${width < 600 ? 'phone' : 'window'} '
+        'at ${dpr}x', (tester) async {
       tester.view.physicalSize = Size(width * dpr, 800 * dpr);
       tester.view.devicePixelRatio = dpr;
       addTearDown(tester.view.reset);

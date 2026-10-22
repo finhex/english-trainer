@@ -11,6 +11,7 @@ import 'word_detail_screen.dart';
 import '../widgets/side_scrollbar.dart';
 import '../widgets/whole_words.dart';
 import '../widgets/page_width.dart';
+import '../widgets/chosen_size.dart';
 
 /// All words in one CEFR level, with search, a "hide known" toggle, and a
 /// random-word button (which skips words you already know).
@@ -146,7 +147,9 @@ class _WordListScreenState extends State<WordListScreen> {
                   padding: const EdgeInsets.all(12),
                   child: TextField(
                     decoration: InputDecoration(
-                      prefixIcon: const Icon(Icons.search),
+                      // a dense field's icons are 18 pixels whatever the
+                      // text size
+                      prefixIcon: const TextSizedIcon(Icons.search, size: 18),
                       hintText: tr(lang, 'search_words'),
                       border: const OutlineInputBorder(),
                       isDense: true,
@@ -298,7 +301,8 @@ class _WordListScreenState extends State<WordListScreen> {
                                         ),
                                         const SizedBox(width: 8),
                                         isKnown
-                                            ? const Icon(Icons.check_circle,
+                                            ? const TextSizedIcon(
+                                                Icons.check_circle,
                                                 color: Color(0xFF3CA84B),
                                                 size: 20)
                                             : Icon(Icons.chevron_right,

@@ -6,6 +6,7 @@ import '../cambridge_text.dart' show cleanText;
 import '../diki_text.dart';
 import '../strings.dart';
 import 'copyable.dart';
+import 'chosen_size.dart';
 
 /// Everything the diki.pl data has for one word, laid out as diki lays it
 /// out: English → Polish (and, for some words, Polish → English), each with
@@ -249,7 +250,7 @@ class _Parts {
           borderRadius: BorderRadius.circular(8),
         ),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(Icons.info_outline,
+          TextSizedIcon(Icons.info_outline,
               size: 16, color: scheme.onSecondaryContainer),
           const SizedBox(width: 6),
           Expanded(
@@ -299,7 +300,7 @@ class _Parts {
               style: TextStyle(color: hint)),
         InkWell(
           onTap: () => entry.onSpeak(word),
-          child: Icon(Icons.volume_up, size: 18, color: hint),
+          child: TextSizedIcon(Icons.volume_up, size: 18, color: hint),
         ),
         ...tagsOf(h),
       ],
@@ -485,7 +486,7 @@ class _Parts {
         if (en.isNotEmpty)
           InkWell(
             onTap: () => entry.onSpeak(en),
-            child: Icon(Icons.volume_up, size: 16, color: hint),
+            child: TextSizedIcon(Icons.volume_up, size: 16, color: hint),
           ),
       ]),
     );
@@ -762,7 +763,7 @@ class _FoldState extends State<_Fold> {
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Icon(_open ? Icons.expand_less : Icons.expand_more,
+                TextSizedIcon(_open ? Icons.expand_less : Icons.expand_more,
                     size: 20, color: scheme.primary),
                 // "Ещё примеры предложений (123)" at the largest text is
                 // wider than a phone: it wraps instead of running off

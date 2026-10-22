@@ -42,14 +42,22 @@ static void my_application_activate(GApplication* application) {
     }
   }
 #endif
+  // On Wayland too a header bar only on GNOME. Elsewhere - KDE Plasma - the
+  // desktop draws the window's title bar itself, as it does every other
+  // window's: its buttons, its font and size. The header bar had a close
+  // button only, and the binary's name for a title.
+  const gchar* desktop = g_getenv("XDG_CURRENT_DESKTOP");
+  if (desktop == nullptr || g_strstr_len(desktop, -1, "GNOME") == nullptr) {
+    use_header_bar = FALSE;
+  }
   if (use_header_bar) {
     GtkHeaderBar* header_bar = GTK_HEADER_BAR(gtk_header_bar_new());
     gtk_widget_show(GTK_WIDGET(header_bar));
-    gtk_header_bar_set_title(header_bar, "english_trainer");
+    gtk_header_bar_set_title(header_bar, "English Trainer");
     gtk_header_bar_set_show_close_button(header_bar, TRUE);
     gtk_window_set_titlebar(window, GTK_WIDGET(header_bar));
   } else {
-    gtk_window_set_title(window, "english_trainer");
+    gtk_window_set_title(window, "English Trainer");
   }
 
   gtk_window_set_default_size(window, 1280, 720);

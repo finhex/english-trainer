@@ -4,6 +4,7 @@ import '../cambridge_text.dart' show cleanText;
 import '../ru_dict_text.dart';
 import '../strings.dart';
 import 'copyable.dart';
+import 'chosen_size.dart';
 
 /// The pieces the WooordHunt and Yandex Dictionary entries are drawn from,
 /// in the look of the diki entry: labels, folded lists, examples, word
@@ -76,7 +77,7 @@ class DictParts {
           borderRadius: BorderRadius.circular(8),
         ),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(Icons.info_outline,
+          TextSizedIcon(Icons.info_outline,
               size: 16, color: scheme.onSecondaryContainer),
           const SizedBox(width: 6),
           Expanded(
@@ -129,7 +130,7 @@ class DictParts {
         if (en.isNotEmpty)
           InkWell(
             onTap: () => onSpeak(en),
-            child: Icon(Icons.volume_up, size: 16, color: hint),
+            child: TextSizedIcon(Icons.volume_up, size: 16, color: hint),
           ),
       ]),
     );
@@ -213,7 +214,7 @@ class _DictFoldState extends State<DictFold> {
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Icon(_open ? Icons.expand_less : Icons.expand_more,
+                TextSizedIcon(_open ? Icons.expand_less : Icons.expand_more,
                     size: 20, color: scheme.primary),
                 Flexible(
                   child: Text(widget.title,

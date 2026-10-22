@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../cambridge_text.dart';
 import '../strings.dart';
 import 'copyable.dart';
+import 'chosen_size.dart';
 
 /// The dictionaries in the Cambridge data, by its codes. The tab they sit
 /// under already says Cambridge, so the names do not repeat it.
@@ -244,7 +245,7 @@ class _Entry extends StatelessWidget {
                         fontStyle: FontStyle.italic)),
               InkWell(
                 onTap: () => entry.onSpeak(headword),
-                child: Icon(Icons.volume_up, size: 18, color: hint),
+                child: TextSizedIcon(Icons.volume_up, size: 18, color: hint),
               ),
             ],
           ),
@@ -479,7 +480,7 @@ class _Parts {
         ),
         InkWell(
           onTap: () => entry.onSpeak(e),
-          child: Icon(Icons.volume_up, size: 16, color: hint),
+          child: TextSizedIcon(Icons.volume_up, size: 16, color: hint),
         ),
       ]),
     );
@@ -493,7 +494,7 @@ class _Parts {
           borderRadius: BorderRadius.circular(8),
         ),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(Icons.info_outline,
+          TextSizedIcon(Icons.info_outline,
               size: 16, color: scheme.onSecondaryContainer),
           const SizedBox(width: 6),
           Expanded(
@@ -712,7 +713,7 @@ class _MoreExamplesState extends State<_MoreExamples> {
             child: Padding(
               padding: const EdgeInsets.only(left: 14, top: 2, bottom: 2),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Icon(_open ? Icons.expand_less : Icons.expand_more,
+                TextSizedIcon(_open ? Icons.expand_less : Icons.expand_more,
                     size: 18, color: scheme.primary),
                 // wraps rather than running off a narrow phone at the
                 // largest text

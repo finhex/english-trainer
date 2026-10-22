@@ -10,6 +10,7 @@ import 'lesson_detail_screen.dart';
 import 'practice_screen.dart';
 import '../widgets/whole_list.dart';
 import '../widgets/page_width.dart';
+import '../widgets/chosen_size.dart';
 
 /// What to do with a lesson — read the explanation, or run one of its
 /// practices. A full screen rather than a sheet, so each choice gets room for
@@ -32,7 +33,8 @@ class LessonHomeScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        toolbarHeight: 68,
+        // two lines at the text size, and the bar's margins
+        toolbarHeight: 30 + 38 * barTitleScaleOf(context),
         title: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -104,7 +106,7 @@ class _BigCard extends StatelessWidget {
           padding: const EdgeInsets.all(18),
           child: Row(
             children: [
-              Icon(icon, size: 30, color: scheme.primary),
+              Icon(icon, size: atIconSize(context, 30), color: scheme.primary),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
@@ -163,7 +165,8 @@ class _PracticeCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Icon(iconFor(config.icon), size: 30, color: scheme.primary),
+                  Icon(iconFor(config.icon),
+                      size: atIconSize(context, 30), color: scheme.primary),
                   const SizedBox(width: 16),
                   Expanded(
                     child: Column(

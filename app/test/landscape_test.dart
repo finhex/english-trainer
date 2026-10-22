@@ -18,6 +18,8 @@ void main() {
     ('right', 'en', 1.0, 1.0),
     // a dense phone, its bar 48 logical pixels of 2.75 each
     ('left', 'ru', 1.3, 2.75),
+    // the largest size a phone on its side has (TextScaleStore.maxFor)
+    ('right', 'pl', 3.0, 2.625),
   ]) {
     testWidgets('a phone on its side, the buttons at the $side, ${dpr}x',
         (tester) async {

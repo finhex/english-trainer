@@ -18,6 +18,7 @@ import '../widgets/loading.dart';
 import '../widgets/side_scrollbar.dart';
 import '../widgets/whole_words.dart';
 import '../widgets/page_width.dart';
+import '../widgets/chosen_size.dart';
 
 // numbered subsection ("### 15.1 Title", "#### 15.1.1 Title")
 final _subRe =
@@ -173,13 +174,15 @@ class _BookScreenState extends State<BookScreen> {
         child: TextField(
           controller: _search,
           decoration: InputDecoration(
-            prefixIcon: const Icon(Icons.search),
+            // a dense field's icons are 18 pixels whatever the text size
+            prefixIcon: const TextSizedIcon(Icons.search, size: 18),
             hintText: tr(lang, widget.docs ? 'search_docs' : 'search_book'),
             border: const OutlineInputBorder(),
             isDense: true,
             suffixIcon: _query.isEmpty
                 ? null
                 : IconButton(
+                    iconSize: atTextSize(context, 18),
                     icon: const Icon(Icons.clear),
                     onPressed: () {
                       _search.clear();

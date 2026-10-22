@@ -18,6 +18,7 @@ import '../widgets/whole_list.dart';
 import '../widgets/side_scrollbar.dart';
 import '../widgets/whole_words.dart';
 import '../widgets/page_width.dart';
+import '../widgets/chosen_size.dart';
 
 /// FreeDict's Wiktionary data names parts of speech in shorthand; the page
 /// shows them in full.
@@ -198,7 +199,7 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
               child: FilterChip(
                 selected: _includeKnown,
                 showCheckmark: false,
-                avatar: Icon(
+                avatar: TextSizedIcon(
                     _includeKnown ? Icons.done_all : Icons.school_outlined,
                     size: 18),
                 label: Text(tr(lang, 'show_known')),
@@ -397,7 +398,7 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
                                 children: [
                                   Row(
                                     children: [
-                                      Icon(Icons.lightbulb_outline,
+                                      TextSizedIcon(Icons.lightbulb_outline,
                                           size: 18,
                                           color: scheme.onPrimaryContainer),
                                       const SizedBox(width: 6),
@@ -423,7 +424,7 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: [
-                                          Icon(Icons.chevron_right,
+                                          TextSizedIcon(Icons.chevron_right,
                                               size: 18,
                                               color: scheme.onPrimaryContainer),
                                           Expanded(
@@ -435,7 +436,8 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
                                           ),
                                           InkWell(
                                             onTap: () => _tts.speak(ex),
-                                            child: Icon(Icons.volume_up,
+                                            child: TextSizedIcon(
+                                                Icons.volume_up,
                                                 size: 18,
                                                 color:
                                                     scheme.onPrimaryContainer),
@@ -831,7 +833,7 @@ class _SenseTile extends StatelessWidget {
                   ),
                   InkWell(
                     onTap: () => tts.speak(sense.example),
-                    child: Icon(Icons.volume_up,
+                    child: TextSizedIcon(Icons.volume_up,
                         size: 18, color: Theme.of(context).hintColor),
                   ),
                 ],
@@ -1110,7 +1112,8 @@ class _RichEntry extends StatelessWidget {
                 Expanded(child: _highlight('“$e”', targets, scheme)),
                 InkWell(
                     onTap: () => tts.speak(e),
-                    child: Icon(Icons.volume_up, size: 16, color: hint)),
+                    child:
+                        TextSizedIcon(Icons.volume_up, size: 16, color: hint)),
               ]),
             ),
         ],

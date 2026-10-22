@@ -8,6 +8,7 @@ import 'lessons_screen.dart';
 import 'words_screen.dart';
 import 'book_screen.dart';
 import 'settings_screen.dart';
+import '../widgets/chosen_size.dart';
 
 /// Bottom navigation shell: Lessons / Vocabulary / Book / Docs / Settings.
 class HomeScreen extends StatefulWidget {
@@ -61,20 +62,44 @@ class _HomeScreenState extends State<HomeScreen> {
                   selectedIcon: Icon(selected),
                   label: tr(lang, key)),
           ];
-          return MediaQuery(
-            data: MediaQuery.of(context).copyWith(
-                textScaler: _labelScale(
-                    context, [for (final t in tabs) t.label], box.maxWidth)),
-            child: NavigationBar(
-              selectedIndex: _index,
-              onDestinationSelected: (i) => setState(() => _index = i),
-              destinations: tabs,
+          // The whole bar at the text size - its icons, the mark behind the
+          // open tab, the names - laid out that much narrower and drawn that
+          // much larger. Flutter holds a tab's name to 130% and its icon and
+          // mark to their own size: at 200% the tabs were the smallest thing
+          // on the screen.
+          final f =
+              _barScale(context, [for (final t in tabs) t.label], box.maxWidth);
+          final media = MediaQuery.of(context);
+          return SizedBox(
+            height: _barHeight * f + media.padding.bottom,
+            child: FittedBox(
+              fit: BoxFit.fitWidth,
+              alignment: Alignment.topCenter,
+              child: SizedBox(
+                width: box.maxWidth / f,
+                child: MediaQuery(
+                  data: media.copyWith(
+                    textScaler: TextScaler.noScaling,
+                    padding: media.padding / f,
+                    viewPadding: media.viewPadding / f,
+                  ),
+                  child: NavigationBar(
+                    height: _barHeight,
+                    selectedIndex: _index,
+                    onDestinationSelected: (i) => setState(() => _index = i),
+                    destinations: tabs,
+                  ),
+                ),
+              ),
             ),
           );
         },
       ),
     );
   }
+
+  // Material's own
+  static const _barHeight = 80.0;
 
   static const _tabs = [
     ('nav_lessons', Icons.menu_book_outlined, Icons.menu_book),
@@ -84,18 +109,15 @@ class _HomeScreenState extends State<HomeScreen> {
     ('nav_settings', Icons.settings_outlined, Icons.settings),
   ];
 
-  /// The tabs' names each on one line, whole. Flutter's bar draws a name at
-  /// up to 130% of its size and breaks a word too wide for its tab -
-  /// "Vocabular / y" - so its text is no larger than lets the widest name
-  /// fit, all five the same size.
-  static TextScaler _labelScale(
+  /// How large the tab bar is drawn: at the text size, as far as the
+  /// window's height leaves the page room (barScaleFor), or as large as lets
+  /// every tab's name fit its tab on one line, whole, all five alike.
+  /// Flutter breaks a name too wide for its tab: "Vocabular / y".
+  static double _barScale(
       BuildContext context, List<String> labels, double width) {
     final style = Theme.of(context).textTheme.labelMedium ??
         const TextStyle(fontSize: 12);
-    final size = style.fontSize ?? 12;
     final insets = MediaQuery.paddingOf(context);
-    // a tab's width, less a little on each side
-    final room = (width - insets.horizontal) / labels.length - 8;
     var widest = 0.0;
     for (final label in labels) {
       final painter = TextPainter(
@@ -106,8 +128,11 @@ class _HomeScreenState extends State<HomeScreen> {
       widest = math.max(widest, painter.width);
       painter.dispose();
     }
-    final asked = MediaQuery.textScalerOf(context).scale(size) / size;
-    final fits = widest > 0 ? room / widest : asked;
-    return TextScaler.linear(math.min(asked, math.min(1.3, fits)));
+    final asked = barScaleOf(context);
+    // a tab's width, less a little on each side, drawn at [f]: its name
+    // fits while (width / tabs) / f is at least the name and that
+    if (widest <= 0) return asked;
+    final fits = (width - insets.horizontal) / labels.length / (widest + 8);
+    return math.min(asked, fits);
   }
 }

@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'chosen_size.dart';
+
 /// A size: typed in per cent, or moved in steps on a slider or with the
-/// smaller and larger "A" either side. The control itself keeps one size
-/// whatever the text size is, so it stays under the finger while that
-/// changes.
+/// smaller and larger "A" either side. It is drawn at the text size, as
+/// everything is: kept at its own, its "A"s and per cent were the smallest
+/// text on the screen at 200%. Nothing moves under the finger while it is
+/// held - the size is taken when the slider is let go.
 class SizeSlider extends StatefulWidget {
   final double value, min, max, step;
   final ValueChanged<double> onChanged;
@@ -80,66 +83,84 @@ class _SizeSliderState extends State<SizeSlider> {
   Widget build(BuildContext context) {
     final v = widget.value.clamp(widget.min, widget.max).toDouble();
     final shown = _held ?? v;
-    return MediaQuery.withNoTextScaling(
-      child: Row(
-        children: [
-          IconButton(
-            key: const ValueKey('size-smaller'),
-            tooltip: '−',
-            onPressed: v > widget.min + 1e-6
-                ? () => widget.onChanged(_stepped(v, -1))
-                : null,
-            icon: const Text('A', style: TextStyle(fontSize: 13)),
-          ),
-          Expanded(
-            child: Slider(
-              value: shown,
-              min: widget.min,
-              max: widget.max,
-              divisions: ((widget.max - widget.min) / widget.step).round(),
-              label: '${_percent(shown)}%',
-              // the thumb and the per cent follow the finger; the size is
-              // taken when it lets go (a tap and the arrow keys end at once)
-              onChanged: (x) => setState(() {
-                _held = x;
-                _typed.text = _percent(x);
-              }),
-              onChangeEnd: (x) {
-                setState(() => _held = null);
-                widget.onChanged(double.parse(x.toStringAsFixed(2)));
-              },
-            ),
-          ),
-          IconButton(
-            key: const ValueKey('size-larger'),
-            tooltip: '+',
-            onPressed: v < widget.max - 1e-6
-                ? () => widget.onChanged(_stepped(v, 1))
-                : null,
-            icon: const Text('A', style: TextStyle(fontSize: 22)),
-          ),
-          SizedBox(
-            width: 82,
-            child: TextField(
-              key: const ValueKey('size-typed'),
-              controller: _typed,
-              focusNode: _focus,
-              keyboardType: TextInputType.number,
-              textAlign: TextAlign.end,
-              inputFormatters: [
-                FilteringTextInputFormatter.digitsOnly,
-                LengthLimitingTextInputFormatter(3),
-              ],
-              decoration: const InputDecoration(
-                isDense: true,
-                suffixText: '%',
-                border: OutlineInputBorder(),
-              ),
-              onSubmitted: (_) => _take(),
-            ),
-          ),
+    // an "A" as large as the text makes it, or as fits its button
+    Widget a(double size) => FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text('A', style: TextStyle(fontSize: size)));
+    final smaller = IconButton(
+      key: const ValueKey('size-smaller'),
+      tooltip: '−',
+      onPressed: v > widget.min + 1e-6
+          ? () => widget.onChanged(_stepped(v, -1))
+          : null,
+      icon: a(13),
+    );
+    final larger = IconButton(
+      key: const ValueKey('size-larger'),
+      tooltip: '+',
+      onPressed:
+          v < widget.max - 1e-6 ? () => widget.onChanged(_stepped(v, 1)) : null,
+      icon: a(22),
+    );
+    final slider = Slider(
+      value: shown,
+      min: widget.min,
+      max: widget.max,
+      divisions: ((widget.max - widget.min) / widget.step).round(),
+      label: '${_percent(shown)}%',
+      // the thumb and the per cent follow the finger; the size is
+      // taken when it lets go (a tap and the arrow keys end at once)
+      onChanged: (x) => setState(() {
+        _held = x;
+        _typed.text = _percent(x);
+      }),
+      onChangeEnd: (x) {
+        setState(() => _held = null);
+        widget.onChanged(double.parse(x.toStringAsFixed(2)));
+      },
+    );
+    // as wide as three figures and the per cent sign are at the text size
+    final typedWidth = atTextSize(context, 50) + 32;
+    final typed = SizedBox(
+      width: typedWidth,
+      child: TextField(
+        key: const ValueKey('size-typed'),
+        controller: _typed,
+        focusNode: _focus,
+        keyboardType: TextInputType.number,
+        textAlign: TextAlign.end,
+        inputFormatters: [
+          FilteringTextInputFormatter.digitsOnly,
+          LengthLimitingTextInputFormatter(3),
         ],
+        decoration: const InputDecoration(
+          isDense: true,
+          suffixText: '%',
+          border: OutlineInputBorder(),
+        ),
+        onSubmitted: (_) => _take(),
       ),
     );
+    return LayoutBuilder(builder: (context, box) {
+      // the "A"s and the per cent beside the slider while it keeps room to
+      // move in; a large text on a phone left it none, and it has a line of
+      // its own above them
+      final button = (IconTheme.of(context).size ?? 24) + 16;
+      if (box.maxWidth - 2 * button - typedWidth >= 160) {
+        return Row(children: [
+          smaller,
+          Expanded(child: slider),
+          larger,
+          typed,
+        ]);
+      }
+      return Column(mainAxisSize: MainAxisSize.min, children: [
+        slider,
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [smaller, typed, larger],
+        ),
+      ]);
+    });
   }
 }
