@@ -32,10 +32,17 @@ class _HomeScreenState extends State<HomeScreen> {
   // the same place, the search still typed. Built afresh on every switch,
   // the Book tab paid its whole set-up again each time it was tapped.
   final _opened = <int>{0};
+  String? _lang;
 
   @override
   Widget build(BuildContext context) {
     final lang = context.watch<LocaleStore>().lang;
+    // Another language: only the tab on screen is drawn in it now. The
+    // others, kept open, were all laid out again behind it - the book's
+    // three thousand rows measured anew - and the app stood still for a
+    // second or two; each is built in the new language when it is opened.
+    if (_lang != null && _lang != lang) _opened.retainAll({_index});
+    _lang = lang;
     _opened.add(_index);
     return Scaffold(
       body: IndexedStack(

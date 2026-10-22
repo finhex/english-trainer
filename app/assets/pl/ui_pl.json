@@ -187,5 +187,12 @@
  "reading_options": "Opcje czytania",
  "doc_view": "Widok",
  "doc_view_page": "Strona",
- "doc_view_plain": "Zwykły tekst"
+ "doc_view_plain": "Zwykły tekst",
+ "cefr_beginner": "Początkujący",
+ "cefr_elementary": "Podstawowy",
+ "cefr_intermediate": "Średnio zaawansowany",
+ "cefr_upper_intermediate": "Wyższy średnio zaawansowany",
+ "cefr_advanced": "Zaawansowany",
+ "cefr_proficiency": "Biegły",
+ "loading_language": "Ładowanie języka…"
 }

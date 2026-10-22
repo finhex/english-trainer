@@ -9,7 +9,7 @@ import '../strings.dart';
 import 'lesson_detail_screen.dart';
 import 'practice_screen.dart';
 import '../widgets/whole_list.dart';
-import '../widgets/side_scrollbar.dart';
+import '../widgets/page_width.dart';
 
 /// What to do with a lesson — read the explanation, or run one of its
 /// practices. A full screen rather than a sheet, so each choice gets room for
@@ -47,12 +47,12 @@ class LessonHomeScreen extends StatelessWidget {
           ],
         ),
       ),
-      body: SideScrolled(
-          builder: (c) => ListView(
+      body: PageList(
+          builder: (c, sides) => ListView(
                 controller: c,
                 scrollCacheExtent:
                     wholeList, // a still scrollbar (whole_list.dart)
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(16) + sides,
                 children: [
                   _BigCard(
                     icon: Icons.menu_book_outlined,

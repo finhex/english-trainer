@@ -12,6 +12,7 @@ import '../widgets/whole_list.dart';
 import '../widgets/side_scrollbar.dart';
 import '../widgets/whole_words.dart';
 import '../version.dart';
+import '../widgets/page_width.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -50,6 +51,42 @@ class SettingsScreen extends StatelessWidget {
         onPressed: onTap,
         child: OneLine(label),
       );
+
+  /// Another language: a word on screen that it is coming, before the app
+  /// is drawn anew in it - the moment that takes stood still otherwise, and
+  /// looked like a freeze.
+  static Future<void> _switchLanguage(
+      BuildContext context, LocaleStore locale, String lang) async {
+    final navigator = Navigator.of(context);
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => PopScope(
+        canPop: false,
+        child: Center(
+          child: Card(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const CircularProgressIndicator(),
+                  const SizedBox(height: 16),
+                  Text(tr(lang, 'loading_language')),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    // the word drawn before the work starts, and taken away after it
+    await WidgetsBinding.instance.endOfFrame;
+    await WidgetsBinding.instance.endOfFrame;
+    await locale.setLang(lang);
+    await WidgetsBinding.instance.endOfFrame;
+    navigator.pop();
+  }
 
   /// Asks before wiping progress: a reset cannot be undone, and the rows sit
   /// where a stray tap lands. True only for an explicit yes.
@@ -109,9 +146,10 @@ class SettingsScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(tr(lang, 'nav_settings'))),
-      body: SideScrolled(
-          builder: (c) => ListView(
+      body: PageList(
+          builder: (c, sides) => ListView(
                 controller: c,
+                padding: sides,
                 scrollCacheExtent:
                     wholeList, // a still scrollbar (whole_list.dart)
                 children: [
@@ -147,8 +185,11 @@ class SettingsScreen extends StatelessWidget {
                                               : null,
                                           selected: e.key == lang,
                                           onTap: () {
-                                            locale.setLang(e.key);
                                             Navigator.of(sheet).pop();
+                                            if (e.key != lang) {
+                                              _switchLanguage(
+                                                  context, locale, e.key);
+                                            }
                                           },
                                         ),
                                     const SizedBox(height: 8),

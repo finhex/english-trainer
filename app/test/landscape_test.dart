@@ -14,18 +14,19 @@ import 'every_screen.dart';
 /// right and at the left, and nothing that is read or touched may lie under
 /// it.
 void main() {
-  for (final (side, lang, scale) in [
-    ('right', 'en', 1.0),
-    ('left', 'ru', 1.3),
+  for (final (side, lang, scale, dpr) in [
+    ('right', 'en', 1.0, 1.0),
+    // a dense phone, its bar 48 logical pixels of 2.75 each
+    ('left', 'ru', 1.3, 2.75),
   ]) {
-    testWidgets('a phone on its side, the buttons at the $side',
+    testWidgets('a phone on its side, the buttons at the $side, ${dpr}x',
         (tester) async {
       const size = Size(800, 360), bar = 48.0;
-      tester.view.physicalSize = size;
-      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = size * dpr;
+      tester.view.devicePixelRatio = dpr;
       final inset = side == 'right'
-          ? const FakeViewPadding(right: bar)
-          : const FakeViewPadding(left: bar);
+          ? FakeViewPadding(right: bar * dpr)
+          : FakeViewPadding(left: bar * dpr);
       tester.view.padding = inset;
       tester.view.viewPadding = inset;
       addTearDown(tester.view.reset);

@@ -9,6 +9,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
+import 'widgets/page_width.dart';
 import 'widgets/copyable.dart';
 import 'widgets/loading.dart';
 import 'package:markdown/markdown.dart' as md;
@@ -1275,7 +1276,15 @@ class _ReadingViewState extends State<ReadingView> {
     return Copyable(
       child: LayoutBuilder(builder: (context, box) {
         _screen = box.maxHeight;
-        if (!_whole) _guessHeights(context, items, box.maxWidth - 32);
+        // on a wide screen the text keeps a reading width, centred: a line
+        // across a 2560-pixel monitor is not read (a guide's page keeps the
+        // width its own page gives it)
+        final sides = widget.blocks != null
+            ? EdgeInsets.zero
+            : pageSides(box.maxWidth - 32, pageWidth(context, reading: true));
+        if (!_whole) {
+          _guessHeights(context, items, box.maxWidth - 32 - sides.horizontal);
+        }
         return Stack(children: [
           // On a desktop Flutter puts its own scrollbar on every list; only
           // the one below is wanted, the same on every platform.
@@ -1295,7 +1304,8 @@ class _ReadingViewState extends State<ReadingView> {
                   initialAlignment: start < 0 ? 0 : 0.02,
                   // laid out whole, the list knows its length to the pixel
                   minCacheExtent: _whole ? 1e7 : null,
-                  padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + bottomInset),
+                  padding: EdgeInsets.fromLTRB(
+                      16 + sides.left, 16, 16 + sides.right, 24 + bottomInset),
                 ),
               ),
             ),
@@ -1666,10 +1676,19 @@ class _ReadingScrollbarState extends State<_ReadingScrollbar> {
 MarkdownStyleSheet appMarkdownStyle(BuildContext context) {
   final theme = Theme.of(context);
   final scheme = theme.colorScheme;
+  // the characters a line of the text holds: the screen or the reading
+  // column, whichever is narrower, at the text's size
+  final size = MediaQuery.textScalerOf(context).scale(14);
+  final perLine = (math.min(MediaQuery.sizeOf(context).width,
+              pageWidth(context, reading: true) + 32) -
+          32) /
+      (size * 0.52);
   return MarkdownStyleSheet.fromTheme(theme).copyWith(
-    // justify paragraph text (both edges aligned, book-style). spaceBetween is
-    // flutter_markdown's WrapAlignment that maps to TextAlign.justify.
-    textAlign: WrapAlignment.spaceBetween,
+    // justify paragraph text (both edges aligned, book-style) - while a line
+    // holds enough words to spread: a large text size on a phone left a few
+    // words a line, with wide gaps between them, and reads better ragged.
+    // spaceBetween is flutter_markdown's WrapAlignment for TextAlign.justify.
+    textAlign: perLine >= 45 ? WrapAlignment.spaceBetween : WrapAlignment.start,
     blockquotePadding: const EdgeInsets.all(12),
     blockquoteDecoration: BoxDecoration(
       color: scheme.primaryContainer,

@@ -152,6 +152,7 @@ const Map<String, Map<String, String>> _s = {
   'search_book': {'en': 'Search the book', 'ru': 'Поиск по книге'},
   'loading_book': {'en': 'Loading the book…', 'ru': 'Загрузка книги…'},
   'loading_chapter': {'en': 'Loading the chapter…', 'ru': 'Загрузка главы…'},
+  'loading_language': {'en': 'Loading the language…', 'ru': 'Загрузка языка…'},
   'nav_docs': {'en': 'Docs', 'ru': 'Пособия'},
   'search_docs': {'en': 'Search the docs', 'ru': 'Поиск по пособиям'},
   'loading_docs': {'en': 'Loading the docs…', 'ru': 'Загрузка пособий…'},
@@ -162,6 +163,16 @@ const Map<String, Map<String, String>> _s = {
   'doc_view_page': {'en': 'Page', 'ru': 'Страница'},
   'doc_view_plain': {'en': 'Plain text', 'ru': 'Простой текст'},
   'random_word': {'en': 'Random word', 'ru': 'Случайное слово'},
+  // the CEFR levels' names (levelLabel)
+  'cefr_beginner': {'en': 'Beginner', 'ru': 'Начальный'},
+  'cefr_elementary': {'en': 'Elementary', 'ru': 'Элементарный'},
+  'cefr_intermediate': {'en': 'Intermediate', 'ru': 'Средний'},
+  'cefr_upper_intermediate': {
+    'en': 'Upper-Intermediate',
+    'ru': 'Выше среднего'
+  },
+  'cefr_advanced': {'en': 'Advanced', 'ru': 'Продвинутый'},
+  'cefr_proficiency': {'en': 'Proficiency', 'ru': 'Профессиональный'},
   'all_words': {'en': 'All words', 'ru': 'Все слова'},
   'top3000': {'en': 'Essential words', 'ru': 'Основные слова'},
   'top3000_sub': {
@@ -345,6 +356,13 @@ String posName(String lang, String pos) {
   }
   return _pos[pos]?[lang] ?? pos;
 }
+
+/// A CEFR level as the vocabulary names it - "A1 · Beginner" - in the UI's
+/// language: "A1 · Начальный", "A1 · Początkujący".
+String levelLabel(String lang, String name) => name.replaceAllMapped(
+    RegExp(r'Upper-Intermediate|Beginner|Elementary|Intermediate|Advanced'
+        r'|Proficiency'),
+    (m) => tr(lang, 'cefr_${m[0]!.toLowerCase().replaceAll('-', '_')}'));
 
 /// Practice label/subtitle by type, localized.
 String practiceLabel(String lang, String type) => tr(lang, 'p_$type');

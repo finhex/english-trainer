@@ -17,6 +17,7 @@ import '../widgets/size_slider.dart';
 import '../widgets/loading.dart';
 import '../widgets/side_scrollbar.dart';
 import '../widgets/whole_words.dart';
+import '../widgets/page_width.dart';
 
 // numbered subsection ("### 15.1 Title", "#### 15.1.1 Title")
 final _subRe =
@@ -165,7 +166,9 @@ class _BookScreenState extends State<BookScreen> {
     super.dispose();
   }
 
-  Widget _searchField(String lang) => Padding(
+  Widget _searchField(String lang) => PageWidth(
+      max: pageWidth(context),
+      child: Padding(
         padding: const EdgeInsets.all(12),
         child: TextField(
           controller: _search,
@@ -185,7 +188,7 @@ class _BookScreenState extends State<BookScreen> {
           ),
           onChanged: _resetQuery,
         ),
-      );
+      ));
 
   @override
   Widget build(BuildContext context) {
@@ -438,17 +441,19 @@ class _BookScreenState extends State<BookScreen> {
                 // hundreds of rows: a scrollbar to drag, on a phone too
                 : SideScrollbar(
                     controller: _list,
-                    child: ListView.custom(
-                      controller: _list,
-                      padding: const EdgeInsets.only(bottom: 16),
-                      itemExtentBuilder: (i, d) => i < rows.length
-                          ? extentOf(i, d.crossAxisExtent)
-                          : null,
-                      childrenDelegate: _KnownLength(
-                          (_, i) => buildRow(rows[i]),
-                          childCount: rows.length,
-                          length: () => length),
-                    ),
+                    child: LayoutBuilder(
+                        builder: (context, box) => ListView.custom(
+                              controller: _list,
+                              padding: const EdgeInsets.only(bottom: 16) +
+                                  pageSides(box.maxWidth, pageWidth(context)),
+                              itemExtentBuilder: (i, d) => i < rows.length
+                                  ? extentOf(i, d.crossAxisExtent)
+                                  : null,
+                              childrenDelegate: _KnownLength(
+                                  (_, i) => buildRow(rows[i]),
+                                  childCount: rows.length,
+                                  length: () => length),
+                            )),
                   ),
           ),
         ],
@@ -622,25 +627,27 @@ class _ChapterReaderScreenState extends State<ChapterReaderScreen> {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
-          child: Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  icon: const Icon(Icons.chevron_left),
-                  label: OneLine(tr(lang, 'prev_chapter')),
-                  onPressed: hasPrev ? () => _go(-1) : null,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: FilledButton.icon(
-                  icon: const Icon(Icons.chevron_right),
-                  label: OneLine(tr(lang, 'next_chapter')),
-                  onPressed: hasNext ? () => _go(1) : null,
-                ),
-              ),
-            ],
-          ),
+          child: PageWidth(
+              max: pageWidth(context, reading: true),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      icon: const Icon(Icons.chevron_left),
+                      label: OneLine(tr(lang, 'prev_chapter')),
+                      onPressed: hasPrev ? () => _go(-1) : null,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: FilledButton.icon(
+                      icon: const Icon(Icons.chevron_right),
+                      label: OneLine(tr(lang, 'next_chapter')),
+                      onPressed: hasNext ? () => _go(1) : null,
+                    ),
+                  ),
+                ],
+              )),
         ),
       ),
     );

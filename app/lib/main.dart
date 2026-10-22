@@ -80,7 +80,9 @@ class EnglishTrainerApp extends StatelessWidget {
           // localize Flutter's built-in strings (Back button, etc.) to the
           // chosen UI language
           locale: Locale(localeStore.lang),
-          supportedLocales: const [Locale('en'), Locale('ru')],
+          // Flutter's own words - About, the licences, Back - in Polish
+          // too: without it they fell back to English
+          supportedLocales: const [Locale('en'), Locale('ru'), Locale('pl')],
           localizationsDelegates: const [
             GlobalMaterialLocalizations.delegate,
             GlobalWidgetsLocalizations.delegate,

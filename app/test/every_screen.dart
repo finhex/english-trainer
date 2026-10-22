@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -27,7 +28,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 Future<void> everyScreen(WidgetTester tester,
     {required String lang,
     required double scale,
-    required void Function(String screen) look}) async {
+    required FutureOr<void> Function(String screen) look,
+    bool dark = false,
+    GlobalKey? boundary}) async {
   SharedPreferences.setMockInitialValues({});
   await tester.runAsync(loadRealFonts);
   DocPages.forget();
@@ -45,9 +48,13 @@ Future<void> everyScreen(WidgetTester tester,
     await DocReading.instance.load();
     await (l[5] as TextScaleStore).setScale(scale);
     await (l[4] as LocaleStore).setLang(lang);
+    await (l[6] as ThemeStore).setMode(dark ? 'dark' : 'light');
     return l;
   }))!;
-  await tester.pumpWidget(EnglishTrainerApp(
+  // a boundary round the app, for a picture of it
+  Widget framed(Widget app) =>
+      boundary == null ? app : RepaintBoundary(key: boundary, child: app);
+  await tester.pumpWidget(framed(EnglishTrainerApp(
     content: loaded[0] as ContentRepository,
     progress: loaded[1] as ProgressStore,
     vocab: loaded[2] as VocabRepository,
@@ -55,7 +62,7 @@ Future<void> everyScreen(WidgetTester tester,
     locale: loaded[4] as LocaleStore,
     textScale: loaded[5] as TextScaleStore,
     theme: loaded[6] as ThemeStore,
-  ));
+  )));
 
   Future<void> settle() async {
     for (var i = 0; i < 60; i++) {
@@ -71,7 +78,7 @@ Future<void> everyScreen(WidgetTester tester,
   }
 
   Future<void> check(String screen) async {
-    look(screen);
+    await look(screen);
     final lists = find
         .byType(Scrollable)
         .hitTestable()
@@ -88,7 +95,7 @@ Future<void> everyScreen(WidgetTester tester,
       p.jumpTo(p.maxScrollExtent * i / steps);
       await tester.pump();
       await settle();
-      look(screen);
+      await look(screen);
     }
     p.jumpTo(0);
     await tester.pump();

@@ -17,17 +17,20 @@ import 'every_screen.dart';
 /// must sit on one line - except one wider than a whole line of the screen,
 /// which nothing can fit.
 void main() {
-  for (final (lang, scale, width) in [
-    ('ru', 2.0, 360.0),
-    ('pl', 2.0, 360.0),
-    ('en', 1.5, 360.0),
-    ('en', 2.0, 411.0),
+  for (final (lang, scale, width, dpr) in [
+    ('ru', 2.0, 360.0, 1.0),
+    ('pl', 2.0, 360.0, 1.0),
+    ('en', 1.5, 360.0, 1.0),
+    ('en', 2.0, 411.0, 1.0),
+    // a dense phone: 1080 pixels at 2.625 each, 411.43 wide - a width a
+    // word can fall just short of
+    ('ru', 1.3, 1080 / 2.625, 2.625),
   ]) {
     testWidgets(
         'every word whole: $lang, text at ${(scale * 100).round()}%, '
-        'a ${width.round()}-pixel phone', (tester) async {
-      tester.view.physicalSize = Size(width, 800);
-      tester.view.devicePixelRatio = 1;
+        'a ${width.round()}-pixel phone at ${dpr}x', (tester) async {
+      tester.view.physicalSize = Size(width * dpr, 800 * dpr);
+      tester.view.devicePixelRatio = dpr;
       addTearDown(tester.view.reset);
       final broken = <String, Set<String>>{};
       await everyScreen(tester, lang: lang, scale: scale, look: (screen) {

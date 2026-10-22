@@ -4,6 +4,8 @@ An **offline** app for learning English grammar and vocabulary, in **English,
 Русский and Polski**. No account, no internet, no ads: everything is bundled.
 
 Built with Flutter. Runs on **Android**, **Windows** and **Linux**.
+From a phone to a 4K monitor: on a big screen every page keeps a readable
+column, centred, wider with a larger text size.
 
 > **This repo is private, and builds are for personal use only.** It bundles
 > the Cambridge dictionaries, the diki.pl, WooordHunt and Yandex Dictionary
