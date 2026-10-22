@@ -70,8 +70,11 @@ class _HomeScreenState extends State<HomeScreen> {
           final f =
               _barScale(context, [for (final t in tabs) t.label], box.maxWidth);
           final media = MediaQuery.of(context);
+          // The tabs at [f], and Material's own margins above and below them
+          // - not those grown too: at 200% they were 30 empty pixels each.
+          final height = _tabsHeight + _tabsMargins / f;
           return SizedBox(
-            height: _barHeight * f + media.padding.bottom,
+            height: height * f + media.padding.bottom,
             child: FittedBox(
               fit: BoxFit.fitWidth,
               alignment: Alignment.topCenter,
@@ -84,7 +87,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     viewPadding: media.viewPadding / f,
                   ),
                   child: NavigationBar(
-                    height: _barHeight,
+                    height: height,
                     selectedIndex: _index,
                     onDestinationSelected: (i) => setState(() => _index = i),
                     destinations: tabs,
@@ -98,8 +101,9 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // Material's own
-  static const _barHeight = 80.0;
+  // Material's bar is 80 pixels: a tab's mark and name, 52, and 14 above
+  // and below them
+  static const _tabsHeight = 52.0, _tabsMargins = 28.0;
 
   static const _tabs = [
     ('nav_lessons', Icons.menu_book_outlined, Icons.menu_book),

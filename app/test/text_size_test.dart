@@ -105,12 +105,19 @@ void main() {
           reason: 'the title');
 
       // the tabs as large as the bars, or as lets their names fit their
-      // tabs: on a computer, the bars' size
+      // tabs: on a computer, the bars' size - and Material's 14 pixels above
+      // and below them, not those grown too (30 empty pixels each at 200%)
       final tabs = tester.getRect(find.byType(NavigationBar));
-      expect(tabs.height, lessThanOrEqualTo(80 * bars + 0.5));
+      expect(tabs.height, lessThanOrEqualTo(52 * bars + 28 + 0.5));
       if (size.width >= 1200) {
-        expect(tabs.height, closeTo(80 * bars, 0.5), reason: 'the tabs');
+        expect(tabs.height, closeTo(52 * bars + 28, 0.5), reason: 'the tabs');
       }
+      final icon = tester.getRect(find.byIcon(Icons.menu_book_outlined));
+      final name = tester.getRect(find.text('Lessons'));
+      expect(tabs.bottom - name.bottom, closeTo(14, 1),
+          reason: 'the space under the tabs');
+      expect(icon.top - tabs.top, lessThanOrEqualTo(14 + 4 * bars + 1),
+          reason: 'the space above the tabs');
       // ...and every tab's name inside its tab, whole
       for (final label in ['Lessons', 'Vocabulary', 'Book', 'Docs']) {
         final r = tester.getRect(find.text(label));
