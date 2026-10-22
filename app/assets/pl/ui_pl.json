@@ -194,5 +194,10 @@
  "cefr_upper_intermediate": "Wyższy średnio zaawansowany",
  "cefr_advanced": "Zaawansowany",
  "cefr_proficiency": "Biegły",
- "loading_language": "Ładowanie języka…"
+ "loading_language": "Ładowanie języka…",
+ "loading_content": "Ładowanie lekcji, książki i poradników…",
+ "loading_vocab": "Ładowanie słownictwa…",
+ "loading_progress": "Ładowanie twoich postępów…",
+ "loading_done": "Otwieranie…",
+ "loading_failed": "Nie udało się załadować zawartości aplikacji."
 }

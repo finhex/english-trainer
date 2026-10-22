@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:isolate';
 import 'package:flutter/services.dart' show rootBundle;
 import 'app_config.dart';
 import 'models.dart';
@@ -16,8 +17,29 @@ class ContentRepository {
   ContentRepository(this.lessons, this.config, this.partsRu,
       [this.docs = const []]);
 
+  /// The lessons, the book and the guides. The files are read here and
+  /// decoded away from the screen's thread: at the start of the app the
+  /// screen keeps moving and taking taps while 20 MB of them are read.
   static Future<ContentRepository> load() async {
-    final raw = await rootBundle.loadString('assets/content.json');
+    // read once, and not kept by the bundle after: it held the 20 MB of
+    // text for as long as the app ran, decoded or not
+    final raw =
+        await rootBundle.loadString('assets/content.json', cache: false);
+    Future<String?> maybe(String asset) async {
+      try {
+        return await rootBundle.loadString(asset, cache: false);
+      } catch (_) {
+        return null;
+      }
+    }
+
+    final parts = await maybe('assets/parts_ru.json');
+    final docs = await maybe('assets/docs.json');
+    return Isolate.run(() => _build(raw, parts, docs));
+  }
+
+  static ContentRepository _build(
+      String raw, String? partsRaw, String? docsRaw) {
     final data = json.decode(raw) as Map<String, dynamic>;
     final lessons = (data['lessons'] as List)
         .map((e) => Lesson.fromJson(e as Map<String, dynamic>))
@@ -26,21 +48,23 @@ class ContentRepository {
     final config = AppConfig.fromJson(data['config'] as Map<String, dynamic>?);
     var partsRu = <String, String>{};
     try {
-      final r = await rootBundle.loadString('assets/parts_ru.json');
-      partsRu = (json.decode(r) as Map<String, dynamic>)
-          .map((k, v) => MapEntry(k, v as String));
+      if (partsRaw != null) {
+        partsRu = (json.decode(partsRaw) as Map<String, dynamic>)
+            .map((k, v) => MapEntry(k, v as String));
+      }
     } catch (_) {}
     var docs = <Lesson>[];
     try {
-      final d = json.decode(await rootBundle.loadString('assets/docs.json'))
-          as Map<String, dynamic>;
-      docs = (d['lessons'] as List)
-          .map((e) => Lesson.fromJson(e as Map<String, dynamic>))
-          .toList()
-        ..sort((a, b) => a.ord.compareTo(b.ord));
-      // a guide's name in Russian, as a Part's is
-      (d['partsRu'] as Map<String, dynamic>)
-          .forEach((en, ru) => partsRu[en] = ru as String);
+      if (docsRaw != null) {
+        final d = json.decode(docsRaw) as Map<String, dynamic>;
+        docs = (d['lessons'] as List)
+            .map((e) => Lesson.fromJson(e as Map<String, dynamic>))
+            .toList()
+          ..sort((a, b) => a.ord.compareTo(b.ord));
+        // a guide's name in Russian, as a Part's is
+        (d['partsRu'] as Map<String, dynamic>)
+            .forEach((en, ru) => partsRu[en] = ru as String);
+      }
     } catch (_) {}
     return ContentRepository(lessons, config, partsRu, docs);
   }

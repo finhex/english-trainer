@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:isolate';
 import 'package:flutter/services.dart';
 
 /// The Polish layer, loaded from `assets/pl/` at startup.
@@ -26,20 +27,37 @@ class PolishPack {
   static int get practiceCount => _practice.length;
   static int get wordCount => _words.length;
 
-  static Future<void> load() async {
+  /// The interface's words alone: 8 KB, read before the app's first frame so
+  /// that its loading screen speaks Polish too.
+  static Future<void> loadUi() async {
     _ui = await _map('assets/pl/ui_pl.json');
-    _lessons = await _raw('assets/pl/lessons_pl.json');
-    _practice = await _map('assets/pl/practice_pl.json');
-    _words = await _raw('assets/pl/words_pl.json');
     // the interface is what makes Polish usable at all; the content layers
     // fill in as they are translated
     available = _ui.isNotEmpty;
   }
 
+  static Future<void> load() async {
+    await loadUi();
+    // the lessons', practices' and words' layers, side by side
+    final got = await Future.wait<Object>([
+      _raw('assets/pl/lessons_pl.json'),
+      _map('assets/pl/practice_pl.json'),
+      _raw('assets/pl/words_pl.json'),
+    ]);
+    _lessons = got[0] as Map<String, dynamic>;
+    _practice = got[1] as Map<String, String>;
+    _words = got[2] as Map<String, dynamic>;
+  }
+
   static Future<Map<String, dynamic>> _raw(String path) async {
     try {
-      final text = await rootBundle.loadString(path);
-      final json = jsonDecode(text);
+      // read once: not kept by the bundle after
+      final text = await rootBundle.loadString(path, cache: false);
+      // a big file decoded away from the screen's thread, which keeps
+      // moving meanwhile (the app's loading screen)
+      final json = text.length < 50000
+          ? jsonDecode(text)
+          : await Isolate.run(() => jsonDecode(text));
       return json is Map<String, dynamic> ? json : const {};
     } catch (_) {
       return const {};

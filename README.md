@@ -5,7 +5,9 @@ An **offline** app for learning English grammar and vocabulary, in **English,
 
 Built with Flutter. Runs on **Android**, **Windows** and **Linux**.
 From a phone to a 4K monitor: on a big screen every page keeps a readable
-column, centred, wider with a larger text size.
+column, centred, wider with a larger text size. It opens at once, on a
+screen that shows its loading: a line filling up, the per cent, and what is
+being loaded.
 
 > **This repo is private, and builds are for personal use only.** It bundles
 > the Cambridge dictionaries, the diki.pl, WooordHunt and Yandex Dictionary
@@ -139,6 +141,7 @@ The `*_ALL=1` runs check every word instead of a sample.
 ```
 app/                        the Flutter app
   lib/
+    app_loader.dart         the start: the loading screen, the files read in the background
     screens/                lessons, practice, book, words, word page, settings
     widgets/                exercises, and the Cambridge, diki, WooordHunt and Yandex Dictionary entries
     dictionary_shards.dart  loads a word's file of a split dictionary on demand

@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 
+import 'app_loader.dart';
 import 'app_theme.dart';
 import 'content_repository.dart';
-import 'docs/doc_reading.dart';
 import 'licenses.dart';
 import 'locale_store.dart';
 import 'polish_pack.dart';
@@ -19,25 +19,14 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // what the app holds that is not its own, on the licences page
   registerLicenses();
-  // the removable Polish layer; absent, the app is English/Russian as before
-  await PolishPack.load();
-  final content = await ContentRepository.load();
-  final progress = await ProgressStore.load();
-  final vocab = await VocabRepository.load();
-  final wordsStore = await WordsStore.load();
+  // what the loading screen is drawn with: the language - its Polish words
+  // too - the theme and the text size, a few small settings read at once.
+  // Everything else is loaded behind that screen (AppLoader).
+  await PolishPack.loadUi();
   final locale = await LocaleStore.load();
   final textScale = await TextScaleStore.load();
   final theme = await ThemeStore.load();
-  await DocReading.instance.load();
-  runApp(EnglishTrainerApp(
-    content: content,
-    progress: progress,
-    vocab: vocab,
-    wordsStore: wordsStore,
-    locale: locale,
-    textScale: textScale,
-    theme: theme,
-  ));
+  runApp(AppLoader(locale: locale, textScale: textScale, theme: theme));
 }
 
 class EnglishTrainerApp extends StatelessWidget {

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:isolate';
 import 'package:flutter/services.dart' show rootBundle;
 import 'vocab_models.dart';
 
@@ -49,76 +50,104 @@ class VocabRepository {
   Map<String, dynamic>? fullFor(String word) =>
       full[word] as Map<String, dynamic>?;
 
-  static Future<VocabRepository> load() async {
-    final raw = await rootBundle.loadString('assets/words.json');
-    final data = json.decode(raw) as Map<String, dynamic>;
-    // word-level Russian overlay (separate file; overrides the inline `ru` so
-    // translations can be corrected/rebuilt without touching words.json).
-    final wordRu = await _loadListMap('assets/word_ru.json');
-    final wlist = data['words'] as List;
-    if (wordRu.isNotEmpty) {
-      for (final e in wlist) {
-        final m = e as Map<String, dynamic>;
-        final o = wordRu[m['word']];
-        if (o != null) m['ru'] = o;
-      }
-    }
-    final words =
-        wlist.map((e) => Word.fromJson(e as Map<String, dynamic>)).toList();
+  /// The vocabulary and everything said about its words, from ten files.
+  /// They are read side by side and decoded away from the screen's thread -
+  /// at the start of the app, the screen keeps moving and taking taps while
+  /// they are read. [onProgress] hears each file done, 0 to 1.
+  static Future<VocabRepository> load(
+      {void Function(double done)? onProgress}) async {
+    const files = 9;
+    var done = 0;
+    // each file's thread hears nothing of this one: what it is sent is only
+    // the file's text and a function of the class (a closure from here would
+    // carry [onProgress], and with it the loading screen)
+    Future<T> counted<T>(Future<T> read) =>
+        read.whenComplete(() => onProgress?.call(++done / files));
+    final got = await Future.wait<Object?>([
+      counted(_readWords()),
+      counted(_read('assets/examples_ru.json', _strings, <String, String>{})),
+      counted(
+          _read('assets/definitions_ru.json', _strings, <String, String>{})),
+      counted(_read('assets/ipa.json', _ipa, <String, Map<String, String>>{})),
+      counted(_read(
+          'assets/irregular_verbs.json', _lists, <String, List<String>>{})),
+      counted(_read('assets/word_full.json', _object, <String, dynamic>{})),
+      counted(_read('assets/top3000.json', _stringList, <String>[])),
+      counted(_read('assets/pairings.json', _lists, <String, List<String>>{})),
+      counted(
+          _read('assets/freedict_ru.json', _lists, <String, List<String>>{})),
+    ]);
+    final words = got[0] as List<Word>;
     final names = <int, String>{};
     for (final w in words) {
       names[w.level] = w.levelName;
     }
-    // Russian overlays (separate files; absent/partial is fine).
-    final exampleRu = await _loadMap('assets/examples_ru.json');
-    final definitionRu = await _loadMap('assets/definitions_ru.json');
-    var ipa = <String, Map<String, String>>{};
+    return VocabRepository(
+        words,
+        names,
+        got[1] as Map<String, String>,
+        got[2] as Map<String, String>,
+        got[3] as Map<String, Map<String, String>>,
+        got[4] as Map<String, List<String>>,
+        got[5] as Map<String, dynamic>,
+        got[6] as List<String>,
+        got[7] as Map<String, List<String>>,
+        got[8] as Map<String, List<String>>);
+  }
+
+  /// [asset] decoded and made into [make]'s value on a thread of its own;
+  /// [missing] when the file is not there. The files are read once and not
+  /// kept by the bundle after: it held their 50 MB of text for as long as
+  /// the app ran.
+  static Future<T> _read<T>(
+      String asset, T Function(Object? json) make, T missing) async {
     try {
-      final raw = await rootBundle.loadString('assets/ipa.json');
-      ipa = (json.decode(raw) as Map<String, dynamic>).map((k, v) => MapEntry(k,
+      final raw = await rootBundle.loadString(asset, cache: false);
+      return await Isolate.run(() => make(json.decode(raw)));
+    } catch (_) {
+      return missing;
+    }
+  }
+
+  static Future<List<Word>> _readWords() async {
+    final raw = await rootBundle.loadString('assets/words.json', cache: false);
+    String? ru;
+    try {
+      ru = await rootBundle.loadString('assets/word_ru.json', cache: false);
+    } catch (_) {}
+    return Isolate.run(() => _words(raw, ru));
+  }
+
+  static Map<String, dynamic> _object(Object? j) => j as Map<String, dynamic>;
+
+  static List<String> _stringList(Object? j) => List<String>.from(j as List);
+
+  /// The words, with the Russian of the separate overlay (word_ru.json) in
+  /// place of their own, so translations can be rebuilt without touching
+  /// words.json.
+  static List<Word> _words(String raw, String? ruRaw) {
+    final list = (json.decode(raw) as Map<String, dynamic>)['words'] as List;
+    if (ruRaw != null) {
+      final ru = _lists(json.decode(ruRaw));
+      for (final e in list) {
+        final m = e as Map<String, dynamic>;
+        final o = ru[m['word']];
+        if (o != null) m['ru'] = o;
+      }
+    }
+    return [for (final e in list) Word.fromJson(e as Map<String, dynamic>)];
+  }
+
+  static Map<String, String> _strings(Object? j) =>
+      (j as Map<String, dynamic>).map((k, v) => MapEntry(k, v as String));
+
+  static Map<String, List<String>> _lists(Object? j) =>
+      (j as Map<String, dynamic>)
+          .map((k, v) => MapEntry(k, List<String>.from(v as List)));
+
+  static Map<String, Map<String, String>> _ipa(Object? j) =>
+      (j as Map<String, dynamic>).map((k, v) => MapEntry(k,
           (v as Map<String, dynamic>).map((a, b) => MapEntry(a, b as String))));
-    } catch (_) {}
-    var irregular = <String, List<String>>{};
-    try {
-      final raw = await rootBundle.loadString('assets/irregular_verbs.json');
-      irregular = (json.decode(raw) as Map<String, dynamic>)
-          .map((k, v) => MapEntry(k, (v as List).cast<String>()));
-    } catch (_) {}
-    var full = <String, dynamic>{};
-    try {
-      final raw = await rootBundle.loadString('assets/word_full.json');
-      full = json.decode(raw) as Map<String, dynamic>;
-    } catch (_) {}
-    var top3000 = <String>[];
-    try {
-      final raw = await rootBundle.loadString('assets/top3000.json');
-      top3000 = (json.decode(raw) as List).cast<String>();
-    } catch (_) {}
-    final pairings = await _loadListMap('assets/pairings.json');
-    final freedictRu = await _loadListMap('assets/freedict_ru.json');
-    return VocabRepository(words, names, exampleRu, definitionRu, ipa,
-        irregular, full, top3000, pairings, freedictRu);
-  }
-
-  static Future<Map<String, String>> _loadMap(String asset) async {
-    try {
-      final raw = await rootBundle.loadString(asset);
-      return (json.decode(raw) as Map<String, dynamic>)
-          .map((k, v) => MapEntry(k, v as String));
-    } catch (_) {
-      return {};
-    }
-  }
-
-  static Future<Map<String, List<String>>> _loadListMap(String asset) async {
-    try {
-      final raw = await rootBundle.loadString(asset);
-      return (json.decode(raw) as Map<String, dynamic>)
-          .map((k, v) => MapEntry(k, (v as List).cast<String>()));
-    } catch (_) {
-      return {};
-    }
-  }
 
   /// Russian translation of an English example sentence ('' if none).
   String ruExample(String english) => exampleRu[english] ?? '';

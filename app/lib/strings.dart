@@ -153,6 +153,21 @@ const Map<String, Map<String, String>> _s = {
   'loading_book': {'en': 'Loading the book…', 'ru': 'Загрузка книги…'},
   'loading_chapter': {'en': 'Loading the chapter…', 'ru': 'Загрузка главы…'},
   'loading_language': {'en': 'Loading the language…', 'ru': 'Загрузка языка…'},
+  // the app's start (AppLoader)
+  'loading_content': {
+    'en': 'Loading the lessons, the book and the guides…',
+    'ru': 'Загрузка уроков, книги и пособий…'
+  },
+  'loading_vocab': {'en': 'Loading the vocabulary…', 'ru': 'Загрузка словаря…'},
+  'loading_progress': {
+    'en': 'Loading your progress…',
+    'ru': 'Загрузка вашего прогресса…'
+  },
+  'loading_done': {'en': 'Opening…', 'ru': 'Открываем…'},
+  'loading_failed': {
+    'en': 'The app could not load its content.',
+    'ru': 'Не удалось загрузить содержимое приложения.'
+  },
   'nav_docs': {'en': 'Docs', 'ru': 'Пособия'},
   'search_docs': {'en': 'Search the docs', 'ru': 'Поиск по пособиям'},
   'loading_docs': {'en': 'Loading the docs…', 'ru': 'Загрузка пособий…'},
