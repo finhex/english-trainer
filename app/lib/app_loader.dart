@@ -22,7 +22,8 @@ import 'words_store.dart';
 /// The files were read on the screen's own thread before the first frame:
 /// a phone sat on its splash and a computer on an empty window for seconds,
 /// and the app was slow to take its first taps after (Settings would not
-/// open). They are decoded on threads of their own now, side by side.
+/// open). They are made on threads of their own now, two at a time
+/// (AssetJson).
 class AppLoader extends StatefulWidget {
   final LocaleStore locale;
   final TextScaleStore textScale;
@@ -67,12 +68,16 @@ class _AppLoaderState extends State<AppLoader> {
 
   Future<void> _load() async {
     try {
+      // in this order in the line of files made two at a time (AssetJson):
+      // the lessons, the first screen; the Polish layers, small; the
+      // vocabulary
       final content = ContentRepository.load().then((c) {
         _set('content', 1);
         return c;
       });
+      final polish = PolishPack.load();
       final vocab = VocabRepository.load(onProgress: (v) => _set('vocab', v));
-      await PolishPack.load();
+      await polish;
       final progress = await ProgressStore.load();
       final words = await WordsStore.load();
       await DocReading.instance.load();

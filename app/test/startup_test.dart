@@ -1,4 +1,5 @@
 import 'package:english_trainer/app_loader.dart';
+import 'package:english_trainer/asset_json.dart';
 import 'package:english_trainer/locale_store.dart';
 import 'package:english_trainer/polish_pack.dart';
 import 'package:english_trainer/text_scale_store.dart';
@@ -15,6 +16,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// seconds, with nothing to say it was working, and right after it opened
 /// Settings did not open when pressed.
 void main() {
+  // a test that ended while its files were being made would keep their
+  // places in the line for good
+  setUp(AssetJson.resetGate);
   for (final (lang, loading) in [
     ('en', 'Loading the lessons, the book and the guides…'),
     ('ru', 'Загрузка уроков, книги и пособий…'),

@@ -1,6 +1,7 @@
-import 'dart:convert';
-import 'dart:isolate';
-import 'package:flutter/services.dart';
+import 'dart:typed_data';
+
+import 'asset_json.dart';
+import 'json_index.dart';
 
 /// The Polish layer, loaded from `assets/pl/` at startup.
 ///
@@ -30,47 +31,47 @@ class PolishPack {
   /// The interface's words alone: 8 KB, read before the app's first frame so
   /// that its loading screen speaks Polish too.
   static Future<void> loadUi() async {
-    _ui = await _map('assets/pl/ui_pl.json');
+    _ui =
+        _strings(_object([await AssetJson.readBytes('assets/pl/ui_pl.json')]));
     // the interface is what makes Polish usable at all; the content layers
     // fill in as they are translated
     available = _ui.isNotEmpty;
   }
 
   static Future<void> load() async {
-    await loadUi();
-    // the lessons', practices' and words' layers, side by side
-    final got = await Future.wait<Object>([
-      _raw('assets/pl/lessons_pl.json'),
-      _map('assets/pl/practice_pl.json'),
-      _raw('assets/pl/words_pl.json'),
+    // the lessons', practices' and words' layers, each made on a thread of
+    // its own (AssetJson) - in line first: they are small, and go ahead of
+    // the vocabulary's large files
+    final layers = Future.wait<Object>([
+      AssetJson.run(const ['assets/pl/lessons_pl.json'], _object),
+      AssetJson.run(const ['assets/pl/practice_pl.json'], _practiceLayer),
+      AssetJson.run(const ['assets/pl/words_pl.json'], _object),
     ]);
+    await loadUi();
+    final got = await layers;
     _lessons = got[0] as Map<String, dynamic>;
     _practice = got[1] as Map<String, String>;
     _words = got[2] as Map<String, dynamic>;
   }
 
-  static Future<Map<String, dynamic>> _raw(String path) async {
+  /// The object a file holds; empty when the file is missing or holds
+  /// something else.
+  static Map<String, dynamic> _object(List<Uint8List?> files) {
     try {
-      // read once: not kept by the bundle after
-      final text = await rootBundle.loadString(path, cache: false);
-      // a big file decoded away from the screen's thread, which keeps
-      // moving meanwhile (the app's loading screen)
-      final json = text.length < 50000
-          ? jsonDecode(text)
-          : await Isolate.run(() => jsonDecode(text));
+      final json = jsonFromBytes.convert(files[0]!);
       return json is Map<String, dynamic> ? json : const {};
     } catch (_) {
       return const {};
     }
   }
 
-  static Future<Map<String, String>> _map(String path) async {
-    final raw = await _raw(path);
-    return {
-      for (final e in raw.entries)
-        if (e.value is String) e.key: e.value as String,
-    };
-  }
+  static Map<String, String> _practiceLayer(List<Uint8List?> files) =>
+      _strings(_object(files));
+
+  static Map<String, String> _strings(Map<String, dynamic> raw) => {
+        for (final e in raw.entries)
+          if (e.value is String) e.key: e.value as String,
+      };
 
   /// A translated interface string, or null to fall back to English.
   static String? ui(String key) => _ui[key];

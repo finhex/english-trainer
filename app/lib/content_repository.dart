@@ -1,7 +1,7 @@
-import 'dart:convert';
-import 'dart:isolate';
-import 'package:flutter/services.dart' show rootBundle;
+import 'dart:typed_data';
 import 'app_config.dart';
+import 'asset_json.dart';
+import 'json_index.dart';
 import 'models.dart';
 
 /// Loads the bundled, pre-built content once at startup. Identical on
@@ -17,30 +17,19 @@ class ContentRepository {
   ContentRepository(this.lessons, this.config, this.partsRu,
       [this.docs = const []]);
 
-  /// The lessons, the book and the guides. The files are read here and
-  /// decoded away from the screen's thread: at the start of the app the
-  /// screen keeps moving and taking taps while 20 MB of them are read.
-  static Future<ContentRepository> load() async {
-    // read once, and not kept by the bundle after: it held the 20 MB of
-    // text for as long as the app ran, decoded or not
-    final raw =
-        await rootBundle.loadString('assets/content.json', cache: false);
-    Future<String?> maybe(String asset) async {
-      try {
-        return await rootBundle.loadString(asset, cache: false);
-      } catch (_) {
-        return null;
-      }
-    }
+  /// The lessons, the book and the guides, made on a thread of their own
+  /// (AssetJson): at the start of the app the screen keeps moving and taking
+  /// taps while their 20 MB are read.
+  static Future<ContentRepository> load() => AssetJson.run(const [
+        'assets/content.json',
+        'assets/parts_ru.json',
+        'assets/docs.json',
+      ], _build);
 
-    final parts = await maybe('assets/parts_ru.json');
-    final docs = await maybe('assets/docs.json');
-    return Isolate.run(() => _build(raw, parts, docs));
-  }
-
-  static ContentRepository _build(
-      String raw, String? partsRaw, String? docsRaw) {
-    final data = json.decode(raw) as Map<String, dynamic>;
+  static ContentRepository _build(List<Uint8List?> files) {
+    final raw = files[0], partsRaw = files[1], docsRaw = files[2];
+    if (raw == null) throw StateError('assets/content.json is not bundled');
+    final data = jsonFromBytes.convert(raw) as Map<String, dynamic>;
     final lessons = (data['lessons'] as List)
         .map((e) => Lesson.fromJson(e as Map<String, dynamic>))
         .toList()
@@ -49,14 +38,14 @@ class ContentRepository {
     var partsRu = <String, String>{};
     try {
       if (partsRaw != null) {
-        partsRu = (json.decode(partsRaw) as Map<String, dynamic>)
+        partsRu = (jsonFromBytes.convert(partsRaw) as Map<String, dynamic>)
             .map((k, v) => MapEntry(k, v as String));
       }
     } catch (_) {}
     var docs = <Lesson>[];
     try {
       if (docsRaw != null) {
-        final d = json.decode(docsRaw) as Map<String, dynamic>;
+        final d = jsonFromBytes.convert(docsRaw) as Map<String, dynamic>;
         docs = (d['lessons'] as List)
             .map((e) => Lesson.fromJson(e as Map<String, dynamic>))
             .toList()

@@ -142,6 +142,8 @@ The `*_ALL=1` runs check every word instead of a sample.
 app/                        the Flutter app
   lib/
     app_loader.dart         the start: the loading screen, the files read in the background
+    asset_json.dart         the files read as bytes and decoded on threads of their own, two at a time
+    json_index.dart         the word page's dictionaries indexed at the start, an entry decoded when asked
     screens/                lessons, practice, book, words, word page, settings
     widgets/                exercises, and the Cambridge, diki, WooordHunt and Yandex Dictionary entries
     dictionary_shards.dart  loads a word's file of a split dictionary on demand

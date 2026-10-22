@@ -1,6 +1,7 @@
-import 'dart:convert';
-import 'dart:isolate';
-import 'package:flutter/services.dart' show rootBundle;
+import 'dart:typed_data';
+
+import 'asset_json.dart';
+import 'json_index.dart';
 import 'vocab_models.dart';
 
 /// Loads the bundled 10k CEFR-leveled word list once at startup, plus the
@@ -8,34 +9,36 @@ import 'vocab_models.dart';
 class VocabRepository {
   final List<Word> words;
   final Map<int, String> levelNames; // level -> display name
-  final Map<String, String> exampleRu; // english example -> russian
-  final Map<String, String> definitionRu; // english definition -> russian
-  final Map<String, Map<String, String>> ipa; // word -> {uk, us} IPA
   final Map<String, List<String>> irregular; // base verb -> [v1, v2, v3]
-  final Map<String, dynamic>
-      full; // word -> rich entry (ipa/forms/etymology/senses)
   final List<String> top3000; // the ~3000 most frequent words (freq order)
-  final Map<String, List<String>> pairings; // word -> common collocations
-  final Map<String, List<String>> freedictRu; // word -> ALL FreeDict Russian
-  VocabRepository(
+  // What only a word's own page shows: found at the start, and each entry
+  // decoded when its page asks for it (JsonIndex).
+  final JsonIndex _exampleRu; // english example -> russian
+  final JsonIndex _definitionRu; // english definition -> russian
+  final JsonIndex _ipa; // word -> {uk, us} IPA
+  final JsonIndex _full; // word -> rich entry (ipa/forms/etymology/senses)
+  final JsonIndex _pairings; // word -> common collocations
+  final JsonIndex _freedictRu; // word -> ALL FreeDict Russian
+  VocabRepository._(
       this.words,
       this.levelNames,
-      this.exampleRu,
-      this.definitionRu,
-      this.ipa,
       this.irregular,
-      this.full,
       this.top3000,
-      this.pairings,
-      this.freedictRu);
+      this._exampleRu,
+      this._definitionRu,
+      this._ipa,
+      this._full,
+      this._pairings,
+      this._freedictRu);
 
   /// Frequency-ranked common collocations for a word (e.g. spot -> "parking
   /// spot", "sweet spot"), empty if none.
-  List<String> pairingsFor(String word) => pairings[word] ?? const [];
+  List<String> pairingsFor(String word) => _pairings.strings(word) ?? const [];
 
   /// The complete set of FreeDict Russian translations for a word (as on
   /// freedict.com), empty if the word isn't in the FreeDict dictionary.
-  List<String> freedictRuFor(String word) => freedictRu[word] ?? const [];
+  List<String> freedictRuFor(String word) =>
+      _freedictRu.strings(word) ?? const [];
 
   /// The subset of [words] that are in the 3000-most-common list.
   List<Word> get top3000Words {
@@ -47,88 +50,87 @@ class VocabRepository {
 
   /// Rich FreeDict/Wiktionary entry for a word (senses with examples, synonyms,
   /// forms, etymology), or null if not covered.
-  Map<String, dynamic>? fullFor(String word) =>
-      full[word] as Map<String, dynamic>?;
+  Map<String, dynamic>? fullFor(String word) => _full.object(word);
 
-  /// The vocabulary and everything said about its words, from ten files.
-  /// They are read side by side and decoded away from the screen's thread -
-  /// at the start of the app, the screen keeps moving and taking taps while
-  /// they are read. [onProgress] hears each file done, 0 to 1.
+  /// The vocabulary and everything said about its words, from ten files,
+  /// made on threads of their own two at a time (AssetJson), the largest
+  /// first. [onProgress] hears each job done, 0 to 1.
   static Future<VocabRepository> load(
       {void Function(double done)? onProgress}) async {
-    const files = 9;
+    const jobs = 9;
     var done = 0;
-    // each file's thread hears nothing of this one: what it is sent is only
-    // the file's text and a function of the class (a closure from here would
-    // carry [onProgress], and with it the loading screen)
-    Future<T> counted<T>(Future<T> read) =>
-        read.whenComplete(() => onProgress?.call(++done / files));
+    Future<T> counted<T>(Future<T> job) =>
+        job.whenComplete(() => onProgress?.call(++done / jobs));
     final got = await Future.wait<Object?>([
-      counted(_readWords()),
-      counted(_read('assets/examples_ru.json', _strings, <String, String>{})),
-      counted(
-          _read('assets/definitions_ru.json', _strings, <String, String>{})),
-      counted(_read('assets/ipa.json', _ipa, <String, Map<String, String>>{})),
-      counted(_read(
-          'assets/irregular_verbs.json', _lists, <String, List<String>>{})),
-      counted(_read('assets/word_full.json', _object, <String, dynamic>{})),
-      counted(_read('assets/top3000.json', _stringList, <String>[])),
-      counted(_read('assets/pairings.json', _lists, <String, List<String>>{})),
-      counted(
-          _read('assets/freedict_ru.json', _lists, <String, List<String>>{})),
+      counted(AssetJson.run(
+          const ['assets/words.json', 'assets/word_ru.json'], _words)),
+      counted(AssetJson.run(const ['assets/word_full.json'], _index)),
+      counted(AssetJson.run(const ['assets/definitions_ru.json'], _index)),
+      counted(AssetJson.run(const ['assets/examples_ru.json'], _index)),
+      counted(AssetJson.run(const ['assets/freedict_ru.json'], _index)),
+      counted(AssetJson.run(const ['assets/ipa.json'], _index)),
+      counted(AssetJson.run(const ['assets/pairings.json'], _index)),
+      counted(AssetJson.run(const ['assets/top3000.json'], _top3000)),
+      counted(AssetJson.run(const ['assets/irregular_verbs.json'], _irregular)),
     ]);
     final words = got[0] as List<Word>;
     final names = <int, String>{};
     for (final w in words) {
       names[w.level] = w.levelName;
     }
-    return VocabRepository(
-        words,
-        names,
-        got[1] as Map<String, String>,
-        got[2] as Map<String, String>,
-        got[3] as Map<String, Map<String, String>>,
-        got[4] as Map<String, List<String>>,
-        got[5] as Map<String, dynamic>,
-        got[6] as List<String>,
-        got[7] as Map<String, List<String>>,
-        got[8] as Map<String, List<String>>);
+    return VocabRepository._(
+      words,
+      names,
+      got[8] as Map<String, List<String>>,
+      got[7] as List<String>,
+      got[3] as JsonIndex, // examples_ru
+      got[2] as JsonIndex, // definitions_ru
+      got[5] as JsonIndex, // ipa
+      got[1] as JsonIndex, // word_full
+      got[6] as JsonIndex, // pairings
+      got[4] as JsonIndex, // freedict_ru
+    );
   }
 
-  /// [asset] decoded and made into [make]'s value on a thread of its own;
-  /// [missing] when the file is not there. The files are read once and not
-  /// kept by the bundle after: it held their 50 MB of text for as long as
-  /// the app ran.
-  static Future<T> _read<T>(
-      String asset, T Function(Object? json) make, T missing) async {
+  // Each job is made on a thread of its own from its files' bytes. A file
+  // that is missing or will not decode leaves its part empty, as before -
+  // all but the words themselves.
+
+  static JsonIndex _index(List<Uint8List?> files) {
     try {
-      final raw = await rootBundle.loadString(asset, cache: false);
-      return await Isolate.run(() => make(json.decode(raw)));
+      return JsonIndex.scan(files[0]!);
     } catch (_) {
-      return missing;
+      return JsonIndex.empty;
     }
   }
 
-  static Future<List<Word>> _readWords() async {
-    final raw = await rootBundle.loadString('assets/words.json', cache: false);
-    String? ru;
+  static List<String> _top3000(List<Uint8List?> files) {
     try {
-      ru = await rootBundle.loadString('assets/word_ru.json', cache: false);
-    } catch (_) {}
-    return Isolate.run(() => _words(raw, ru));
+      return List<String>.from(jsonFromBytes.convert(files[0]!) as List);
+    } catch (_) {
+      return <String>[];
+    }
   }
 
-  static Map<String, dynamic> _object(Object? j) => j as Map<String, dynamic>;
-
-  static List<String> _stringList(Object? j) => List<String>.from(j as List);
+  static Map<String, List<String>> _irregular(List<Uint8List?> files) {
+    try {
+      return _lists(jsonFromBytes.convert(files[0]!));
+    } catch (_) {
+      return <String, List<String>>{};
+    }
+  }
 
   /// The words, with the Russian of the separate overlay (word_ru.json) in
   /// place of their own, so translations can be rebuilt without touching
   /// words.json.
-  static List<Word> _words(String raw, String? ruRaw) {
-    final list = (json.decode(raw) as Map<String, dynamic>)['words'] as List;
+  static List<Word> _words(List<Uint8List?> files) {
+    final raw = files[0];
+    if (raw == null) throw StateError('assets/words.json is not bundled');
+    final list =
+        (jsonFromBytes.convert(raw) as Map<String, dynamic>)['words'] as List;
+    final ruRaw = files[1];
     if (ruRaw != null) {
-      final ru = _lists(json.decode(ruRaw));
+      final ru = _lists(jsonFromBytes.convert(ruRaw));
       for (final e in list) {
         final m = e as Map<String, dynamic>;
         final o = ru[m['word']];
@@ -138,28 +140,26 @@ class VocabRepository {
     return [for (final e in list) Word.fromJson(e as Map<String, dynamic>)];
   }
 
-  static Map<String, String> _strings(Object? j) =>
-      (j as Map<String, dynamic>).map((k, v) => MapEntry(k, v as String));
-
   static Map<String, List<String>> _lists(Object? j) =>
       (j as Map<String, dynamic>)
           .map((k, v) => MapEntry(k, List<String>.from(v as List)));
 
-  static Map<String, Map<String, String>> _ipa(Object? j) =>
-      (j as Map<String, dynamic>).map((k, v) => MapEntry(k,
-          (v as Map<String, dynamic>).map((a, b) => MapEntry(a, b as String))));
-
   /// Russian translation of an English example sentence ('' if none).
-  String ruExample(String english) => exampleRu[english] ?? '';
+  String ruExample(String english) => _exampleRu.string(english) ?? '';
 
   /// Russian translation of an English definition ('' if none yet).
-  String ruDefinition(String english) => definitionRu[english] ?? '';
+  String ruDefinition(String english) => _definitionRu.string(english) ?? '';
 
   /// British (RP) IPA of a word ('' if unavailable).
-  String ipaUk(String word) => ipa[word]?['uk'] ?? '';
+  String ipaUk(String word) => _ipaOf(word, 'uk');
 
   /// American IPA of a word ('' if unavailable).
-  String ipaUs(String word) => ipa[word]?['us'] ?? '';
+  String ipaUs(String word) => _ipaOf(word, 'us');
+
+  String _ipaOf(String word, String accent) {
+    final v = _ipa.object(word)?[accent];
+    return v is String ? v : '';
+  }
 
   /// [base, past, past-participle] if the word is an irregular verb, else null.
   List<String>? irregularForms(String word) => irregular[word];
