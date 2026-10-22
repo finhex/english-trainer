@@ -23,8 +23,22 @@ class SizeSlider extends StatefulWidget {
 class _SizeSliderState extends State<SizeSlider> {
   late final _typed = TextEditingController(text: _percent(widget.value));
   final _focus = FocusNode();
+  // where the slider is while it is held: the size it shows is taken when
+  // it is let go, not at every step on the way (each one laid the whole app
+  // out again under the finger)
+  double? _held;
 
   static String _percent(double v) => '${(v * 100).round()}';
+
+  /// [v] one step up ([by] 1) or down (-1), to a step of the scale. Divided
+  /// as it came, 1.20 / 0.05 was 23.999..., floored to 23 - the size it
+  /// already was - and the larger "A" did nothing at 115%.
+  double _stepped(double v, int by) {
+    final s = widget.step;
+    final at = by > 0 ? (v / s + 1e-6).floor() : (v / s - 1e-6).ceil();
+    final next = ((at + by) * s).clamp(widget.min, widget.max).toDouble();
+    return double.parse(next.toStringAsFixed(2));
+  }
 
   @override
   void initState() {
@@ -38,7 +52,9 @@ class _SizeSliderState extends State<SizeSlider> {
   @override
   void didUpdateWidget(SizeSlider old) {
     super.didUpdateWidget(old);
-    if (!_focus.hasFocus) _typed.text = _percent(widget.value);
+    if (!_focus.hasFocus && _held == null) {
+      _typed.text = _percent(widget.value);
+    }
   }
 
   @override
@@ -63,7 +79,7 @@ class _SizeSliderState extends State<SizeSlider> {
   @override
   Widget build(BuildContext context) {
     final v = widget.value.clamp(widget.min, widget.max).toDouble();
-    final step = widget.step;
+    final shown = _held ?? v;
     return MediaQuery.withNoTextScaling(
       child: Row(
         children: [
@@ -71,27 +87,34 @@ class _SizeSliderState extends State<SizeSlider> {
             key: const ValueKey('size-smaller'),
             tooltip: '−',
             onPressed: v > widget.min + 1e-6
-                ? () => widget.onChanged(
-                    ((v - step) / step).ceil() * step) // to the step below
+                ? () => widget.onChanged(_stepped(v, -1))
                 : null,
             icon: const Text('A', style: TextStyle(fontSize: 13)),
           ),
           Expanded(
             child: Slider(
-              value: v,
+              value: shown,
               min: widget.min,
               max: widget.max,
-              divisions: ((widget.max - widget.min) / step).round(),
-              label: '${_percent(v)}%',
-              onChanged: widget.onChanged,
+              divisions: ((widget.max - widget.min) / widget.step).round(),
+              label: '${_percent(shown)}%',
+              // the thumb and the per cent follow the finger; the size is
+              // taken when it lets go (a tap and the arrow keys end at once)
+              onChanged: (x) => setState(() {
+                _held = x;
+                _typed.text = _percent(x);
+              }),
+              onChangeEnd: (x) {
+                setState(() => _held = null);
+                widget.onChanged(double.parse(x.toStringAsFixed(2)));
+              },
             ),
           ),
           IconButton(
             key: const ValueKey('size-larger'),
             tooltip: '+',
             onPressed: v < widget.max - 1e-6
-                ? () => widget.onChanged(
-                    ((v + step) / step).floor() * step) // to the step above
+                ? () => widget.onChanged(_stepped(v, 1))
                 : null,
             icon: const Text('A', style: TextStyle(fontSize: 22)),
           ),

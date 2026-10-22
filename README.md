@@ -14,7 +14,8 @@ Built with Flutter. Runs on **Android**, **Windows** and **Linux**.
 
 ## What's inside
 
-The app has four tabs: **Lessons**, **Vocabulary**, **Book** and **Settings**.
+The app has five tabs: **Lessons**, **Vocabulary**, **Book**, **Docs** and
+**Settings**.
 
 ### 🎓 Course: 32 lessons, 11,504 practice sentences
 A guided course by the makers of the «1st English» app (not original to this
@@ -33,14 +34,21 @@ corrected (`content_pipeline/practice_fixes.json`, each with its reason): a
 finished action in the perfective («Они сделали», not «Они делали»), ё written
 out, and English tiles that were wrong or accepted wrong alternatives.
 
-### 📚 Book: 322 chapters
+### 📚 Book: 324 chapters and 15 appendices
 A grammar and phonetics reference to read, not to drill, in **English and
 Russian** (Polish learners read it in English):
 
 - **263 grammar chapters**, A1 → C2
-- **47 reference guides**: phonetics, spelling, punctuation, parsing, common
-  mistakes, listening
-- **12 appendices**
+- **61 reference chapters**: phonetics, spelling, punctuation, parsing, common
+  mistakes, listening, words with many meanings
+- **15 appendices**, A to O
+
+### 📄 Docs: five illustrated guides
+*The Sentence Blueprint*, *The English Timeline*, *The Passive Turn*, *The
+Preposition Map* and *The Conjunction Handbook*: 83 Parts in **English and
+Russian**, listed and searched like the book's chapters. Each is drawn as its
+page looks - diagrams, timelines, tables and cards, light and dark - or as
+plain text in the book's reader, at any size.
 
 ### 🔤 Vocabulary: 18,455 words
 CEFR-levelled: A1 1,504 · A2 2,150 · B1 3,163 · B2 4,459 · C1 4,640 · C2 2,539.
@@ -69,8 +77,10 @@ is loaded before you press *Next word*.
 
 ### ⚙️ Settings
 Interface language (English, Русский, Polski), theme (dark by default, light
-or system), text size, and resetting grammar progress or learned words
-(asks first).
+or system), text size (any size from 80% to 200%, typed or stepped), and
+resetting grammar progress or learned words (asks first). *About* shows the
+version and the licences page: everything the app holds that is not its own
+(`app/lib/licenses.dart`).
 
 ---
 
@@ -80,7 +90,7 @@ Builds are not in the repo (`dist/` is git-ignored); make them as below.
 
 | Platform | Build | Run |
 |---|---|---|
-| **Android** | `flutter build apk --release` | install `dist/english_trainer.apk` (≈138 MB) |
+| **Android** | `flutter build apk --release` | install `dist/english_trainer.apk` (≈142 MB) |
 | **Linux** | `flutter build linux --release` | `app/build/linux/x64/release/bundle/english_trainer`, or unzip `dist/english_trainer-linux.zip` |
 | **Windows** | GitHub Actions, on every push to `main` | download `EnglishTrainer-Windows.zip` from the **windows-latest** release, unzip, double-click `english_trainer.exe` (portable) |
 
@@ -216,8 +226,11 @@ update instructions, and the scripts not to re-run, are in [BUILD.md](BUILD.md).
   its Kyrgyz developers (`content.db`, tables `grammar` / `drills` /
   `lesson_dict`). See the note above. The English and Polish lesson pages and
   the Polish prompts were translated for this project.
-- **Book:** the English grammar and phonetics book (263 chapters, 47 guides,
-  12 appendices) and its full Russian edition, written for this project.
+- **Book:** the English grammar and phonetics book (324 chapters, appendices
+  A to O) and its full Russian edition, written for this project.
+- **Docs:** the five illustrated guides in `docs/`, English and Russian,
+  written for this project. Their typefaces - Golos Text, Bitter, JetBrains
+  Mono and two Noto subsets - are under the SIL Open Font License.
 - **Cambridge dictionaries:** the Cambridge Advanced Learner's Dictionary (4th
   ed.), the Cambridge Academic Content Dictionary and the Cambridge Business
   English Dictionary, © Cambridge University Press & Assessment
@@ -236,10 +249,10 @@ update instructions, and the scripts not to re-run, are in [BUILD.md](BUILD.md).
   sources. Not licensed to this project: for personal use only.
 - **WordNet:** Princeton WordNet 3.0 (via NLTK) and
   [Open English WordNet](https://en-word.net/) 2025.
-- **FreeDict:** [FreeDict](https://freedict.org/) eng-eng, eng-rus (2025.11.23)
-  and eng-pol (0.2.1), under the GNU FDL, with English Wiktionary via
-  [kaikki.org](https://kaikki.org/) (CC BY-SA). The Polish word translations
-  come from eng-pol.
+- **FreeDict:** [FreeDict](https://freedict.org/) eng-rus (2025.11.23, CC
+  BY-SA 3.0) and eng-pol (0.2.1, GNU GPL 3). The app's FreeDict entries are
+  English Wiktionary via [kaikki.org](https://kaikki.org/) (CC BY-SA) with
+  eng-rus's Russian; the Polish word translations come from eng-pol.
 - **Word list and levels:** the Maximax67 CEFR-J dataset, audited against
   [EFLLex](https://cental.uclouvain.be/cefrlex/efllex/) (CC BY-NC-SA), the
   [CEFR-J Vocabulary Profile](https://github.com/openlanguageprofiles/olp-en-cefrj),
@@ -249,3 +262,7 @@ update instructions, and the scripts not to re-run, are in [BUILD.md](BUILD.md).
   Dictionary (via NLTK).
 - **Russian translations:** English and Russian Wiktionary, FreeDict eng-rus,
   MUSE, and the DeepL API.
+
+The app's licences page (Settings → About) lists every one of these, with the
+licences of WordNet, the CMU Pronouncing Dictionary and FreeDict as they ship
+them (`app/assets/licenses/`).

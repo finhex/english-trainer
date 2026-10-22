@@ -114,6 +114,47 @@ class _MarkBuilder extends MarkdownElementBuilder {
               .copyWith(color: color, fontWeight: FontWeight.w500)));
 }
 
+/// A title written in markdown - "The Verb *To Be*", "Reason — *because ·
+/// since*" - in its parts: the words in italics or bold as such, with no
+/// asterisks left in the contents, a heading or a top bar.
+List<(String, FontStyle?, FontWeight?)> titleParts(String md) {
+  final out = <(String, FontStyle?, FontWeight?)>[];
+  final re = RegExp(r'\*\*(.+?)\*\*|\*(.+?)\*|(?<!\w)_(.+?)_(?!\w)|`(.+?)`'
+      r'|==(.+?)==|%%(.+?)%%|!!(.+?)!!|\+\+(.+?)\+\+'
+      r'|\{\{#[0-9A-Fa-f]{6}/#[0-9A-Fa-f]{6}:(.+?)\}\}');
+  var last = 0;
+  for (final m in re.allMatches(md)) {
+    if (m.start > last) out.add((md.substring(last, m.start), null, null));
+    if (m[1] != null) {
+      out.add((m[1]!, null, FontWeight.bold));
+    } else if (m[2] != null || m[3] != null) {
+      out.add((m[2] ?? m[3]!, FontStyle.italic, null));
+    } else {
+      out.add((
+        [for (var g = 4; g <= 9; g++) m[g]].firstWhere((x) => x != null)!,
+        null,
+        null
+      ));
+    }
+    last = m.end;
+  }
+  if (last < md.length) out.add((md.substring(last), null, null));
+  return out;
+}
+
+/// A markdown title as it reads, its marks gone.
+String plainTitle(String md) => titleParts(md).map((p) => p.$1).join();
+
+/// A markdown title as a span: its emphasised words in italics or bold.
+TextSpan titleSpan(String md) => TextSpan(children: [
+      for (final (text, style, weight) in titleParts(md))
+        TextSpan(
+            text: text,
+            style: style == null && weight == null
+                ? null
+                : TextStyle(fontStyle: style, fontWeight: weight)),
+    ]);
+
 /// ✗ and ✓ beside a wrong and a right sentence, as small red and green
 /// badges: clearer than the bare marks, and the same in the book, the
 /// lessons and the guides.
@@ -1184,7 +1225,7 @@ class _ReadingViewState extends State<ReadingView> {
     final bottomInset = MediaQuery.of(context).padding.bottom;
     final items = widget.blocks ??
         <Widget>[
-          Text(widget.title,
+          Text.rich(titleSpan(widget.title),
               style: Theme.of(context)
                   .textTheme
                   .headlineSmall
@@ -1336,7 +1377,8 @@ class _Gauge {
     if (w is SvgDiagram) return w.heightIn(width);
     if (w is Text) {
       final s = w.style ?? theme.bodyMedium;
-      return _lines(plain(w.data ?? '').length, s?.fontSize ?? 14, width,
+      return _lines(plain(w.data ?? w.textSpan?.toPlainText() ?? '').length,
+              s?.fontSize ?? 14, width,
               bold: 1.08) *
           _line(s);
     }

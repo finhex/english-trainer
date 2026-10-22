@@ -1,13 +1,11 @@
-import 'package:flutter/foundation.dart'
-    show LicenseEntryWithLineBreaks, LicenseRegistry;
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 
 import 'app_theme.dart';
 import 'content_repository.dart';
 import 'docs/doc_reading.dart';
+import 'licenses.dart';
 import 'locale_store.dart';
 import 'polish_pack.dart';
 import 'progress_store.dart';
@@ -19,18 +17,8 @@ import 'screens/home_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // the guides' typefaces, in the licences page (Settings, About)
-  LicenseRegistry.addLicense(() async* {
-    for (final (font, file) in [
-      ('Bitter', 'Bitter'),
-      ('Golos Text', 'GolosText'),
-      ('JetBrains Mono', 'JetBrainsMono'),
-      ('Noto Sans Symbols 2, Noto Sans Math', 'Noto'),
-    ]) {
-      yield LicenseEntryWithLineBreaks(
-          [font], await rootBundle.loadString('assets/fonts/OFL-$file.txt'));
-    }
-  });
+  // what the app holds that is not its own, on the licences page
+  registerLicenses();
   // the removable Polish layer; absent, the app is English/Russian as before
   await PolishPack.load();
   final content = await ContentRepository.load();
@@ -111,7 +99,16 @@ class EnglishTrainerApp extends StatelessWidget {
             return MediaQuery(
               data: MediaQuery.of(context)
                   .copyWith(textScaler: TextScaler.linear(scale)),
-              child: child!,
+              // A phone turned on its side has Android's three-button bar -
+              // and maybe the camera's cut-out - at its left or right edge,
+              // over whatever is drawn there. Every screen keeps clear of
+              // them, its text, buttons and scrollbars, the strip behind
+              // them in the page's colour. Upright there is nothing at the
+              // sides: the bars above and below are kept clear of as before.
+              child: ColoredBox(
+                color: Theme.of(context).scaffoldBackgroundColor,
+                child: SafeArea(top: false, bottom: false, child: child!),
+              ),
             );
           },
           home: const HomeScreen(),

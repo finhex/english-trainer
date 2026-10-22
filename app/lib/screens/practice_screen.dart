@@ -15,6 +15,7 @@ import '../widgets/word_order_exercise.dart';
 import '../widgets/gap_fill_exercise.dart';
 import '../widgets/sentence_exercise.dart';
 import '../widgets/copyable.dart';
+import '../widgets/whole_words.dart';
 
 /// The practice engine for ONE practice mode (word_order OR gap_fill).
 ///
@@ -165,7 +166,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
               Navigator.of(context).pop(); // dialog
               Navigator.of(context).pop(); // practice screen
             },
-            child: Text(tr(lang, 'done')),
+            child: OneLine(tr(lang, 'done')),
           ),
         ],
       ),

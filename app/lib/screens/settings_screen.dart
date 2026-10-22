@@ -10,6 +10,8 @@ import '../theme_store.dart';
 import '../words_store.dart';
 import '../widgets/whole_list.dart';
 import '../widgets/side_scrollbar.dart';
+import '../widgets/whole_words.dart';
+import '../version.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -39,11 +41,14 @@ class SettingsScreen extends StatelessWidget {
           backgroundColor: color,
           foregroundColor: text,
           minimumSize: const Size.fromHeight(56),
+          // "Yes" has a third of the dialog: with the theme's wide padding
+          // its word broke in two ("Ye / s") from 120% text up
+          padding: const EdgeInsets.symmetric(horizontal: 10),
           shape: const StadiumBorder(),
           textStyle: const TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
         ),
         onPressed: onTap,
-        child: Text(label),
+        child: OneLine(label),
       );
 
   /// Asks before wiping progress: a reset cannot be undone, and the rows sit
@@ -123,29 +128,32 @@ class SettingsScreen extends StatelessWidget {
                       context: context,
                       showDragHandle: true,
                       builder: (sheet) => SafeArea(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            for (final e in _languages.entries)
-                              // Polish only while the assets/pl pack is installed
-                              if (e.key != 'pl' || PolishPack.available)
-                                ListTile(
-                                  title: Text(e.value),
-                                  trailing: e.key == lang
-                                      ? Icon(Icons.check,
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .primary)
-                                      : null,
-                                  selected: e.key == lang,
-                                  onTap: () {
-                                    locale.setLang(e.key);
-                                    Navigator.of(sheet).pop();
-                                  },
-                                ),
-                            const SizedBox(height: 8),
-                          ],
-                        ),
+                        child: SideScrolled(
+                            builder: (c) => SingleChildScrollView(
+                                controller: c,
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    for (final e in _languages.entries)
+                                      // Polish only while the assets/pl pack is installed
+                                      if (e.key != 'pl' || PolishPack.available)
+                                        ListTile(
+                                          title: Text(e.value),
+                                          trailing: e.key == lang
+                                              ? Icon(Icons.check,
+                                                  color: Theme.of(context)
+                                                      .colorScheme
+                                                      .primary)
+                                              : null,
+                                          selected: e.key == lang,
+                                          onTap: () {
+                                            locale.setLang(e.key);
+                                            Navigator.of(sheet).pop();
+                                          },
+                                        ),
+                                    const SizedBox(height: 8),
+                                  ],
+                                ))),
                       ),
                     ),
                   ),
@@ -257,7 +265,7 @@ class SettingsScreen extends StatelessWidget {
                   const AboutListTile(
                     icon: Icon(Icons.info_outline),
                     applicationName: 'English Trainer',
-                    applicationVersion: '0.1.0',
+                    applicationVersion: appVersion,
                   ),
                 ],
               )),

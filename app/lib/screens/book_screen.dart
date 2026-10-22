@@ -269,24 +269,31 @@ class _BookScreenState extends State<BookScreen> {
               chapters: order, index: order.indexOf(ch), anchor: anchor),
         ));
 
-    // highlight the free-text query inside a row's text
+    // a row's title: its italic words in italics, not between asterisks
+    // ("Reason — *because · since*"), and the free-text query highlighted
     Widget hl(String text, TextStyle base) {
-      if (q.isEmpty || pq != null || !text.toLowerCase().contains(q)) {
-        return Text(text, style: base);
-      }
-      final lc = text.toLowerCase();
       final spans = <TextSpan>[];
-      var start = 0;
-      for (var idx = lc.indexOf(q); idx >= 0; idx = lc.indexOf(q, start)) {
-        if (idx > start) spans.add(TextSpan(text: text.substring(start, idx)));
-        spans.add(TextSpan(
-            text: text.substring(idx, idx + q.length),
-            style: TextStyle(
-                backgroundColor: scheme.primary.withValues(alpha: 0.25),
-                fontWeight: FontWeight.bold)));
-        start = idx + q.length;
+      for (final (part, style, weight) in titleParts(text)) {
+        final own = TextStyle(fontStyle: style, fontWeight: weight);
+        final lc = part.toLowerCase();
+        var start = 0;
+        if (q.isNotEmpty && pq == null) {
+          for (var idx = lc.indexOf(q); idx >= 0; idx = lc.indexOf(q, start)) {
+            if (idx > start) {
+              spans.add(TextSpan(text: part.substring(start, idx), style: own));
+            }
+            spans.add(TextSpan(
+                text: part.substring(idx, idx + q.length),
+                style: own.copyWith(
+                    backgroundColor: scheme.primary.withValues(alpha: 0.25),
+                    fontWeight: FontWeight.bold)));
+            start = idx + q.length;
+          }
+        }
+        if (start < part.length) {
+          spans.add(TextSpan(text: part.substring(start), style: own));
+        }
       }
-      if (start < text.length) spans.add(TextSpan(text: text.substring(start)));
       return Text.rich(TextSpan(style: base, children: spans));
     }
 
@@ -314,7 +321,7 @@ class _BookScreenState extends State<BookScreen> {
     double textHeight(String text, TextStyle style, double width) {
       final tp = TextPainter(
         text: TextSpan(
-            text: text,
+            text: plainTitle(text),
             style: measureBold
                 ? style.copyWith(fontWeight: FontWeight.bold)
                 : style),
@@ -324,6 +331,24 @@ class _BookScreenState extends State<BookScreen> {
       final h = tp.height;
       tp.dispose();
       return h;
+    }
+
+    // the chapters' numbers on one line, in a column as wide as the widest:
+    // "A12" did not fit 40 pixels at a large text size, and measured wrapped
+    // there it gave its row a second line, empty
+    var numberWidth = 40.0;
+    var numberHeight = 0.0;
+    for (final r in rows) {
+      if (r.kind != 1) continue;
+      final tp = TextPainter(
+          text: TextSpan(text: r.ch!.number, style: numberStyle),
+          textDirection: TextDirection.ltr,
+          textScaler: scaler,
+          maxLines: 1)
+        ..layout();
+      numberWidth = math.max(numberWidth, tp.width.ceilToDouble() + 2);
+      numberHeight = math.max(numberHeight, tp.height);
+      tp.dispose();
     }
 
     double? extentsWidth;
@@ -343,8 +368,9 @@ class _BookScreenState extends State<BookScreen> {
                     switch (r.kind) {
                       0 => textHeight(r.text, partStyle, width - 32) + 24,
                       1 => math.max(
-                              textHeight(r.text, chapterStyle, width - 88),
-                              textHeight(r.ch!.number, numberStyle, 40)) +
+                              textHeight(r.text, chapterStyle,
+                                  width - 48 - numberWidth),
+                              numberHeight) +
                           20,
                       _ => textHeight(r.text, subStyle, width - 78) + 12,
                     }
@@ -373,7 +399,7 @@ class _BookScreenState extends State<BookScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SizedBox(
-                    width: 40,
+                    width: numberWidth,
                     child: Text(r.ch!.number,
                         maxLines: 1,
                         softWrap: false,
@@ -471,43 +497,47 @@ class _ChapterReaderScreenState extends State<ChapterReaderScreen> {
             final reading = DocReading.instance;
             final title = Theme.of(context).textTheme.titleMedium;
             return SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(tr(lang, 'reading_options'),
-                        style: Theme.of(context).textTheme.titleLarge),
-                    const SizedBox(height: 12),
-                    Text(tr(lang, 'text_size'), style: title),
-                    SizeSlider(
-                      value: reading.zoom,
-                      min: DocReading.min,
-                      max: DocReading.max,
-                      step: DocReading.step,
-                      onChanged: reading.setZoom,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(tr(lang, 'doc_view'), style: title),
-                    const SizedBox(height: 8),
-                    SegmentedButton<bool>(
-                      segments: [
-                        ButtonSegment(
-                            value: false,
-                            icon: const Icon(Icons.dashboard_outlined),
-                            label: OneLine(tr(lang, 'doc_view_page'))),
-                        ButtonSegment(
-                            value: true,
-                            icon: const Icon(Icons.notes),
-                            label: OneLine(tr(lang, 'doc_view_plain'))),
-                      ],
-                      selected: {reading.plain},
-                      onSelectionChanged: (s) => reading.setPlain(s.first),
-                    ),
-                  ],
-                ),
-              ),
+              child: SideScrolled(
+                  builder: (c) => SingleChildScrollView(
+                      controller: c,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(tr(lang, 'reading_options'),
+                                style: Theme.of(context).textTheme.titleLarge),
+                            const SizedBox(height: 12),
+                            Text(tr(lang, 'text_size'), style: title),
+                            SizeSlider(
+                              value: reading.zoom,
+                              min: DocReading.min,
+                              max: DocReading.max,
+                              step: DocReading.step,
+                              onChanged: reading.setZoom,
+                            ),
+                            const SizedBox(height: 8),
+                            Text(tr(lang, 'doc_view'), style: title),
+                            const SizedBox(height: 8),
+                            SegmentedButton<bool>(
+                              segments: [
+                                ButtonSegment(
+                                    value: false,
+                                    icon: const Icon(Icons.dashboard_outlined),
+                                    label: OneLine(tr(lang, 'doc_view_page'))),
+                                ButtonSegment(
+                                    value: true,
+                                    icon: const Icon(Icons.notes),
+                                    label: OneLine(tr(lang, 'doc_view_plain'))),
+                              ],
+                              selected: {reading.plain},
+                              onSelectionChanged: (s) =>
+                                  reading.setPlain(s.first),
+                            ),
+                          ],
+                        ),
+                      ))),
             );
           },
         ),
@@ -551,7 +581,8 @@ class _ChapterReaderScreenState extends State<ChapterReaderScreen> {
         );
     return Scaffold(
       appBar: AppBar(
-        title: Text(heading, maxLines: 1, overflow: TextOverflow.ellipsis),
+        title: Text.rich(titleSpan(heading),
+            maxLines: 1, overflow: TextOverflow.ellipsis),
         actions: [
           if (ch.isDoc)
             IconButton(

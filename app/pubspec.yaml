@@ -1,7 +1,7 @@
 name: english_trainer
 description: Offline English grammar & vocabulary trainer (Android, Windows, Linux).
 publish_to: "none"
-version: 0.1.2+3
+version: 0.2.0+4
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
@@ -48,6 +48,8 @@ flutter:
     - assets/fonts/OFL-GolosText.txt
     - assets/fonts/OFL-JetBrainsMono.txt
     - assets/fonts/OFL-Noto.txt
+    # the licences of the dictionaries, as they ship them (lib/licenses.dart)
+    - assets/licenses/
     - assets/parts_ru.json
     - assets/words.json
     - assets/word_ru.json

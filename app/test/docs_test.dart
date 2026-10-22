@@ -103,6 +103,73 @@ void main() {
     expect(find.byType(SvgPicture), findsWidgets);
   });
 
+  testWidgets('a row of the contents is as tall as its text, wide or narrow',
+      (tester) async {
+    // on a computer a chapter's row had a second line, empty: its number,
+    // "A12", measured wrapped in the 40 pixels it was given, counted two
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await loadAll(tester);
+    final tall = <String>[];
+    for (final (width, scale) in [(1350.0, 1.0), (1350.0, 1.5), (400.0, 1.3)]) {
+      tester.view.physicalSize = Size(width, 1600);
+      await tester
+          .runAsync(() => (loaded[5] as TextScaleStore).setScale(scale));
+      await tester.pumpWidget(app());
+      await tester.pumpAndSettle();
+      for (final tab in [
+        Icons.description_outlined,
+        Icons.auto_stories_outlined
+      ]) {
+        await tester.tap(find.byIcon(tab));
+        await tester.pumpAndSettle();
+        // the rows on screen at steps all down the list: the wide numbers
+        // ("A12", "100") are far from its top
+        final list = tester
+            .state<ScrollableState>(find
+                .descendant(
+                    of: find.byType(ListView),
+                    matching: find.byType(Scrollable))
+                .first)
+            .position;
+        for (var step = 0; step <= 20; step++) {
+          list.jumpTo(list.maxScrollExtent * step / 20);
+          await tester.pump();
+          final rows = find
+              .descendant(
+                  of: find.byType(ListView), matching: find.byType(InkWell))
+              .hitTestable();
+          for (final row in rows.evaluate()) {
+            final box = row.renderObject! as RenderBox;
+            var text = 0.0;
+            void visit(RenderObject o) {
+              if (o is RenderParagraph && o.size.height > text) {
+                text = o.size.height;
+              }
+              o.visitChildren(visit);
+            }
+
+            visit(box);
+            // a chapter's padding is 10 above and below, a subsection's 6
+            if (box.size.height - text > 21) {
+              final words = find
+                  .descendant(
+                      of: find.byElementPredicate((e) => e == row),
+                      matching: find.byType(RichText))
+                  .evaluate()
+                  .map((e) => (e.widget as RichText).text.toPlainText())
+                  .join(' ');
+              tall.add('${width.round()} at ${scale * 100}%: '
+                  '${box.size.height.round()} px for ${text.round()} of text: '
+                  '"$words"');
+            }
+          }
+        }
+      }
+    }
+    expect(tall, isEmpty, reason: tall.take(10).join('\n'));
+  });
+
   testWidgets('a guide at any size, typed; or as plain text', (tester) async {
     tester.view.physicalSize = const Size(400, 800);
     tester.view.devicePixelRatio = 1;
