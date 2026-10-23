@@ -18,6 +18,7 @@ import 'package:english_trainer/widgets/copyable.dart';
 import 'package:english_trainer/widgets/size_slider.dart';
 import 'package:english_trainer/words_store.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -63,6 +64,48 @@ void main() {
       await tester.tap(find.text('Listen'));
       await tester.pumpAndSettle();
       expect(TtsService.spoken, [(word, language)], reason: text);
+    }
+  });
+
+  testWidgets(
+      'a right-click with nothing selected: no menu - not Listen alone; on a '
+      'word selected: Copy and Listen', (tester) async {
+    for (final platform in [TargetPlatform.linux, TargetPlatform.windows]) {
+      debugDefaultTargetPlatformOverride = platform;
+      try {
+        await tester.pumpWidget(const MaterialApp(
+            home: Scaffold(
+                body: Center(
+                    child: Copyable(
+                        child: Text('Will you call?', key: ValueKey('t')))))));
+        final box = tester.getRect(find.byKey(const ValueKey('t')));
+        // on "call", the third word
+        final at = Offset(box.left + box.width * 11 / 14, box.center.dy);
+        await tester.tapAt(at,
+            buttons: kSecondaryMouseButton, kind: PointerDeviceKind.mouse);
+        await tester.pumpAndSettle();
+        expect(find.text('Listen'), findsNothing, reason: '$platform');
+        expect(find.byType(AdaptiveTextSelectionToolbar), findsNothing,
+            reason: '$platform: nothing selected, no menu');
+
+        // a double click selects the word; a right-click on it
+        await tester.tapAt(at, kind: PointerDeviceKind.mouse);
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.tapAt(at, kind: PointerDeviceKind.mouse);
+        await tester.pumpAndSettle();
+        await tester.tapAt(at,
+            buttons: kSecondaryMouseButton, kind: PointerDeviceKind.mouse);
+        await tester.pumpAndSettle();
+        expect(find.text('Copy'), findsOneWidget, reason: '$platform');
+        expect(find.text('Listen'), findsOneWidget, reason: '$platform');
+        TtsService.spoken.clear();
+        await tester.tap(find.text('Listen'));
+        await tester.pumpAndSettle();
+        expect(TtsService.spoken, [('call', 'en-US')], reason: '$platform');
+        await tester.pumpWidget(const SizedBox());
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
     }
   });
 

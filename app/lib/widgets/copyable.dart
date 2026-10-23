@@ -46,26 +46,29 @@ class _CopyableState extends State<Copyable> {
             for (final i in region.contextMenuButtonItems)
               if (i.type != ContextMenuButtonType.selectAll) i
           ];
-          if (!TtsService.shared.listenInMenu.value) {
-            return AdaptiveTextSelectionToolbar.buttonItems(
-                anchors: region.contextMenuAnchors, buttonItems: items);
-          }
-          // right after Copy: a phone's toolbar shows what fits and puts the
-          // rest under "more", and as the last item Listen was hidden there.
-          // The selection is read when it is pressed: the menu can be built
+          // Listen right after Copy, and only where Copy is - where something
+          // is selected: a right-click on a computer with nothing selected
+          // had a menu of Listen alone, with nothing to read. And right
+          // after it: a phone's toolbar shows what fits and puts the rest
+          // under "more", and as the last item Listen was hidden there. The
+          // selection is read when it is pressed: the menu can be built
           // before the selection is told.
           final copy =
               items.indexWhere((i) => i.type == ContextMenuButtonType.copy);
-          items.insert(
-              copy + 1,
-              ContextMenuButtonItem(
-                label: tr(_lang(context), 'listen'),
-                onPressed: () {
-                  final text = _selected;
-                  region.hideToolbar();
-                  TtsService.shared.speak(text, language: languageOf(text));
-                },
-              ));
+          if (copy >= 0 && TtsService.shared.listenInMenu.value) {
+            items.insert(
+                copy + 1,
+                ContextMenuButtonItem(
+                  label: tr(_lang(context), 'listen'),
+                  onPressed: () {
+                    final text = _selected;
+                    region.hideToolbar();
+                    TtsService.shared.speak(text, language: languageOf(text));
+                  },
+                ));
+          }
+          // nothing selected, nothing to do: no menu
+          if (items.isEmpty) return const SizedBox.shrink();
           return AdaptiveTextSelectionToolbar.buttonItems(
               anchors: region.contextMenuAnchors, buttonItems: items);
         },
