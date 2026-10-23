@@ -6,6 +6,7 @@ import '../cambridge_text.dart';
 import '../strings.dart';
 import 'copyable.dart';
 import 'chosen_size.dart';
+import 'whole_words.dart';
 
 /// The dictionaries in the Cambridge data, by its codes. The tab they sit
 /// under already says Cambridge, so the names do not repeat it.
@@ -625,8 +626,8 @@ class _Parts {
         style: TextStyle(
             color: scheme.primary, fontWeight: FontWeight.bold, fontSize: 12));
     TextSpan ipa(Map<String, dynamic> p) => TextSpan(
-        text: '/${(p['ipa'] as String?) ?? ''}/ ',
-        style: TextStyle(color: hint, fontSize: 15));
+        children: unbrokenSpans('/${(p['ipa'] as String?) ?? ''}/ ',
+            TextStyle(color: hint, fontSize: 15)));
     // each region with the pronunciations that follow it
     final groups = <List<Map<String, dynamic>>>[];
     for (final p in list) {

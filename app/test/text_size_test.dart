@@ -10,6 +10,7 @@ import 'package:english_trainer/text_scale_store.dart';
 import 'package:english_trainer/theme_store.dart';
 import 'package:english_trainer/vocab_repository.dart';
 import 'package:english_trainer/widgets/chosen_size.dart';
+import 'package:english_trainer/widgets/size_slider.dart';
 import 'package:english_trainer/words_store.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -139,8 +140,11 @@ void main() {
           reason: 'an icon');
 
       // the size control as far as the window allows, at the size as it is
-      final slider =
-          tester.widget<Slider>(find.byType(Slider, skipOffstage: false));
+      // (the text size's, not the speech volume's below it)
+      final slider = tester.widget<Slider>(find.descendant(
+          of: find.byWidgetPredicate((w) => w is SizeSlider && w.name == 'size',
+              skipOffstage: false),
+          matching: find.byType(Slider, skipOffstage: false)));
       expect(slider.max, TextScaleStore.maxFor(size.width));
       expect(slider.value, closeTo(text, 1e-9));
     });

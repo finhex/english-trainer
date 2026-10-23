@@ -82,7 +82,7 @@ class WordDetailScreen extends StatefulWidget {
 }
 
 class _WordDetailScreenState extends State<WordDetailScreen> {
-  final TtsService _tts = TtsService();
+  final TtsService _tts = TtsService.shared;
   final ScrollController _scroll = ScrollController();
   final _rng = Random();
   late Word _word;
@@ -254,18 +254,19 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
                                           fontWeight: FontWeight.bold,
                                           fontSize: 12)),
                                   TextSpan(
-                                      text: '/$ipa/  ',
-                                      style:
-                                          TextStyle(color: hint, fontSize: 15)),
+                                      children: unbrokenSpans(
+                                          '/$ipa/  ',
+                                          TextStyle(
+                                              color: hint, fontSize: 15))),
                                 ]);
                             // if both sides are identical, show it once without labels
                             if (uk == us || uk.isEmpty || us.isEmpty) {
                               final one = uk.isNotEmpty ? uk : us;
                               return Padding(
                                 padding: const EdgeInsets.only(top: 2),
-                                child: Text('/$one/',
-                                    style:
-                                        TextStyle(color: hint, fontSize: 15)),
+                                child: Text.rich(TextSpan(
+                                    children: unbrokenSpans('/$one/',
+                                        TextStyle(color: hint, fontSize: 15)))),
                               );
                             }
                             return Padding(

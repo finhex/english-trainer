@@ -78,3 +78,41 @@ class OneLine extends StatelessWidget {
       fit: BoxFit.scaleDown,
       child: Text(data, style: style, maxLines: 1, softWrap: false));
 }
+
+/// [text] as spans in [style], each word with a stress mark inside it - a
+/// transcription's "/ˌfəʊtəˈɡræfɪk/", "/ˈvedʒtəbəl/" - drawn whole, as one
+/// piece on one line, the way a dictionary keeps its pronunciations
+/// (white-space: nowrap).
+///
+/// Unicode lets a line break before ˈ and ˌ, so that a dictionary's
+/// columns can, and Flutter breaks a transcription there - "/ˌfəʊtə" at the
+/// end of one line and "ˈɡræfɪk/" on the next, or its "/" left behind -
+/// whatever joiner is put before the mark. Its other words, and one whose
+/// mark is its first letter ("ˈonlooker"), wrap as words do.
+List<InlineSpan> unbrokenSpans(String text, TextStyle? style) {
+  if (!text.contains(_stressMark)) return [TextSpan(text: text, style: style)];
+  final out = <InlineSpan>[];
+  var last = 0;
+  for (final m in stressedWord.allMatches(text)) {
+    if (m.start > last) {
+      out.add(TextSpan(text: text.substring(last, m.start), style: style));
+    }
+    out.add(WidgetSpan(
+        alignment: PlaceholderAlignment.baseline,
+        baseline: TextBaseline.alphabetic,
+        // at the text's own size: Flutter scales a widget in a line of text
+        // by the text size itself, and a word scaled again was twice as
+        // large as the line around it
+        child: Text(m[0]!,
+            style: style, softWrap: false, textScaler: TextScaler.noScaling)));
+    last = m.end;
+  }
+  if (last < text.length) {
+    out.add(TextSpan(text: text.substring(last), style: style));
+  }
+  return out;
+}
+
+/// A word - no space in it - with a stress mark after its first letter.
+final stressedWord = RegExp('\\S*\\S[\u02C8\u02CC]\\S*');
+final _stressMark = RegExp('[\u02C8\u02CC]');

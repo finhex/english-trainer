@@ -64,7 +64,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
     _goal = _lesson.goalFor(widget.type); // per-practice goal for this lesson
     _rawPos = _lesson.posFor(widget.type); // word_type part of speech
     _pool = _lesson.itemsOfType(widget.type);
-    _tts = TtsService();
+    _tts = TtsService.shared;
     // Already finished: this run is review. The count stays at the goal, so
     // the lesson keeps the number it was finished on and the green mark, and
     // the run never "completes" a second time.
@@ -113,17 +113,26 @@ class _PracticeScreenState extends State<PracticeScreen> {
     return _shown!;
   }
 
-  /// What the speaker reads out. It is an English voice, so in the reverse
-  /// practice - where the answer is Russian or Polish - it reads the English
-  /// the learner was given instead of mangling the answer.
-  String get _spoken => _isReverse ? _item.prompt : _item.answer;
+  /// What the speaker after the right answer reads - in the voice of its
+  /// language (languageOf): the learner's own sentence when it is right -
+  /// "she will do it" is as right as "she will make it" - and the right one
+  /// when it is not, as a reader writes it (PracticeItem.english): a tenth
+  /// of the answers carry the course's alternatives, "she will make / do
+  /// it.", and the voice read the slash out. In the reverse practice the
+  /// right answer is the learner's own language, and that is what it reads.
+  String _heard = '';
 
   void _onResult(bool correct, String given) {
     setState(() {
       _userAnswer = given;
       _lastWasCorrect = correct;
       _showingFeedback = true;
-      if (!correct) _tts.speak(_spoken);
+      // nothing read out by itself - only from the speaker, when asked for
+      _heard = _isReverse
+          ? _item.answer
+          : correct && _item.type == 'sentence'
+              ? '${PracticeItem.plain(given)}${_item.endMark}'
+              : _item.english;
       if (_finished) return; // review: the number stays where it was
       _correct = correct ? min(_goal, _correct + 1) : max(0, _correct - 1);
     });
@@ -180,9 +189,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
     final lang = _lang;
     return Scaffold(
       appBar: AppBar(
-        // two-line title needs the extra height, or the subtitle is clipped:
-        // two lines at the text size, and the bar's margins
-        toolbarHeight: 30 + 38 * barTitleScaleOf(context),
+        toolbarHeight: twoLineBarHeight(context),
         title: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -254,6 +261,9 @@ class _PracticeScreenState extends State<PracticeScreen> {
             key: key,
             item: item,
             lang: _lang,
+            // in the reverse practice the English is the question: heard
+            // from the speaker beside it, when asked for
+            onSpeakPrompt: _isReverse ? () => _tts.speak(item.prompt) : null,
             onResult: (correct, given, tiles) {
               _userTiles = tiles;
               _onResult(correct, given);
@@ -276,6 +286,18 @@ class _PracticeScreenState extends State<PracticeScreen> {
   Widget _feedback() {
     final ok = _lastWasCorrect;
     final lang = _lang;
+    // the speaker in one place, whatever the practice and however it went:
+    // right after the right answer, which is shown every time - it was after
+    // the question, after the learner's tiles or after the right answer,
+    // depending
+    final speaker = NotCopyable(
+      child: IconButton(
+        key: const ValueKey('speak-result'),
+        tooltip: tr(lang, 'listen'),
+        icon: const Icon(Icons.volume_up),
+        onPressed: () => _tts.speak(_heard, language: languageOf(_heard)),
+      ),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -298,10 +320,6 @@ class _PracticeScreenState extends State<PracticeScreen> {
                       color: Colors.white),
                 ),
               ),
-              IconButton(
-                icon: const Icon(Icons.volume_up, color: Colors.white),
-                onPressed: () => _tts.speak(_spoken),
-              ),
             ],
           ),
         ),
@@ -313,8 +331,8 @@ class _PracticeScreenState extends State<PracticeScreen> {
                 .labelMedium
                 ?.copyWith(color: Theme.of(context).hintColor)),
         const SizedBox(height: 2),
-        // the question and the right answer can be copied; the tiles and the
-        // buttons around them cannot
+        // the question and the right answer can be copied and heard; the
+        // tiles and the buttons around them cannot
         Copyable(
             child: Text(
           // the reverse practice asked with an English sentence, so that is
@@ -345,14 +363,13 @@ class _PracticeScreenState extends State<PracticeScreen> {
             text: _userAnswer.isEmpty ? '—' : _userAnswer,
             good: ok,
           ),
-        if (!ok) ...[
-          const SizedBox(height: 12),
-          Copyable(
-              child: _AnswerRow(
-                  label: tr(lang, 'correct_answer'),
-                  text: _item.answer,
-                  good: true)),
-        ],
+        const SizedBox(height: 12),
+        Copyable(
+            child: _AnswerRow(
+                label: tr(lang, 'correct_answer'),
+                text: _item.answer,
+                good: true,
+                action: speaker)),
         const Spacer(),
         FilledButton(
           onPressed: _next,
@@ -370,8 +387,12 @@ class _AnswerRow extends StatelessWidget {
   final String label;
   final String text;
   final bool good;
+  final Widget? action; // the speaker, right after the sentence it reads
   const _AnswerRow(
-      {required this.label, required this.text, required this.good});
+      {required this.label,
+      required this.text,
+      required this.good,
+      this.action});
 
   @override
   Widget build(BuildContext context) {
@@ -390,13 +411,16 @@ class _AnswerRow extends StatelessWidget {
             TextSizedIcon(good ? Icons.check : Icons.close,
                 size: 18, color: color),
             const SizedBox(width: 6),
-            Expanded(
+            // as wide as the sentence, so the speaker comes right after it,
+            // not at the far side of the screen
+            Flexible(
               child: Text(text,
                   style: Theme.of(context)
                       .textTheme
                       .titleMedium
                       ?.copyWith(color: color, fontWeight: FontWeight.w600)),
             ),
+            if (action != null) action!,
           ],
         ),
       ],

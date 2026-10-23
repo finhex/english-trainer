@@ -9,6 +9,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../markdown_style.dart'
     show HScroll, ReadingView, themedSvg, verdictSpans;
+import '../widgets/whole_words.dart';
 
 /// The guides of the Docs tab as their pages look.
 ///
@@ -363,7 +364,7 @@ class DocRenderer {
           padding: EdgeInsets.only(top: above),
           child: k is DocNode
               ? _box(k, inh, background)
-              : _paragraph(k as List<Object>, inh),
+              : _paragraph(k as List<Object>, inh, null, true),
         ));
       }
     }
@@ -591,7 +592,7 @@ class DocRenderer {
         gap = len(m['margin-bottom']) ?? 0;
       } else {
         if (i > 0 && gap > 0) out.add(SizedBox(height: gap));
-        out.add(_paragraph(k as List<Object>, inh, i == 0 ? n : null));
+        out.add(_paragraph(k as List<Object>, inh, i == 0 ? n : null, true));
         gap = 0;
       }
     }
@@ -610,7 +611,9 @@ class DocRenderer {
 
   final _numbers = <DocNode, int>{};
 
-  /// A list item's marker (•, 1.) in the list's padding, as a browser has it.
+  /// A list item's marker (•, 1.) in the list's padding, as a browser has it:
+  /// ending 4 pixels from the text, and as wide as it is, on one line - in
+  /// the 18 pixels it had, a "10." broke over two.
   Widget _marker(DocNode n, DocStyle inh, Widget child) {
     final ls = inh['list-style'] ?? 'disc';
     if (ls.contains('none')) return child;
@@ -618,18 +621,25 @@ class DocRenderer {
     return Stack(clipBehavior: Clip.none, children: [
       child,
       Positioned(
-          left: -22 * zoom,
+          left: -48 * zoom,
           top: 0,
           child: SizedBox(
-              width: 18 * zoom,
+              width: 44 * zoom,
               child: Text(mark,
-                  textAlign: TextAlign.right, style: textStyle(inh)))),
+                  textAlign: TextAlign.right,
+                  style: textStyle(inh),
+                  softWrap: false,
+                  overflow: TextOverflow.visible))),
     ]);
   }
 
   /// Inline content - text, <b>, <span class="en">, a chip - as one
-  /// paragraph of styled spans.
-  Widget _paragraph(List<Object> run, DocStyle inh, [DocNode? owner]) {
+  /// paragraph of styled spans; in the page's flow or a flex row's ([fit]),
+  /// as much smaller as its longest word needs to fit its line (_wordsFit).
+  /// Not inside an inline box: a short label, measured where a layout
+  /// builder cannot be.
+  Widget _paragraph(List<Object> run, DocStyle inh,
+      [DocNode? owner, bool fit = false]) {
     final spans = <InlineSpan>[];
     if (owner?.before != null) {
       final b = _styleOf(owner!.beforeWidths);
@@ -644,24 +654,70 @@ class DocRenderer {
     }
     _trimEdges(spans);
     if (spans.isEmpty) return const SizedBox.shrink();
-    return Text.rich(
-      TextSpan(style: textStyle(inh), children: spans),
-      // white-space: nowrap - a formula kept on one line
-      softWrap:
-          !(inh['white-space'] == 'nowrap' || inh['white-space'] == 'pre'),
-      textAlign: switch (inh['text-align']) {
-        'center' => TextAlign.center,
-        'right' || 'end' => TextAlign.right,
-        'justify' => TextAlign.justify,
-        _ => TextAlign.left,
-      },
-    );
+    // white-space: nowrap - a formula kept on one line
+    final wraps =
+        !(inh['white-space'] == 'nowrap' || inh['white-space'] == 'pre');
+    final base = textStyle(inh);
+    Widget text([TextScaler? scaler]) => Text.rich(
+          TextSpan(style: base, children: spans),
+          softWrap: wraps,
+          textScaler: scaler,
+          textAlign: switch (inh['text-align']) {
+            'center' => TextAlign.center,
+            'right' || 'end' => TextAlign.right,
+            'justify' => TextAlign.justify,
+            _ => TextAlign.left,
+          },
+        );
+    if (!fit || !wraps) return text();
+    return LayoutBuilder(builder: (context, c) {
+      final f = c.maxWidth.isFinite ? _wordsFit(spans, base, c.maxWidth) : 1.0;
+      return text(f < 1 ? TextScaler.linear(f) : null);
+    });
+  }
+
+  /// How much smaller [spans] are drawn for their longest word to fit
+  /// [width]: 1, as they are, or less. A word wider than its line broke
+  /// inside it - "существительн / ого" in a list in a card, at 200% on a
+  /// phone - where a browser would only let it stick out.
+  static double _wordsFit(
+      List<InlineSpan> spans, TextStyle base, double width) {
+    var widest = 0.0;
+    void visit(InlineSpan s, TextStyle style) {
+      if (s is! TextSpan) return;
+      final st = s.style == null ? style : style.merge(s.style);
+      final size = st.fontSize ?? 14;
+      for (final word in (s.text ?? '').split(RegExp(r'\s+'))) {
+        // one that fits however wide its letters: not measured
+        if (word.length * size * 0.75 <= width) continue;
+        final tp = TextPainter(
+            text: TextSpan(text: word, style: st),
+            textDirection: TextDirection.ltr,
+            maxLines: 1)
+          ..layout();
+        widest = math.max(widest, tp.width);
+        tp.dispose();
+      }
+      for (final c in s.children ?? const <InlineSpan>[]) {
+        visit(c, st);
+      }
+    }
+
+    for (final s in spans) {
+      visit(s, base);
+    }
+    return widest <= width ? 1 : width / widest * 0.98;
   }
 
   void _inline(Object x, DocStyle inh, List<InlineSpan> out) {
     if (x is String) {
-      // its ✗ and ✓ as red and green badges, as in the book
-      out.addAll(verdictSpans(_transform(x, inh), textStyle(inh), dark));
+      // its ✗ and ✓ as red and green badges, as in the book; a word with a
+      // stress mark inside it whole (unbrokenSpans)
+      for (final s in verdictSpans(_transform(x, inh), textStyle(inh), dark)) {
+        out.addAll(s is TextSpan && s.text != null && s.children == null
+            ? unbrokenSpans(s.text!, s.style)
+            : [s]);
+      }
       return;
     }
     final n = x as DocNode;
@@ -776,7 +832,9 @@ class DocRenderer {
     }
     for (final k in n.kids) {
       if (k is String) {
-        if (k.trim().isNotEmpty) out.add(('', _paragraph([k], inh), 0, 0));
+        if (k.trim().isNotEmpty) {
+          out.add(('', _paragraph([k], inh, null, true), 0, 0));
+        }
         continue;
       }
       final node = k as DocNode;
@@ -796,7 +854,7 @@ class DocRenderer {
         final st = _inherit(inh, s);
         out.add((
           s['flex'] ?? '',
-          _decorate(node, s, st, _paragraph(node.kids, st, node)),
+          _decorate(node, s, st, _paragraph(node.kids, st, node, true)),
           top,
           bottom
         ));

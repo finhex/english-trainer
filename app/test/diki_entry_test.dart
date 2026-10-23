@@ -10,6 +10,7 @@ import 'package:english_trainer/strings.dart';
 import 'package:english_trainer/widgets/diki_entry.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'ru_dict_test_util.dart' show shownText;
 
 /// Everything in the diki data has to reach the screen. These tests draw
 /// entries - every section, every list unfolded - in Polish, the language
@@ -86,9 +87,7 @@ void main() {
             ),
           ),
         ));
-        for (final t in tester.widgetList<RichText>(find.byType(RichText))) {
-          shown.writeln(t.text.toPlainText());
-        }
+        shown.write(shownText(tester));
       }
       final text = shown.toString();
       leaves(data[word], '', '', const {}, (key, path, value, parent) {

@@ -195,6 +195,15 @@ const Map<String, Map<String, String>> _s = {
     'ru': 'Самые частые + списки 3000 essential'
   },
   'text_size': {'en': 'Text size', 'ru': 'Размер текста'},
+  'speech_volume': {'en': 'Speech volume', 'ru': 'Громкость озвучки'},
+  'listen_in_menu': {
+    'en': 'Listen next to Copy',
+    'ru': '«Прослушать» рядом с «Копировать»'
+  },
+  'listen_in_menu_sub': {
+    'en': 'Selected text can be read aloud',
+    'ru': 'Выделенный текст можно прослушать'
+  },
   'next_word': {'en': 'Next word', 'ru': 'Следующее'},
   'mark_known': {'en': 'Mark as known', 'ru': 'Отметить выученным'},
   'known': {'en': 'Known', 'ru': 'Выучено'},
@@ -301,6 +310,8 @@ const Map<String, Map<String, String>> _s = {
     'ru': 'Не удалось загрузить этот словарь.'
   },
   'retry': {'en': 'Try again', 'ru': 'Повторить'},
+  // a selected text read out (widgets/copyable.dart)
+  'listen': {'en': 'Listen', 'ru': 'Прослушать'},
   'no_definition': {
     'en': 'No offline definition available for this word yet.',
     'ru': 'Для этого слова пока нет офлайн-определения.'

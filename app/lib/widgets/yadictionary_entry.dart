@@ -5,6 +5,7 @@ import '../ru_dict_text.dart';
 import '../strings.dart';
 import 'chosen_size.dart';
 import 'ru_dict_parts.dart';
+import 'whole_words.dart';
 
 /// Everything the Yandex Dictionary data has for one word: its entries -
 /// headword, transcription, part of speech, and translations each with the
@@ -105,8 +106,10 @@ class YaDictionaryEntry extends StatelessWidget {
                 style: p.theme.textTheme.titleLarge
                     ?.copyWith(fontWeight: FontWeight.bold)),
             if (x['transcription'] is String)
-              Text('/${cleanText(x['transcription'] as String)}/',
-                  style: TextStyle(color: p.hint, fontSize: 15)),
+              Text.rich(TextSpan(
+                  children: unbrokenSpans(
+                      '/${cleanText(x['transcription'] as String)}/',
+                      TextStyle(color: p.hint, fontSize: 15)))),
             if (head.isNotEmpty)
               InkWell(
                 onTap: () => onSpeak(head),
@@ -125,7 +128,9 @@ class YaDictionaryEntry extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(cleanText(dictStrs(meanings[k]['translations']).join(', ')),
+                    Text(
+                        cleanText(
+                            dictStrs(meanings[k]['translations']).join(', ')),
                         style: TextStyle(
                             color: p.scheme.primary,
                             fontWeight: FontWeight.w600,
@@ -157,8 +162,9 @@ class YaDictionaryEntry extends StatelessWidget {
   /// per tense or case - its name, when it is used, and its forms.
   Widget _table(DictParts p, Map<String, dynamic> t) {
     final title = ruDictTable(lang, (t['type'] as String?) ?? '');
-    final tense =
-        t['tense'] is String ? ' · ${ruDictTable(lang, t['tense'] as String)}' : '';
+    final tense = t['tense'] is String
+        ? ' · ${ruDictTable(lang, t['tense'] as String)}'
+        : '';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -193,7 +199,8 @@ class YaDictionaryEntry extends StatelessWidget {
                               style: TextStyle(color: p.hint, fontSize: 12.5)),
                         TextSpan(
                             text: cleanText((x['form'] as String?) ?? ''),
-                            style: const TextStyle(fontWeight: FontWeight.w600)),
+                            style:
+                                const TextStyle(fontWeight: FontWeight.w600)),
                       ])),
                   ],
                 ),

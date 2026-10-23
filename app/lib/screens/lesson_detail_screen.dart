@@ -10,6 +10,7 @@ import '../models.dart';
 import '../progress_store.dart';
 import '../strings.dart';
 import 'practice_screen.dart';
+import '../widgets/chosen_size.dart';
 import '../widgets/copyable.dart';
 import '../widgets/side_scrollbar.dart';
 
@@ -46,7 +47,11 @@ class LessonDetailScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
+        // as tall as its two lines need, as the lesson's own screen before
+        // it: in the bar's height for one, the name was cut off at the top
+        toolbarHeight: twoLineBarHeight(context),
         title: Column(
+          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(lesson.topicFor(lang),
@@ -212,8 +217,8 @@ class _CourseHtmlState extends State<_CourseHtml> {
           padding: EdgeInsets.fromLTRB(gutter, 8, gutter, gutter + bottomInset),
           child: Card(
             margin: EdgeInsets.zero,
-            // the lesson's text can be selected and copied; its practice
-            // cards below are pressed, not read (NotCopyable)
+            // the lesson's text can be selected, copied and heard; its
+            // practice cards below are pressed, not read (NotCopyable)
             child: Copyable(
                 child: SideScrollbar(
                     controller: _scroll,

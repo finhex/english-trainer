@@ -7,6 +7,7 @@ import '../polish_pack.dart';
 import '../progress_store.dart';
 import '../strings.dart';
 import '../text_scale_store.dart';
+import '../tts_service.dart';
 import '../widgets/size_slider.dart';
 import '../theme_store.dart';
 import '../words_store.dart';
@@ -136,6 +137,11 @@ class SettingsScreen extends StatelessWidget {
     );
     return yes ?? false;
   }
+
+  /// What is read out to hear the volume by.
+  static const volumeSample = 'Hello! This is how loud I will read to you.';
+
+  static void _readSample() => TtsService.shared.speak(volumeSample);
 
   @override
   Widget build(BuildContext context) {
@@ -274,6 +280,83 @@ class SettingsScreen extends StatelessWidget {
                           MediaQuery.sizeOf(context).width),
                       step: TextScaleStore.step,
                       onChanged: textScale.setScale,
+                    ),
+                  ),
+                  // Speech volume: how loud the app reads out - from silent to
+                  // the voice's own loudness, slid or typed. Moving it is
+                  // silent: the speaker beside it reads a sentence at the
+                  // volume, when it is pressed.
+                  ValueListenableBuilder<int>(
+                    valueListenable: TtsService.shared.volume,
+                    builder: (context, volume, _) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                          child: Row(
+                            children: [
+                              Icon(volume == 0
+                                  ? Icons.voice_over_off_outlined
+                                  : Icons.record_voice_over_outlined),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: Text(tr(lang, 'speech_volume'),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleMedium),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(8, 0, 12, 8),
+                          child: SizeSlider(
+                            name: 'volume',
+                            value: volume / 100,
+                            min: 0,
+                            max: 1,
+                            step: 0.1,
+                            action: IconButton(
+                              key: const ValueKey('volume-sample'),
+                              tooltip: tr(lang, 'listen'),
+                              onPressed: volume == 0 ? null : _readSample,
+                              icon: Icon(volume == 0
+                                  ? Icons.volume_off
+                                  : Icons.volume_up),
+                            ),
+                            onChanged: (v) =>
+                                TtsService.shared.setVolume((v * 100).round()),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  // Listen beside Copy on selected text - on, or turned off
+                  // here; the speakers stay either way. Its check mark is an
+                  // icon, at the icons' size: a check box keeps its own 18
+                  // pixels, the smallest thing on the screen at 300%.
+                  ValueListenableBuilder<bool>(
+                    valueListenable: TtsService.shared.listenInMenu,
+                    builder: (context, on, _) => MergeSemantics(
+                      child: ListTile(
+                        key: const ValueKey('listen-in-menu'),
+                        leading: const Icon(Icons.content_copy_outlined),
+                        // between the two icons on a phone at 200%,
+                        // «Прослушать» broke in two: a little smaller instead
+                        title: WholeWords(tr(lang, 'listen_in_menu')),
+                        subtitle: WholeWords(tr(lang, 'listen_in_menu_sub')),
+                        trailing: Semantics(
+                          checked: on,
+                          child: Icon(
+                              on
+                                  ? Icons.check_box
+                                  : Icons.check_box_outline_blank,
+                              color: on
+                                  ? Theme.of(context).colorScheme.primary
+                                  : null),
+                        ),
+                        onTap: () => TtsService.shared.setListenInMenu(!on),
+                      ),
                     ),
                   ),
                   const Divider(),

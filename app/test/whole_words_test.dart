@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -15,7 +13,8 @@ import 'every_screen.dart';
 /// and the Yes and No of a reset ("Ye / s"). A word now wraps whole, or its
 /// text gets a little smaller. Every screen is visited, and every word on it
 /// must sit on one line - except one wider than a whole line of the screen,
-/// which nothing can fit.
+/// which nothing can fit. And no title runs past its bar: a lesson's, of two
+/// lines, had its name cut off at the top of the bar it was given.
 void main() {
   for (final (lang, scale, width, dpr) in [
     ('ru', 2.0, 360.0, 1.0),
@@ -44,7 +43,11 @@ void main() {
       addTearDown(tester.view.reset);
       final broken = <String, Set<String>>{};
       await everyScreen(tester, lang: lang, scale: scale, look: (screen) {
-        final b = _brokenWords(tester);
+        final b = {
+          ...brokenWords(tester),
+          ...brokenMarks(tester),
+          ...cutTitles(tester),
+        };
         if (b.isNotEmpty) (broken[screen] ??= {}).addAll(b);
       });
       expect(broken, isEmpty,
@@ -53,48 +56,4 @@ void main() {
               .join('\n'));
     }, timeout: const Timeout(Duration(minutes: 5)));
   }
-}
-
-/// The words on screen drawn across two lines, and where.
-Set<String> _brokenWords(WidgetTester tester) {
-  final out = <String>{};
-  final width = tester.view.physicalSize.width / tester.view.devicePixelRatio;
-  final word = RegExp(r"[\p{L}\p{N}'’]{2,}", unicode: true);
-  void visit(RenderObject o) {
-    if (o is RenderParagraph && o.hasSize && onScreen(tester, o)) {
-      final text = o.text.toPlainText();
-      for (final m in word.allMatches(text)) {
-        final boxes = o.getBoxesForSelection(
-            TextSelection(baseOffset: m.start, extentOffset: m.end));
-        var split = false;
-        for (var i = 1; i < boxes.length && !split; i++) {
-          // a box wholly under the one before: a second line
-          split = boxes[i].top >= boxes[i - 1].bottom - 1;
-        }
-        if (!split) continue;
-        // a word wider than a whole line of the screen breaks: nothing fits
-        // it - with what is written against it, as "(артикуляторы)"
-        var start = m.start, end = m.end;
-        while (start > 0 && text[start - 1].trim().isNotEmpty) {
-          start--;
-        }
-        while (end < text.length && text[end].trim().isNotEmpty) {
-          end++;
-        }
-        final wide = o
-            .getBoxesForSelection(
-                TextSelection(baseOffset: start, extentOffset: end))
-            .fold(0.0, (a, b) => a + b.right - b.left);
-        if (wide > o.size.width && o.size.width >= width - 72) continue;
-        out.add('"${m[0]}" in a ${o.size.width.round()}-pixel box: '
-            '"${text.substring(0, math.min(40, text.length))}"');
-      }
-    }
-    o.visitChildren(visit);
-  }
-
-  for (final v in tester.binding.renderViews) {
-    visit(v);
-  }
-  return out;
 }

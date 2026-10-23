@@ -81,9 +81,24 @@ A dictionary that does not have the word says so. Loading is instant: each
 dictionary is split into 256 small files, and in random mode the next word
 is loaded before you press *Next word*.
 
+### 🔊 Listening
+Nothing is read out by itself - only what you ask to hear. In Vocabulary, the
+speaker beside a word and beside each example; in the practices, the speaker
+after the correct answer once a sentence is checked (your own sentence when it
+was right, the right one when not; in the reverse practice the answer in its
+own language) and, in the reverse practice, the speaker beside the English
+question while it is asked; and **Listen** next to Copy on any
+text you select, in a lesson, a practice, a word's page, the book or a guide,
+read in the voice of its language (English, Russian or Polish). The voices
+are the system's own: Android's, Windows', and on Linux speech-dispatcher's or
+espeak-ng's (`pacman -S speech-dispatcher espeak-ng`, `apt install
+speech-dispatcher espeak-ng`); without them it is silent.
+
 ### ⚙️ Settings
 Interface language (English, Русский, Polski), theme (dark by default, light
-or system), text size (any size from 80% to 200%, typed or stepped), and
+or system), text size (from 80% up to 200% on a phone and 400% on a computer, typed
+or stepped), speech volume (from silent to the voice's full loudness, and a
+speaker to hear it), Listen next to Copy (on, or turned off), and
 resetting grammar progress or learned words (asks first). *About* shows the
 version and the licences page: everything the app holds that is not its own
 (`app/lib/licenses.dart`).

@@ -51,16 +51,19 @@ class PracticeItem {
   /// still carry the course's own alternatives in brackets - "the (taxi, cab)
   /// has arrived" - and those keep only the first.
   String get english {
-    final words = tokens
-        .map((t) => t.replaceAllMapped(
-            RegExp(r'\(([^,)]+)(?:,[^)]*)?\)'), (m) => m.group(1)!.trim()))
-        .join(' ')
-        .replaceAll(RegExp(r'\s+'), ' ')
-        .trim();
+    final words = plain(tokens.join(' '));
     if (words.isEmpty) return answer;
     final end = answer.trimRight().endsWith('?') ? '?' : '.';
     return '${words[0].toUpperCase()}${words.substring(1)}$end';
   }
+
+  /// [words] as a reader writes them: the course's own alternatives in
+  /// brackets - a tile "the (taxi, cab)" - keep only the first.
+  static String plain(String words) => words
+      .replaceAllMapped(
+          RegExp(r'\(([^,)]+)(?:,[^)]*)?\)'), (m) => m.group(1)!.trim())
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
 
   /// The mark the finished sentence ends with, when it says something the
   /// words alone do not: "?" or "!". Tiles carry no punctuation, and a

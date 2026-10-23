@@ -57,10 +57,14 @@ class _HomeScreenState extends State<HomeScreen> {
         builder: (context, box) {
           final tabs = [
             for (final (key, icon, selected) in _tabs)
+              // no tooltip: it said the tab's name, which is under its icon
+              // already, and in a bar drawn larger (below) Flutter put it
+              // over the icon, at the bar's own small size
               NavigationDestination(
                   icon: Icon(icon),
                   selectedIcon: Icon(selected),
-                  label: tr(lang, key)),
+                  label: tr(lang, key),
+                  tooltip: ''),
           ];
           // The whole bar at the text size - its icons, the mark behind the
           // open tab, the names - laid out that much narrower and drawn that

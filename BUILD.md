@@ -108,14 +108,16 @@ On a Windows PC with Visual Studio: `flutter build windows --release`, output in
 ```bash
 cd ~/Documents/Claude/_git-backups/apps/words/app
 flutter analyze              # should say "No issues found!"
-flutter test                 # 151 tests, about 7 to 11 minutes
+flutter test                 # 170 tests, about 7 to 11 minutes
 CAMBRIDGE_ALL=1 DIKI_ALL=1 flutter test test/cambridge_entry_test.dart test/diki_entry_test.dart
 WOOORDHUNT_ALL=1 YADICTIONARY_ALL=1 flutter test test/wooordhunt_entry_test.dart test/yadictionary_entry_test.dart
+SWEEP_ALL=1 flutter test test/reader_sweep_test.dart   # every book and guide page, about 1.5 hours
 flutter doctor               # environment health
 ```
 
-The `*_ALL=1` runs render every word of those dictionaries instead of a sample
-and takes much longer. Run the tests after any content change, not only after
+The `*_ALL=1` runs render every word of those dictionaries, or every page of the
+book and the guides, instead of a sample, and take much longer;
+`SWEEP_SHOTS=<folder>` keeps a picture of each page the sweep reads. Run the tests after any content change, not only after
 code changes: most of them read the real assets.
 
 ---

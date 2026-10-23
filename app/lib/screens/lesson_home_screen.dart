@@ -33,8 +33,7 @@ class LessonHomeScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        // two lines at the text size, and the bar's margins
-        toolbarHeight: 30 + 38 * barTitleScaleOf(context),
+        toolbarHeight: twoLineBarHeight(context),
         title: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,

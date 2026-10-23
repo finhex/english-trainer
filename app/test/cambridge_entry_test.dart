@@ -7,6 +7,7 @@ import 'package:english_trainer/cambridge_text.dart';
 import 'package:english_trainer/widgets/cambridge_entry.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'ru_dict_test_util.dart' show shownText;
 
 /// Everything in the Cambridge data has to reach the screen. These tests draw
 /// word entries and look for every piece of text the data holds for them -
@@ -90,9 +91,7 @@ void main() {
             ),
           ),
         ));
-        for (final t in tester.widgetList<RichText>(find.byType(RichText))) {
-          shown.writeln(t.text.toPlainText());
-        }
+        shown.write(shownText(tester));
       }
       final text = shown.toString();
       leaves(data[word], '', '', (key, path, value, parent) {

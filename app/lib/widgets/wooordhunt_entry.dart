@@ -4,6 +4,7 @@ import '../cambridge_text.dart' show cleanText;
 import '../ru_dict_text.dart';
 import '../strings.dart';
 import 'ru_dict_parts.dart';
+import 'whole_words.dart';
 
 /// Everything the WooordHunt data has for one word: its transcriptions and
 /// how common it is, what it is a form of, the Russian translation and
@@ -82,8 +83,9 @@ class WooordHuntEntry extends StatelessWidget {
             children: [
               for (final t in transcriptions) _transcription(p, t),
               if (e['frequencyRank'] is int)
-                p.tag(tr(lang, 'wh_frequency')
-                    .replaceAll('{n}', '${e['frequencyRank']}'),
+                p.tag(
+                    tr(lang, 'wh_frequency')
+                        .replaceAll('{n}', '${e['frequencyRank']}'),
                     bg: p.scheme.primaryContainer,
                     fg: p.scheme.onPrimaryContainer),
             ],
@@ -128,14 +130,28 @@ class WooordHuntEntry extends StatelessWidget {
           p.chips(dictStrs(ru['otherForms'])),
         ],
         if (phrasal.isNotEmpty)
-          p.fold(tr(lang, 'wh_phrasal_verbs'), phrasal.length,
-              () => [for (final x in phrasal) p.pair(x['word'], x['translation'])]),
+          p.fold(
+              tr(lang, 'wh_phrasal_verbs'),
+              phrasal.length,
+              () => [
+                    for (final x in phrasal) p.pair(x['word'], x['translation'])
+                  ]),
         if (idioms.isNotEmpty)
-          p.fold(tr(lang, 'wh_idioms'), idioms.length,
-              () => [for (final x in idioms) p.pair(x['phrase'], x['translation'])]),
+          p.fold(
+              tr(lang, 'wh_idioms'),
+              idioms.length,
+              () => [
+                    for (final x in idioms)
+                      p.pair(x['phrase'], x['translation'])
+                  ]),
         if (phrases.isNotEmpty)
-          p.fold(tr(lang, 'wh_phrases'), phrases.length,
-              () => [for (final x in phrases) p.pair(x['phrase'], x['translation'])]),
+          p.fold(
+              tr(lang, 'wh_phrases'),
+              phrases.length,
+              () => [
+                    for (final x in phrases)
+                      p.pair(x['phrase'], x['translation'])
+                  ]),
         if (examples.isNotEmpty)
           p.fold(tr(lang, 'wh_examples'), examples.length,
               () => [for (final x in examples) p.example(x)]),
@@ -143,11 +159,19 @@ class WooordHuntEntry extends StatelessWidget {
           p.fold(tr(lang, 'wh_untranslated'), untranslated.length,
               () => [for (final x in untranslated) p.example(x)]),
         if (related.isNotEmpty)
-          p.fold(tr(lang, 'wh_related'), related.length,
-              () => [for (final x in related) p.pair(x['word'], x['translation'])]),
+          p.fold(
+              tr(lang, 'wh_related'),
+              related.length,
+              () => [
+                    for (final x in related) p.pair(x['word'], x['translation'])
+                  ]),
         if (byWord.isNotEmpty)
-          p.fold(tr(lang, 'wh_word_by_word'), byWord.length,
-              () => [for (final x in byWord) p.pair(x['word'], x['translation'])]),
+          p.fold(
+              tr(lang, 'wh_word_by_word'),
+              byWord.length,
+              () => [
+                    for (final x in byWord) p.pair(x['word'], x['translation'])
+                  ]),
         if (songs.isNotEmpty)
           p.fold(tr(lang, 'wh_songs'), songs.length,
               () => [for (final x in songs) p.example(x)]),
@@ -173,8 +197,8 @@ class WooordHuntEntry extends StatelessWidget {
               fontWeight: FontWeight.bold,
               fontSize: 12)),
       TextSpan(
-          text: '/${cleanText((t['ipa'] as String?) ?? '')}/',
-          style: TextStyle(color: p.hint, fontSize: 15)),
+          children: unbrokenSpans('/${cleanText((t['ipa'] as String?) ?? '')}/',
+              TextStyle(color: p.hint, fontSize: 15))),
     ]));
   }
 
@@ -256,8 +280,7 @@ class WooordHuntEntry extends StatelessWidget {
           children: [
             if (f['pos'] is String)
               Text('${ruDictPos(lang, f['pos'] as String)}:',
-                  style:
-                      TextStyle(color: p.hint, fontWeight: FontWeight.w600)),
+                  style: TextStyle(color: p.hint, fontWeight: FontWeight.w600)),
             for (final x in dictMaps(f['forms']))
               Text.rich(TextSpan(children: [
                 if (x['label'] is String)

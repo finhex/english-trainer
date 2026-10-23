@@ -101,6 +101,13 @@ double barScaleOf(BuildContext context) {
 double barTitleScaleOf(BuildContext context) =>
     MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.34).scale(1);
 
+/// How tall a title bar of two lines is drawn here - a lesson's name and
+/// "Lesson 2" under it: both at the bars' title size, and the bar's margins.
+/// In the bar's own height for one line the two were centred over its
+/// edges, and the name was cut off at the top.
+double twoLineBarHeight(BuildContext context) =>
+    30 + 38 * barTitleScaleOf(context);
+
 /// [size] at the app's text size: for an icon or a box that goes with the
 /// text beside it, and was left behind at its own size as the text grew.
 double atTextSize(BuildContext context, double size) =>
@@ -171,5 +178,13 @@ ThemeData sizedTheme(ThemeData base,
     // "Random word"
     floatingActionButtonTheme:
         base.floatingActionButtonTheme.copyWith(iconSize: icon),
+    // a button's tooltip below it, not on it: Flutter puts it 24 pixels
+    // below the button's middle - the bottom of a 48-pixel button - and at
+    // twice the icons' size an icon button is 64 pixels tall, so "Back" came
+    // up over the lower part of its arrow. Below an icon button - the icon
+    // and 8 pixels either side - with Material's 4 pixels between them, at
+    // the icons' size.
+    tooltipTheme:
+        base.tooltipTheme.copyWith(verticalOffset: (icon + 16) / 2 + 4 * icons),
   );
 }

@@ -8,16 +8,30 @@ import 'chosen_size.dart';
 /// everything is: kept at its own, its "A"s and per cent were the smallest
 /// text on the screen at 200%. Nothing moves under the finger while it is
 /// held - the size is taken when the slider is let go.
+///
+/// Any other amount in per cent is chosen the same way - the speech volume,
+/// slid or typed, with a button of its own beside the slider in place of
+/// the "A"s ([action]).
 class SizeSlider extends StatefulWidget {
   final double value, min, max, step;
   final ValueChanged<double> onChanged;
+
+  /// A button between the slider and the per cent, in place of the smaller
+  /// and the larger "A": the speech volume's speaker, to hear it at the
+  /// volume chosen - and only then, not as it is moved.
+  final Widget? action;
+
+  /// What its parts' keys begin with: "size-smaller", "size-typed".
+  final String name;
   const SizeSlider(
       {super.key,
       required this.value,
       required this.min,
       required this.max,
       required this.step,
-      required this.onChanged});
+      required this.onChanged,
+      this.action,
+      this.name = 'size'});
 
   @override
   State<SizeSlider> createState() => _SizeSliderState();
@@ -83,12 +97,14 @@ class _SizeSliderState extends State<SizeSlider> {
   Widget build(BuildContext context) {
     final v = widget.value.clamp(widget.min, widget.max).toDouble();
     final shown = _held ?? v;
-    // an "A" as large as the text makes it, or as fits its button
-    Widget a(double size) => FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Text('A', style: TextStyle(fontSize: size)));
+    // an "A" as large as the text makes it, as far as the app's icons grow
+    // (atIconSize): at 300% it was the text's own size, its button the
+    // tallest thing in the row, and the button's "+" came up over it
+    Widget a(double size) => Text('A',
+        textScaler: TextScaler.noScaling,
+        style: TextStyle(fontSize: atIconSize(context, size), height: 1));
     final smaller = IconButton(
-      key: const ValueKey('size-smaller'),
+      key: ValueKey('${widget.name}-smaller'),
       tooltip: '−',
       onPressed: v > widget.min + 1e-6
           ? () => widget.onChanged(_stepped(v, -1))
@@ -96,7 +112,7 @@ class _SizeSliderState extends State<SizeSlider> {
       icon: a(13),
     );
     final larger = IconButton(
-      key: const ValueKey('size-larger'),
+      key: ValueKey('${widget.name}-larger'),
       tooltip: '+',
       onPressed:
           v < widget.max - 1e-6 ? () => widget.onChanged(_stepped(v, 1)) : null,
@@ -124,7 +140,7 @@ class _SizeSliderState extends State<SizeSlider> {
     final typed = SizedBox(
       width: typedWidth,
       child: TextField(
-        key: const ValueKey('size-typed'),
+        key: ValueKey('${widget.name}-typed'),
         controller: _typed,
         focusNode: _focus,
         keyboardType: TextInputType.number,
@@ -141,24 +157,32 @@ class _SizeSliderState extends State<SizeSlider> {
         onSubmitted: (_) => _take(),
       ),
     );
+    final action = widget.action;
     return LayoutBuilder(builder: (context, box) {
       // the "A"s and the per cent beside the slider while it keeps room to
       // move in; a large text on a phone left it none, and it has a line of
       // its own above them
       final button = (IconTheme.of(context).size ?? 24) + 16;
-      if (box.maxWidth - 2 * button - typedWidth >= 160) {
+      final buttons = action == null ? 2 : 1;
+      if (box.maxWidth - buttons * button - typedWidth >= 160) {
         return Row(children: [
-          smaller,
+          if (action == null) smaller,
           Expanded(child: slider),
-          larger,
+          action ?? larger,
+          // the larger "A" and the per cent not touching
+          const SizedBox(width: 8),
           typed,
         ]);
       }
       return Column(mainAxisSize: MainAxisSize.min, children: [
         slider,
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [smaller, typed, larger],
+          mainAxisAlignment: action == null
+              ? MainAxisAlignment.spaceBetween
+              : MainAxisAlignment.end,
+          children: action == null
+              ? [smaller, typed, larger]
+              : [action, const SizedBox(width: 8), typed],
         ),
       ]);
     });

@@ -12,6 +12,7 @@ import 'progress_store.dart';
 import 'strings.dart';
 import 'text_scale_store.dart';
 import 'theme_store.dart';
+import 'tts_service.dart';
 import 'vocab_repository.dart';
 import 'widgets/chosen_size.dart';
 import 'words_store.dart';
@@ -82,6 +83,7 @@ class _AppLoaderState extends State<AppLoader> {
       final progress = await ProgressStore.load();
       final words = await WordsStore.load();
       await DocReading.instance.load();
+      await TtsService.shared.load();
       _set('rest', 1);
       final c = await content, v = await vocab;
       if (!mounted) return;

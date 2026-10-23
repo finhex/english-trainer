@@ -123,11 +123,16 @@ class SentenceExercise extends StatefulWidget {
   final PracticeItem item;
   final String lang;
   final void Function(bool correct, String given, List<String> tiles) onResult;
+
+  /// The sentence read out from a speaker beside it - an English one, in the
+  /// reverse practice.
+  final VoidCallback? onSpeakPrompt;
   const SentenceExercise(
       {super.key,
       required this.item,
       required this.lang,
-      required this.onResult});
+      required this.onResult,
+      this.onSpeakPrompt});
 
   @override
   State<SentenceExercise> createState() => _SentenceExerciseState();
@@ -152,10 +157,12 @@ class _SentenceExerciseState extends State<SentenceExercise> {
 
   bool get _finished => _openRows.isEmpty;
 
-  void _pick(int row, String word) => setState(() {
-        if (_picked[row] == null) _sequence.add(row);
-        _picked[row] = word;
-      });
+  void _pick(int row, String word) {
+    setState(() {
+      if (_picked[row] == null) _sequence.add(row);
+      _picked[row] = word;
+    });
+  }
 
   /// Take back the tile at [i] in the assembled answer.
   void _unpick(int i) => setState(() {
@@ -210,14 +217,28 @@ class _SentenceExerciseState extends State<SentenceExercise> {
       children: [
         // the sentence to build, in the learner's own language - the one
         // thing here worth copying; the tiles are pressed, not selected
-        Copyable(
-            child: Text(_prompt,
-                style: TextStyle(
-                    fontSize: 17,
-                    height: 1.3,
-                    color: scheme.onSurface,
-                    decoration: TextDecoration.underline,
-                    decorationStyle: TextDecorationStyle.dotted))),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Copyable(
+                  child: Text(_prompt,
+                      style: TextStyle(
+                          fontSize: 17,
+                          height: 1.3,
+                          color: scheme.onSurface,
+                          decoration: TextDecoration.underline,
+                          decorationStyle: TextDecorationStyle.dotted))),
+            ),
+            if (widget.onSpeakPrompt != null)
+              IconButton(
+                key: const ValueKey('speak-prompt'),
+                tooltip: tr(widget.lang, 'listen'),
+                icon: const Icon(Icons.volume_up),
+                onPressed: widget.onSpeakPrompt,
+              ),
+          ],
+        ),
         const SizedBox(height: 12),
         // the answer so far — tap a tile to take it back
         Wrap(

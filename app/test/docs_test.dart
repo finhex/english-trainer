@@ -171,7 +171,11 @@ void main() {
   });
 
   testWidgets('a guide at any size, typed; or as plain text', (tester) async {
-    tester.view.physicalSize = const Size(400, 800);
+    // wide enough for the heading's longest word at 150% in the test font,
+    // which draws every letter an em wide: in less, the word is drawn a
+    // little smaller to keep it whole (DocRenderer._wordsFit), and the
+    // heading does not grow as the page does
+    tester.view.physicalSize = const Size(600, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await loadAll(tester);

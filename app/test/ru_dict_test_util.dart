@@ -35,8 +35,9 @@ void leaves(dynamic v, String key, String path, Map parent,
 
 /// The first word to use each field, and [sample] random ones - or every
 /// word.
-List<String> chooseWords(Map<String, List<Map<String, dynamic>>> data,
-    bool all, Random rng, {int sample = 300}) {
+List<String> chooseWords(
+    Map<String, List<Map<String, dynamic>>> data, bool all, Random rng,
+    {int sample = 300}) {
   final sorted = data.keys.toList()..sort();
   if (all) return sorted;
   final pick = <String>{};
@@ -53,7 +54,28 @@ List<String> chooseWords(Map<String, List<Map<String, dynamic>>> data,
 String shownText(WidgetTester tester) {
   final b = StringBuffer();
   for (final t in tester.widgetList<RichText>(find.byType(RichText))) {
-    b.writeln(t.text.toPlainText());
+    b.writeln(readText(t.text));
   }
+  return b.toString();
+}
+
+/// [span]'s text as it reads on screen: a word drawn whole inside it - a
+/// transcription, "/ˈvedʒtəbəl/" (unbrokenSpans) - as its own text, not the
+/// placeholder Flutter's plain text puts in its place.
+String readText(InlineSpan span) {
+  final b = StringBuffer();
+  span.visitChildren((s) {
+    if (s is TextSpan) {
+      b.write(s.text ?? '');
+    } else if (s is WidgetSpan) {
+      final w = s.child;
+      b.write(w is Text
+          ? (w.data ?? (w.textSpan == null ? '' : readText(w.textSpan!)))
+          : w is RichText
+              ? readText(w.text)
+              : '\uFFFC');
+    }
+    return true;
+  });
   return b.toString();
 }

@@ -13,6 +13,7 @@ import 'widgets/page_width.dart';
 import 'widgets/copyable.dart';
 import 'widgets/loading.dart';
 import 'package:markdown/markdown.dart' as md;
+import 'widgets/whole_words.dart';
 
 /// Builders for `Markdown`/`MarkdownBody`. Fenced/indented CODE BLOCKS get our
 /// own horizontal scroll + always-visible bottom scrollbar (keeps ASCII-tree
@@ -25,6 +26,7 @@ Map<String, MarkdownElementBuilder> markdownBuilders(BuildContext context) {
       e.value.tag: _MarkBuilder(markColor(context, e.value.tag)),
     'mark_hex': _HexMarkBuilder(Theme.of(context).brightness),
     'verdict': _VerdictBuilder(Theme.of(context).brightness == Brightness.dark),
+    'whole': _WholeWordBuilder(),
   };
 }
 
@@ -246,8 +248,29 @@ md.ExtensionSet get appExtensionSet => md.ExtensionSet(
         _HexMarkSyntax(),
         _CorrectionSyntax(),
         _VerdictSyntax(),
+        _WholeWordSyntax(),
       ],
     );
+
+/// A word with a stress mark inside it - a transcription, "/ˈvedʒtəbəl/" -
+/// drawn whole on one line (unbrokenSpans): Flutter broke it before the mark.
+class _WholeWordSyntax extends md.InlineSyntax {
+  _WholeWordSyntax()
+      : super(r'[^\s*_`\[\]()]*[^\s*_`\[\]()][\u02C8\u02CC][^\s*_`\[\]()]*');
+  @override
+  bool onMatch(md.InlineParser parser, Match match) {
+    parser.addNode(md.Element.text('whole', match[0]!));
+    return true;
+  }
+}
+
+class _WholeWordBuilder extends MarkdownElementBuilder {
+  @override
+  Widget? visitElementAfterWithContext(BuildContext context, md.Element element,
+          TextStyle? preferredStyle, TextStyle? parentStyle) =>
+      Text.rich(
+          TextSpan(children: unbrokenSpans(element.textContent, parentStyle)));
+}
 
 /// Render a lesson body as a list of widgets, pulling every GitHub-style pipe
 /// TABLE out into our own adaptive table widget (which flutter_markdown can't
@@ -272,10 +295,16 @@ List<Widget> buildMarkdownBlocks(BuildContext context, String src,
   void flush() {
     if (buf.isNotEmpty) {
       if (lastWasText) out.add(SizedBox(height: style.blockSpacing ?? 8));
+      final data = buf.join('\n');
+      final indent = listIndentFor(
+          data, style.listBullet, MediaQuery.textScalerOf(context));
       out.add(MarkdownBody(
-          data: buf.join('\n'),
-          styleSheet: style,
+          data: data,
+          styleSheet: indent == style.listIndent
+              ? style
+              : style.copyWith(listIndent: indent),
           builders: builders,
+          bulletBuilder: (p) => listMarker(p, style.listBullet),
           extensionSet: appExtensionSet,
           selectable: false));
       buf.clear();
@@ -396,9 +425,18 @@ class _CodeBlockBuilder extends MarkdownElementBuilder {
   _CodeBlockBuilder(this.scheme);
 
   @override
-  Widget? visitElementAfter(md.Element element, TextStyle? preferredStyle) {
+  Widget? visitElementAfterWithContext(BuildContext context, md.Element element,
+      TextStyle? preferredStyle, TextStyle? parentStyle) {
     var text = element.textContent;
-    if (!text.contains('\n')) return null; // inline code → default
+    if (!text.contains('\n')) {
+      // inline code → default; a transcription in it - `/ˌʌn.dəˈstænd/` -
+      // drawn whole, as outside code (the markdown inside code is not parsed,
+      // so _WholeWordSyntax never sees it)
+      if (!stressedWord.hasMatch(text)) return null;
+      return Text.rich(TextSpan(
+          children: unbrokenSpans(
+              text, parentStyle?.merge(preferredStyle) ?? preferredStyle)));
+    }
     if (text.endsWith('\n')) text = text.substring(0, text.length - 1);
     return _CodeBlock(text: text, scheme: scheme);
   }
@@ -542,8 +580,15 @@ class _MdTable extends StatelessWidget {
       last = m.end;
     }
     if (last < text.length) spans.add(_marked(text.substring(last), base));
-    return TextSpan(children: spans);
+    return TextSpan(children: [for (final s in spans) ..._whole(s)]);
   }
+
+  // a transcription drawn whole (unbrokenSpans), as it is outside a table:
+  // a cell's "/təˈmeɪtoʊ/" broke at its stress mark
+  static Iterable<InlineSpan> _whole(InlineSpan span) =>
+      span is TextSpan && span.text != null && span.children == null
+          ? unbrokenSpans(span.text!, span.style)
+          : [span];
 
   // minimal inline markdown → styled spans (bold / italic / code)
   InlineSpan _marked(String text, TextStyle base) {
@@ -600,7 +645,7 @@ class _MdTable extends StatelessWidget {
       spans.addAll(verdictSpans(
           text.substring(last), base, scheme.brightness == Brightness.dark));
     }
-    return TextSpan(children: spans);
+    return TextSpan(children: [for (final s in spans) ..._whole(s)]);
   }
 
   TableRow _row(List<String> cells, bool head, int cols,
@@ -1673,6 +1718,47 @@ class _ReadingScrollbarState extends State<_ReadingScrollbar> {
 
 /// A theme-aware markdown style with readable blockquotes and code blocks in
 /// both light and dark mode (the default blockquote is light-on-light).
+/// The column [data]'s list numbers need: as wide as its largest number at
+/// the text size - "3." in most lists, "100." in the idioms' appendix - and
+/// never narrower than Flutter's 24 pixels. In those 24 a "3." at 200% fell
+/// apart into "3" and "." and a "10." into three lines; and one column for
+/// "100." in every list took a phone's list text the room its longest words
+/// needed.
+double listIndentFor(String data, TextStyle? bullet, TextScaler scaler) {
+  var most = 0;
+  for (final m in _listNumber.allMatches(data)) {
+    most = math.max(most, int.parse(m[1]!));
+  }
+  if (most == 0) return 24;
+  final numbers = TextPainter(
+      text: TextSpan(text: '${'0' * '$most'.length}.', style: bullet),
+      textDirection: TextDirection.ltr,
+      textScaler: scaler,
+      maxLines: 1)
+    ..layout();
+  final width = numbers.width;
+  numbers.dispose();
+  return math.max(24.0, width + 2);
+}
+
+final _listNumber = RegExp(r'^\s*(\d+)[.)]\s', multiLine: true);
+
+/// A list's number ("3.") or bullet, whole on one line in the column kept
+/// for it (listIndentFor): Flutter's own wrapped a number too wide for its
+/// column, "3" above "." - at 200% every list.
+Widget listMarker(MarkdownBulletParameters p, TextStyle? style) =>
+    p.style == BulletStyle.orderedList
+        ? Text('${p.index + 1}.',
+            textAlign: TextAlign.right,
+            style: style,
+            softWrap: false,
+            overflow: TextOverflow.visible)
+        : Text('\u2022',
+            textAlign: TextAlign.center,
+            style: style,
+            softWrap: false,
+            overflow: TextOverflow.visible);
+
 MarkdownStyleSheet appMarkdownStyle(BuildContext context) {
   final theme = Theme.of(context);
   final scheme = theme.colorScheme;
@@ -1683,7 +1769,12 @@ MarkdownStyleSheet appMarkdownStyle(BuildContext context) {
               pageWidth(context, reading: true) + 32) -
           32) /
       (size * 0.52);
-  return MarkdownStyleSheet.fromTheme(theme).copyWith(
+  final base = MarkdownStyleSheet.fromTheme(theme);
+  return base.copyWith(
+    // the column of a list of up to nine; a longer one's is wider
+    // (listIndentFor)
+    listIndent:
+        listIndentFor('1. ', base.listBullet, MediaQuery.textScalerOf(context)),
     // justify paragraph text (both edges aligned, book-style) - while a line
     // holds enough words to spread: a large text size on a phone left a few
     // words a line, with wide gaps between them, and reads better ragged.

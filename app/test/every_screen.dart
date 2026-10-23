@@ -268,3 +268,107 @@ Future<void> loadRealFonts() async {
     await loader.load();
   }
 }
+
+/// Text in a title bar on screen drawn against the bar's edges or past them:
+/// a title of two lines - a lesson's name and "Lesson 2" - in the height of
+/// a bar for one filled it to the pixel here, and with a system font's
+/// taller lines its name was cut off at the top.
+Set<String> cutTitles(WidgetTester tester) {
+  final out = <String>{};
+  for (final e in find.byType(AppBar).evaluate()) {
+    final bar = e.renderObject;
+    if (bar is! RenderBox || !bar.hasSize || !onScreen(tester, bar)) continue;
+    final edges = MatrixUtils.transformRect(
+        bar.getTransformTo(null), Offset.zero & bar.size);
+    void visit(RenderObject o) {
+      if (o is RenderParagraph && o.hasSize) {
+        final r = MatrixUtils.transformRect(
+            o.getTransformTo(null), Offset.zero & o.size);
+        // a bar keeps 12 pixels or more above and below its title
+        if (r.top < edges.top + 4 || r.bottom > edges.bottom - 4) {
+          out.add('"${o.text.toPlainText()}" at ${r.top.round()}-'
+              '${r.bottom.round()} in a bar at ${edges.top.round()}-'
+              '${edges.bottom.round()}');
+        }
+      }
+      o.visitChildren(visit);
+    }
+
+    bar.visitChildren(visit);
+  }
+  return out;
+}
+
+/// The words on screen drawn across two lines, and where.
+Set<String> brokenWords(WidgetTester tester) {
+  final out = <String>{};
+  final width = tester.view.physicalSize.width / tester.view.devicePixelRatio;
+  final word = RegExp(r"[\p{L}\p{N}'’]{2,}", unicode: true);
+  void visit(RenderObject o) {
+    if (o is RenderParagraph && o.hasSize && onScreen(tester, o)) {
+      final text = o.text.toPlainText();
+      for (final m in word.allMatches(text)) {
+        final boxes = o.getBoxesForSelection(
+            TextSelection(baseOffset: m.start, extentOffset: m.end));
+        var split = false;
+        for (var i = 1; i < boxes.length && !split; i++) {
+          // a box wholly under the one before: a second line
+          split = boxes[i].top >= boxes[i - 1].bottom - 1;
+        }
+        if (!split) continue;
+        // a word wider than a whole line of the screen breaks: nothing fits
+        // it - with what is written against it, as "(артикуляторы)"
+        var start = m.start, end = m.end;
+        while (start > 0 && text[start - 1].trim().isNotEmpty) {
+          start--;
+        }
+        while (end < text.length && text[end].trim().isNotEmpty) {
+          end++;
+        }
+        final wide = o
+            .getBoxesForSelection(
+                TextSelection(baseOffset: start, extentOffset: end))
+            .fold(0.0, (a, b) => a + b.right - b.left);
+        if (wide > o.size.width && o.size.width >= width - 72) continue;
+        out.add('"${m[0]}" in a ${o.size.width.round()}-pixel box: '
+            '"${text.substring(0, math.min(40, text.length))}"');
+      }
+    }
+    o.visitChildren(visit);
+  }
+
+  for (final v in tester.binding.renderViews) {
+    visit(v);
+  }
+  return out;
+}
+
+/// A list's numbers and bullets on screen drawn over more than one line:
+/// in the column it had, a "3." at 200% fell apart into "3" and "." and a
+/// "10." into three lines.
+Set<String> brokenMarks(WidgetTester tester) {
+  final out = <String>{};
+  final mark = RegExp(r'^(\d+[.)]|\u2022)$');
+  void visit(RenderObject o) {
+    if (o is RenderParagraph && o.hasSize && onScreen(tester, o)) {
+      final text = o.text.toPlainText().trim();
+      if (mark.hasMatch(text)) {
+        final boxes = o.getBoxesForSelection(
+            TextSelection(baseOffset: 0, extentOffset: text.length));
+        for (var i = 1; i < boxes.length; i++) {
+          if (boxes[i].top >= boxes[i - 1].bottom - 1) {
+            out.add('"$text" over ${boxes.length} lines in a '
+                '${o.size.width.round()}-pixel column');
+            break;
+          }
+        }
+      }
+    }
+    o.visitChildren(visit);
+  }
+
+  for (final v in tester.binding.renderViews) {
+    visit(v);
+  }
+  return out;
+}
