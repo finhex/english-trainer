@@ -355,7 +355,6 @@ class _PracticeScreenState extends State<PracticeScreen> {
               label: tr(lang, 'your_answer'),
               tiles: _userTiles,
               marks: markTiles(_item.slots, _userTiles),
-              missing: ok ? const [] : missingTiles(_item.slots, _userTiles),
               end: _item.endMark)
         else
           _AnswerRow(
@@ -433,27 +432,12 @@ class _MarkedTiles extends StatelessWidget {
   final String label;
   final List<String> tiles;
   final List<bool> marks;
-  final List<(int, String)> missing; // words left out, and where they go
   final String end; // the sentence's "?" or "!", after the last tile
   const _MarkedTiles(
       {required this.label,
       required this.tiles,
       required this.marks,
-      this.missing = const [],
       this.end = ''});
-
-  /// A word the learner left out, drawn as an empty outline so it cannot be
-  /// taken for a tile they placed.
-  Widget _gap(String word) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          border: Border.all(color: kBad, width: 1.5),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Text('+ $word',
-            style: const TextStyle(
-                fontSize: 15, fontStyle: FontStyle.italic, color: kBad)),
-      );
 
   @override
   Widget build(BuildContext context) {
@@ -469,9 +453,7 @@ class _MarkedTiles extends StatelessWidget {
           runSpacing: 8,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            for (var i = 0; i < tiles.length; i++) ...[
-              for (final (at, word) in missing)
-                if (at == i) _gap(word),
+            for (var i = 0; i < tiles.length; i++)
               Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -488,9 +470,6 @@ class _MarkedTiles extends StatelessWidget {
                         fontWeight: FontWeight.w500,
                         color: i < marks.length && marks[i] ? kGood : kBad)),
               ),
-            ],
-            for (final (at, word) in missing)
-              if (at >= tiles.length) _gap(word),
             if (end.isNotEmpty)
               Text(end,
                   style: TextStyle(

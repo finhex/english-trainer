@@ -45,26 +45,10 @@ final _fullNegative = RegExp(r'\b(' + _shortNegative.keys.join('|') + r')\b');
 /// Marks each placed tile right or wrong, the way the original highlights a
 /// checked answer rather than only passing or failing it: the longest run of
 /// tiles that can be lined up against the slots, in order, counts as right.
-List<bool> markTiles(List<List<String>> slots, List<String> chosen) =>
-    _align(slots, chosen).marks;
-
-/// The words the learner left out, each with the place in their answer it
-/// belongs: (index among the placed tiles it goes before, the word).
 ///
-/// Check can be pressed before every row is used, so "он увидит её нигде"
-/// against «Он не увидит её нигде» came back Incorrect with all four tiles
-/// green and nothing to say why. Only a shortfall is shown: a wrong word in
-/// a right place is already the red tile, and naming the right one beside
-/// it would say the same thing twice.
-List<(int, String)> missingTiles(
-    List<List<String>> slots, List<String> chosen) {
-  final needed = slots.where((s) => s.isNotEmpty && !s.contains('')).length;
-  if (chosen.length >= needed) return const [];
-  return _align(slots, chosen).missing;
-}
-
-({List<bool> marks, List<(int, String)> missing}) _align(
-    List<List<String>> slots, List<String> chosen) {
+/// The words left out are not drawn among them - a "+ не" in an outline
+/// after the tiles was not wanted: the right answer is shown under them.
+List<bool> markTiles(List<List<String>> slots, List<String> chosen) {
   final want = [
     for (final slot in slots) [for (final o in slot) _normTile(o)]
   ];
@@ -88,13 +72,6 @@ List<(int, String)> missingTiles(
     }
   }
   final marks = List<bool>.filled(got.length, false);
-  final missing = <(int, String)>[];
-  void skip(int slot, int at) {
-    if (!slots[slot].contains('') && slots[slot].isNotEmpty) {
-      missing.add((at, slots[slot].first));
-    }
-  }
-
   var i = 0, j = 0;
   while (i < want.length && j < got.length) {
     if (want[i].contains(got[j]) && dp[i][j] == 1 + dp[i + 1][j + 1]) {
@@ -104,13 +81,10 @@ List<(int, String)> missingTiles(
     } else if (dp[i][j] == dp[i][j + 1]) {
       j++; // a wrong tile
     } else {
-      skip(i++, j); // a slot left unfilled
+      i++; // a slot left unfilled
     }
   }
-  while (i < want.length) {
-    skip(i++, got.length);
-  }
-  return (marks: marks, missing: missing);
+  return marks;
 }
 
 /// The course's build-the-phrase exercise, laid out like the original: the

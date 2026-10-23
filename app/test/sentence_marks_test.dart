@@ -5,7 +5,13 @@ import 'package:flutter_test/flutter_test.dart';
 /// slots, in order, are green, the rest red.
 void main() {
   final slots = [
-    ['these'], ['oranges'], ['are not'], ['fresher'], ['than'], ['those'], ['ones'],
+    ['these'],
+    ['oranges'],
+    ['are not'],
+    ['fresher'],
+    ['than'],
+    ['those'],
+    ['ones'],
   ];
 
   test('a wrong first tile does not turn the right ones after it red', () {
@@ -17,45 +23,107 @@ void main() {
 
   test('a right answer is all green', () {
     expect(
-        markTiles(slots,
-            ['these', 'oranges', 'are not', 'fresher', 'than', 'those', 'ones']),
+        markTiles(slots, [
+          'these',
+          'oranges',
+          'are not',
+          'fresher',
+          'than',
+          'those',
+          'ones'
+        ]),
         List.filled(7, true));
   });
 
   test('two tiles swapped: one of them lines up', () {
-    expect(markTiles([['he'], ['is'], ['here']], ['is', 'he', 'here']),
+    expect(
+        markTiles([
+          ['he'],
+          ['is'],
+          ['here']
+        ], [
+          'is',
+          'he',
+          'here'
+        ]),
         [false, true, true]);
   });
 
   test('an extra wrong tile in the middle is the only red one', () {
-    expect(markTiles([['I'], ['love'], ['you']], ['I', 'do', 'love', 'you']),
+    expect(
+        markTiles([
+          ['I'],
+          ['love'],
+          ['you']
+        ], [
+          'I',
+          'do',
+          'love',
+          'you'
+        ]),
         [true, false, true, true]);
   });
 
-  test('a word left out is named where it belongs', () {
-    // the reported screen: Incorrect, four green tiles, and no «не» anywhere
-    final nowhere = [['он'], ['не'], ['увидит'], ['её'], ['нигде']];
-    final chosen = ['он', 'увидит', 'её', 'нигде'];
-    expect(markTiles(nowhere, chosen), [true, true, true, true]);
-    expect(missingTiles(nowhere, chosen), [(1, 'не')]);
-    // at the end, too
-    expect(missingTiles(nowhere, ['он', 'не', 'увидит', 'её']), [(4, 'нигде')]);
-  });
-
-  test('only a shortfall is named, not a wrong word or a word that may go', () {
-    // a wrong word in the right place is the red tile already
-    expect(missingTiles([['he'], ['is'], ['here']], ['she', 'is', 'here']), isEmpty);
-    // a position the sentence may do without is not missing
-    expect(missingTiles([['I'], [''], ['love'], ['you']], ['I', 'love', 'you']),
-        isEmpty);
+  test('a word left out leaves the tiles placed right green', () {
+    // «Он не увидит её нигде» built without «не»: four green tiles - the
+    // right answer under them says what is missing
+    final nowhere = [
+      ['он'],
+      ['не'],
+      ['увидит'],
+      ['её'],
+      ['нигде']
+    ];
+    expect(markTiles(nowhere, ['он', 'увидит', 'её', 'нигде']),
+        [true, true, true, true]);
+    // a position the sentence may do without
+    expect(
+        markTiles([
+          ['I'],
+          [''],
+          ['love'],
+          ['you']
+        ], [
+          'I',
+          'love',
+          'you'
+        ]),
+        [true, true, true]);
   });
 
   test('the full and the short negative are the same tile', () {
-    expect(markTiles([['he'], ["won't be"], ['here']], ['he', 'will not be', 'here']),
+    expect(
+        markTiles([
+          ['he'],
+          ["won't be"],
+          ['here']
+        ], [
+          'he',
+          'will not be',
+          'here'
+        ]),
         [true, true, true]);
-    expect(markTiles([['it'], ['is not'], ['mine']], ['it', 'isn\u2019t', 'mine']),
+    expect(
+        markTiles([
+          ['it'],
+          ['is not'],
+          ['mine']
+        ], [
+          'it',
+          'isn\u2019t',
+          'mine'
+        ]),
         [true, true, true]);
-    expect(markTiles([['it'], ['is not'], ['mine']], ['it', "wasn't", 'mine']),
+    expect(
+        markTiles([
+          ['it'],
+          ['is not'],
+          ['mine']
+        ], [
+          'it',
+          "wasn't",
+          'mine'
+        ]),
         [true, false, true]);
   });
 }
