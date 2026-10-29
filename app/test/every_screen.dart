@@ -7,6 +7,7 @@ import 'package:english_trainer/docs/doc_reading.dart';
 import 'package:english_trainer/docs/doc_view.dart';
 import 'package:english_trainer/locale_store.dart';
 import 'package:english_trainer/main.dart';
+import 'package:english_trainer/markdown_style.dart' show HScroll;
 import 'package:english_trainer/polish_pack.dart';
 import 'package:english_trainer/progress_store.dart';
 import 'package:english_trainer/strings.dart';
@@ -117,6 +118,30 @@ Future<void> everyScreen(WidgetTester tester,
     await settle();
   }
 
+  // a word of a word list, scrolled to if none is on screen - on a phone on
+  // its side the search and filters take half its height
+  Future<bool> openWord() async {
+    // a word's row on screen, one that can be tapped - not one only built
+    // below it - in its middle: the chevron at its end is under the side
+    // scrollbar
+    final words = find
+        .descendant(
+            of: find.byKey(const ValueKey('word-list')),
+            matching: find.byType(InkWell))
+        .hitTestable();
+    // the list the words are in (not the search and filters over it)
+    final list = find.descendant(
+        of: find.byKey(const ValueKey('word-list')),
+        matching: find.byType(Scrollable));
+    if (list.evaluate().isEmpty) return false;
+    for (var i = 0; i < 40 && words.evaluate().isEmpty; i++) {
+      await tester.drag(list.first, const Offset(0, -120));
+      await tester.pump();
+    }
+    await settle();
+    return open(words);
+  }
+
   Finder kind(String name) =>
       find.byWidgetPredicate((w) => w.runtimeType.toString() == name);
   // a row of a list on screen: the i-th, or the last there is room for -
@@ -154,13 +179,37 @@ Future<void> everyScreen(WidgetTester tester,
   await check('the Vocabulary tab');
   expect(await open(find.textContaining('A1')), isTrue);
   await check('a level of words');
-  expect(await open(find.byIcon(Icons.chevron_right)), isTrue);
+  // a word with related words - the first, "a", has none - searched for
+  await tester.enterText(find.byType(TextField), 'happy');
+  await settle();
+  expect(await openWord(), isTrue);
   await check('a word');
+  // (further down the page, out of view on a phone on its side: scrolled to)
   for (final tab in ['Cambridge', 'Diki', 'WooordHunt', 'YaDictionary']) {
-    if (await open(find.widgetWithText(ChoiceChip, tab))) {
+    if (await open(
+        find.widgetWithText(ChoiceChip, tab, skipOffstage: false))) {
       await check('a word: $tab');
     }
   }
+  // its related words: a row of them, a list to sort and filter, a word
+  final related = find.byWidgetPredicate(
+      (w) =>
+          w.key is ValueKey<String> &&
+          (w.key as ValueKey<String>).value.startsWith('related-'),
+      skipOffstage: false);
+  expect(await open(related), isTrue);
+  await check('related words');
+  expect(await open(find.byKey(const ValueKey('sort-menu'))), isTrue);
+  await check('related words: the sort menu');
+  // closed as a key does: a tap in the corner is the system's buttons'
+  // strip on a phone on its side, outside the app and its menu
+  await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+  await tester.pump();
+  await settle();
+  expect(await openWord(), isTrue);
+  await check('a related word');
+  // Back: the word it started from - the list between is not kept
+  await back();
   await back();
   await back();
 
@@ -267,6 +316,57 @@ Future<void> loadRealFonts() async {
     }
     await loader.load();
   }
+}
+
+/// A sideways scrollbar inside another's scrolling area, on screen: a guide's
+/// table card scrolled sideways, and the table in it - a little wider than
+/// the card's area - had a scrollbar of its own, a bar the card's width that
+/// hardly moved, over the card's own one under it.
+Set<String> nestedScrollbars(WidgetTester tester) {
+  final out = <String>{};
+  for (final e in find.byKey(const ValueKey('hscroll-bar')).evaluate()) {
+    final box = e.renderObject;
+    if (box is! RenderBox || !box.hasSize || !onScreen(tester, box)) continue;
+    var outer = 0;
+    e.visitAncestorElements((a) {
+      if (a.widget is HScroll) outer++;
+      return true;
+    });
+    if (outer > 1) {
+      final r = MatrixUtils.transformRect(
+          box.getTransformTo(null), Offset.zero & box.size);
+      out.add('a scrollbar inside a scrolled area at ${r.top.round()}');
+    }
+  }
+  // any sideways scrolling that can move inside another's
+  for (final e in find.byType(Scrollable).evaluate()) {
+    final st = (e as StatefulElement).state as ScrollableState;
+    // one with nothing to scroll is no scrollbar: the HTML renderer wraps
+    // a table cell's blocks so, and they never move
+    if (st.position.axis != Axis.horizontal ||
+        st.position.maxScrollExtent <= 0.5) {
+      continue;
+    }
+    final box = e.renderObject;
+    if (box is! RenderBox || !box.hasSize || !onScreen(tester, box)) continue;
+    var outer = false;
+    e.visitAncestorElements((a) {
+      if (a is StatefulElement &&
+          a.state is ScrollableState &&
+          (a.state as ScrollableState).position.axis == Axis.horizontal) {
+        outer = true;
+        return false;
+      }
+      return true;
+    });
+    if (outer) {
+      final r = MatrixUtils.transformRect(
+          box.getTransformTo(null), Offset.zero & box.size);
+      out.add('sideways scrolling inside sideways scrolling at '
+          '${r.top.round()}');
+    }
+  }
+  return out;
 }
 
 /// Text in a title bar on screen drawn against the bar's edges or past them:

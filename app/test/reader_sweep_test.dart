@@ -141,7 +141,11 @@ void main() {
               await tester.pump();
               await settle();
             }
-            final found = {...brokenMarks(tester), ...brokenWords(tester)};
+            final found = {
+              ...brokenMarks(tester),
+              ...brokenWords(tester),
+              ...nestedScrollbars(tester),
+            };
             if (found.isNotEmpty) (problems[name] ??= {}).addAll(found);
           }
           tester.state<NavigatorState>(find.byType(Navigator)).pop();
@@ -159,11 +163,16 @@ void main() {
 /// A few pages: the one the broken numbers were seen on (Connected Speech),
 /// the longest list (Appendix F, its 100 idioms), the two whose
 /// transcriptions broke where the text's were kept whole - in code (Chapter
-/// 3, `/ˌʌn.dəˈstænd/`) and in a table (Chapter 11, /təˈmeɪtoʊ/) - and
-/// others spread through.
+/// 3, `/ˌʌn.dəˈstænd/`) and in a table (Chapter 11, /təˈmeɪtoʊ/), the
+/// guide whose table had a scrollbar inside its card's (Verb
+/// complementation) - and others spread through.
 List<int> _sample(List<Lesson> order, bool docs) {
   final picks = <int>{};
-  if (!docs) {
+  if (docs) {
+    for (var i = 0; i < order.length; i++) {
+      if (order[i].title.startsWith('Verb complementation')) picks.add(i);
+    }
+  } else {
     for (var i = 0; i < order.length; i++) {
       final t = order[i].title;
       if (['Chapter 3.', 'Chapter 10.', 'Chapter 11.', 'Appendix F.']
@@ -173,7 +182,7 @@ List<int> _sample(List<Lesson> order, bool docs) {
     }
   }
   final rng = math.Random(7);
-  while (picks.length < (docs ? 5 : 8)) {
+  while (picks.length < (docs ? 6 : 8)) {
     picks.add(rng.nextInt(order.length));
   }
   return picks.toList()..sort();

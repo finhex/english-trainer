@@ -19,6 +19,7 @@ import '../widgets/side_scrollbar.dart';
 import '../widgets/whole_words.dart';
 import '../widgets/page_width.dart';
 import '../widgets/chosen_size.dart';
+import 'word_list_screen.dart';
 
 /// FreeDict's Wiktionary data names parts of speech in shorthand; the page
 /// shows them in full.
@@ -385,6 +386,11 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
                               ),
                             );
                           }),
+
+                          // the words related to it, a row of each kind: Same
+                          // meaning, Opposite, Word family, Same topic, Goes
+                          // with - a row opens its words, a word its page
+                          _RelatedRows(word: w, lang: lang),
 
                           // my own plain-English explanation, when available
                           if (w.simple.isNotEmpty) ...[
@@ -1118,6 +1124,102 @@ class _RichEntry extends StatelessWidget {
               ]),
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// A related row's colour: a dot beside its name, on its page's title.
+const relatedColors = {
+  'syn': Color(0xFF2F6FE4),
+  'opp': Color(0xFFD9541A),
+  'fam': Color(0xFF14917F),
+  'topic': Color(0xFF8B5CF6),
+  'with': Color(0xFF7A8699),
+};
+
+/// "Related words": a row for each kind a word has, with how many - Same
+/// meaning 5, Opposite 3 - each opening a list of them to scroll, search,
+/// sort and filter; a word there opens its own page, with its own rows.
+class _RelatedRows extends StatelessWidget {
+  final Word word;
+  final String lang;
+  const _RelatedRows({required this.word, required this.lang});
+
+  @override
+  Widget build(BuildContext context) {
+    final related = context.read<VocabRepository>().relatedFor(word.word);
+    if (related.isEmpty) return const SizedBox.shrink();
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: NotCopyable(
+        child: Card(
+          margin: EdgeInsets.zero,
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                child: WholeWords(tr(lang, 'related_words'),
+                    style: Theme.of(context)
+                        .textTheme
+                        .titleMedium
+                        ?.copyWith(fontWeight: FontWeight.bold)),
+              ),
+              for (final row in VocabRepository.relatedRows)
+                if (related[row] case final words?)
+                  InkWell(
+                    key: ValueKey('related-$row'),
+                    onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                      settings: const RouteSettings(name: relatedRoute),
+                      builder: (_) => WordListScreen(
+                        subset: words,
+                        title: tr(lang, 'rel_$row'),
+                        subtitle: word.word,
+                        ranked: true,
+                      ),
+                    )),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 48),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 8),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: atIconSize(context, 12),
+                              height: atIconSize(context, 12),
+                              decoration: BoxDecoration(
+                                  color: relatedColors[row],
+                                  shape: BoxShape.circle),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: WholeWords(tr(lang, 'rel_$row'),
+                                  style: Theme.of(context).textTheme.bodyLarge),
+                            ),
+                            const SizedBox(width: 8),
+                            Text('${words.length}',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodyLarge
+                                    ?.copyWith(
+                                        color: scheme.onSurfaceVariant,
+                                        fontWeight: FontWeight.w600)),
+                            const SizedBox(width: 4),
+                            Icon(Icons.chevron_right,
+                                color: scheme.onSurfaceVariant),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+              const SizedBox(height: 6),
+            ],
+          ),
+        ),
       ),
     );
   }

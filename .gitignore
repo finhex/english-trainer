@@ -48,6 +48,8 @@ vocab_pipeline/wordy.json
 # ---- large pipeline INPUTS (re-downloadable, not needed to build the app) ----
 vocab_pipeline/.venv/
 vocab_pipeline/data/*.csv
+# build_related.py's caches of ConceptNet's and Wiktionary's dumps
+vocab_pipeline/data/*.tsv
 vocab_pipeline/wordlists/*.tsv
 vocab_pipeline/wordlists/*.csv
 vocab_pipeline/wordlists/*.xlsx
@@ -68,3 +70,6 @@ vocab_pipeline/backups/
 
 # local content backups (large duplicate data)
 backups/
+
+# personal details kept out of the repository (never committed)
+email.txt

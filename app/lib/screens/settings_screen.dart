@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../list_header.dart';
 import '../locale_store.dart';
 import '../polish_pack.dart';
 import '../progress_store.dart';
@@ -356,6 +357,30 @@ class SettingsScreen extends StatelessWidget {
                                   : null),
                         ),
                         onTap: () => TtsService.shared.setListenInMenu(!on),
+                      ),
+                    ),
+                  ),
+                  // a word list's search and filters: kept over it, or the
+                  // top of its page, scrolled away with it
+                  ValueListenableBuilder<bool>(
+                    valueListenable: ListHeader.instance.stays,
+                    builder: (context, on, _) => MergeSemantics(
+                      child: ListTile(
+                        key: const ValueKey('list-header-stays'),
+                        leading: const Icon(Icons.push_pin_outlined),
+                        title: WholeWords(tr(lang, 'list_header_stays')),
+                        subtitle: WholeWords(tr(lang, 'list_header_stays_sub')),
+                        trailing: Semantics(
+                          checked: on,
+                          child: Icon(
+                              on
+                                  ? Icons.check_box
+                                  : Icons.check_box_outline_blank,
+                              color: on
+                                  ? Theme.of(context).colorScheme.primary
+                                  : null),
+                        ),
+                        onTap: () => ListHeader.instance.setStays(!on),
                       ),
                     ),
                   ),

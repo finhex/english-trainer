@@ -19,6 +19,8 @@ class VocabRepository {
   final JsonIndex _full; // word -> rich entry (ipa/forms/etymology/senses)
   final JsonIndex _pairings; // word -> common collocations
   final JsonIndex _freedictRu; // word -> ALL FreeDict Russian
+  final JsonIndex _related; // word -> its five rows of related words
+  final List<String> _common; // the vocabulary, most common first
   VocabRepository._(
       this.words,
       this.levelNames,
@@ -29,7 +31,35 @@ class VocabRepository {
       this._ipa,
       this._full,
       this._pairings,
-      this._freedictRu);
+      this._freedictRu,
+      this._related,
+      this._common);
+
+  /// The rows of related words a word's page shows, in this order: Same
+  /// meaning, Opposite, Word family, Same topic, Goes with
+  /// (vocab_pipeline/build_related.py).
+  static const relatedRows = ['syn', 'opp', 'fam', 'topic', 'with'];
+
+  /// A word's related words by row, best first; a row it has none in is
+  /// left out. Every word in them has a page of its own.
+  Map<String, List<Word>> relatedFor(String word) {
+    final o = _related.object(word);
+    if (o == null) return const {};
+    return {
+      for (final row in relatedRows)
+        if (o[row] is List)
+          row: [
+            for (final w in o[row] as List)
+              if (wordNamed(w as String) case final found?) found
+          ]
+    }..removeWhere((_, v) => v.isEmpty);
+  }
+
+  /// How common a word is: 0 for the commonest (frequency.json).
+  late final Map<String, int> _commonRank = {
+    for (var i = 0; i < _common.length; i++) _common[i]: i
+  };
+  int commonRank(Word w) => _commonRank[w.word] ?? _common.length;
 
   /// Frequency-ranked common collocations for a word (e.g. spot -> "parking
   /// spot", "sweet spot"), empty if none.
@@ -57,7 +87,7 @@ class VocabRepository {
   /// first. [onProgress] hears each job done, 0 to 1.
   static Future<VocabRepository> load(
       {void Function(double done)? onProgress}) async {
-    const jobs = 9;
+    const jobs = 11;
     var done = 0;
     Future<T> counted<T>(Future<T> job) =>
         job.whenComplete(() => onProgress?.call(++done / jobs));
@@ -72,6 +102,8 @@ class VocabRepository {
       counted(AssetJson.run(const ['assets/pairings.json'], _index)),
       counted(AssetJson.run(const ['assets/top3000.json'], _top3000)),
       counted(AssetJson.run(const ['assets/irregular_verbs.json'], _irregular)),
+      counted(AssetJson.run(const ['assets/related.json'], _index)),
+      counted(AssetJson.run(const ['assets/frequency.json'], _top3000)),
     ]);
     final words = got[0] as List<Word>;
     final names = <int, String>{};
@@ -89,6 +121,8 @@ class VocabRepository {
       got[1] as JsonIndex, // word_full
       got[6] as JsonIndex, // pairings
       got[4] as JsonIndex, // freedict_ru
+      got[9] as JsonIndex, // related
+      got[10] as List<String>, // frequency
     );
   }
 

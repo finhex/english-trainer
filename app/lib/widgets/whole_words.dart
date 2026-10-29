@@ -28,13 +28,15 @@ class WholeWords extends StatelessWidget {
           textScaler: wordsFit(context, data, style, box.maxWidth)));
 }
 
-/// How wide [text] is on one line, in [style] at the app's text size.
-double textWidth(BuildContext context, String text, TextStyle? style) {
+/// How wide [text] is on one line, in [style] at the app's text size - or
+/// at [scaler]'s.
+double textWidth(BuildContext context, String text, TextStyle? style,
+    [TextScaler? scaler]) {
   final painter = TextPainter(
       text: TextSpan(
           text: text, style: DefaultTextStyle.of(context).style.merge(style)),
       textDirection: TextDirection.ltr,
-      textScaler: MediaQuery.textScalerOf(context),
+      textScaler: scaler ?? MediaQuery.textScalerOf(context),
       maxLines: 1)
     ..layout();
   final width = painter.width;
@@ -43,12 +45,13 @@ double textWidth(BuildContext context, String text, TextStyle? style) {
 }
 
 /// How wide the widest word of [text] is - the narrowest it can wrap to.
-double widestWord(BuildContext context, String text, TextStyle? style) {
+double widestWord(BuildContext context, String text, TextStyle? style,
+    [TextScaler? scaler]) {
   var widest = 0.0;
   // a line may also end after a hyphen: "Upper- / Intermediate"
   for (final word in text.split(RegExp(r'\s+|(?<=-)'))) {
     if (word.isNotEmpty) {
-      widest = math.max(widest, textWidth(context, word, style));
+      widest = math.max(widest, textWidth(context, word, style, scaler));
     }
   }
   return widest;
@@ -63,7 +66,16 @@ TextScaler wordsFit(
   final widest = widestWord(context, text, style);
   if (widest <= width) return scaler;
   final size = DefaultTextStyle.of(context).style.merge(style).fontSize ?? 14;
-  return TextScaler.linear(scaler.scale(size) / size * width / widest * 0.98);
+  final now = scaler.scale(size) / size;
+  final asIfAllGrew = now * width / widest * 0.98;
+  // the letters grow with the text size, and the room a style puts between
+  // them does not ("Противоположное" in bodyLarge, half a pixel a letter):
+  // the word at half the size tells the two apart. Made smaller as if all
+  // of it grew, the word came out a little wider than its room, and broke
+  final half = widestWord(context, text, style, TextScaler.linear(now / 2));
+  final grows = (widest - half) / (now / 2);
+  final fit = grows > 0 ? (width * 0.98 - (widest - grows * now)) / grows : 0.0;
+  return TextScaler.linear(fit > 0 ? fit : asIfAllGrew);
 }
 
 /// A button's or a segment's name on one line, whole: too wide for its room,

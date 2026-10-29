@@ -174,8 +174,8 @@ class _BookScreenState extends State<BookScreen> {
         child: TextField(
           controller: _search,
           decoration: InputDecoration(
-            // a dense field's icons are 18 pixels whatever the text size
-            prefixIcon: const TextSizedIcon(Icons.search, size: 18),
+            prefixIcon: searchIcon(context),
+            prefixIconConstraints: searchIconBox,
             hintText: tr(lang, widget.docs ? 'search_docs' : 'search_book'),
             border: const OutlineInputBorder(),
             isDense: true,

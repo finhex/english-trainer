@@ -2,7 +2,8 @@
  "why": {
   "phrase": "a phrase, not a word: the vocabulary is single words. Nearly all came in with the second Cambridge export, which brought a legal dictionary's terms (law school, mens rea, voir dire, habeas corpus)",
   "acronym": "an organisation or jargon abbreviation (APB, GOP, PAC, CIA, FBI) or a second spelling of one kept (U.S. beside USA); the everyday ones stay - CD, ID, OK, TV, VIP, USA",
-  "jargon": "banking jargon from the same export"
+  "jargon": "banking jargon from the same export",
+  "abbreviation": "an abbreviation of a time of day, not a word to learn: a.m. (taken out at the user's word, 2026-10-29)"
  },
  "words": {
   "Founding Fathers": "phrase",
@@ -248,6 +249,7 @@
   "CIA": "acronym",
   "FBI": "acronym",
   "U.S.": "acronym",
-  "Eurocurrency": "jargon"
+  "Eurocurrency": "jargon",
+  "a.m.": "abbreviation"
  }
 }

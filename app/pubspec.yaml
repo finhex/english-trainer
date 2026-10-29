@@ -1,7 +1,7 @@
 name: english_trainer
 description: Offline English grammar & vocabulary trainer (Android, Windows, Linux).
 publish_to: "none"
-version: 0.2.8+12
+version: 0.2.9+13
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
@@ -58,6 +58,8 @@ flutter:
     - assets/word_full.json
     - assets/top3000.json
     - assets/pairings.json
+    - assets/related.json
+    - assets/frequency.json
     - assets/freedict_ru.json
     - assets/examples_ru.json
     - assets/definitions_ru.json

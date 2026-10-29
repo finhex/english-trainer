@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'app_theme.dart';
 import 'content_repository.dart';
 import 'docs/doc_reading.dart';
+import 'list_header.dart';
 import 'locale_store.dart';
 import 'main.dart' show EnglishTrainerApp;
 import 'polish_pack.dart';
@@ -84,6 +85,7 @@ class _AppLoaderState extends State<AppLoader> {
       final words = await WordsStore.load();
       await DocReading.instance.load();
       await TtsService.shared.load();
+      await ListHeader.instance.load();
       _set('rest', 1);
       final c = await content, v = await vocab;
       if (!mounted) return;

@@ -34,7 +34,9 @@ const _shipped = [
   (
     'WordNet 3.0',
     'Word senses and their examples: Princeton WordNet 3.0, read through '
-        'NLTK.',
+        'NLTK; and how often each meaning was met in text, which keeps a '
+        'word\'s rare meanings out of its related words: the SemCor counts '
+        'of Princeton WordNet 3.1, under the same licence.',
     'wordnet-3.0'
   ),
   (
@@ -60,17 +62,62 @@ const _shipped = [
 const _credits = [
   (
     'Open English WordNet',
-    'Word senses: Open English WordNet, 2025 edition '
+    'Word senses, and related words - of the same meaning, opposites, word '
+        'families, the same topic: Open English WordNet, 2025 edition '
         '(https://en-word.net/), under the Creative Commons Attribution 4.0 '
         'International licence (https://creativecommons.org/licenses/by/4.0/).'
   ),
   (
     'Wiktionary',
-    'Senses, examples, forms, etymologies and translations from the English '
+    'Senses, examples, forms, etymologies, translations and related words '
+        '(synonyms, antonyms, derived terms, topics) from the English '
         'and the Russian Wiktionary (https://www.wiktionary.org/), as '
         'extracted by kaikki.org (https://kaikki.org/): Creative Commons '
         'Attribution-ShareAlike (https://creativecommons.org/licenses/by-sa/4.0/) '
         'and the GNU Free Documentation License.'
+  ),
+  (
+    'MorphyNet',
+    'Word families: MorphyNet (Batsuren, Bella & Giunchiglia 2021, '
+        'https://github.com/kbatsuren/MorphyNet), Creative Commons '
+        'Attribution-ShareAlike 3.0 '
+        '(https://creativecommons.org/licenses/by-sa/3.0/).'
+  ),
+  (
+    'ConceptNet',
+    'What goes with a word: ConceptNet 5.7 (https://conceptnet.io/), '
+        'Creative Commons Attribution-ShareAlike 4.0 '
+        '(https://creativecommons.org/licenses/by-sa/4.0/). It includes data '
+        'from the Open Mind Common Sense contributors and from Wiktionary.'
+  ),
+  (
+    'Small World of Words',
+    'What goes with a word - what people say first when they hear it: the '
+        'Small World of Words English word association norms, SWOW-EN18 '
+        '(https://smallworldofwords.org/), by Simon De Deyne, Danielle J. '
+        'Navarro, Amy Perfors, Marc Brysbaert and Gert Storms: "The Small '
+        'World of Words English word association norms for over 12,000 cue '
+        'words", Behavior Research Methods 51 (2019), 987-1006. The data is '
+        'theirs, under the Creative Commons Attribution-NonCommercial-'
+        'NoDerivs 3.0 licence (https://creativecommons.org/licenses/by-nc-nd/3.0/), '
+        'and is used here, in a personal non-commercial app, with their '
+        'permission - this row was made with their help.'
+  ),
+  (
+    'Datamuse',
+    'What goes with a word (the adjectives said of a noun, the nouns an '
+        'adjective is said of, words met together) and votes for words of '
+        'the same meaning: the Datamuse API (https://www.datamuse.com/api/), '
+        'asked once for each word with Datamuse\'s permission. The results '
+        'are theirs, and these rows were made with their help.'
+  ),
+  (
+    'Bad-word list',
+    'Words kept out of other words\' related words: the List of Dirty, '
+        'Naughty, Obscene, and Otherwise Bad Words '
+        '(https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words), '
+        'Creative Commons Attribution 4.0 International '
+        '(https://creativecommons.org/licenses/by/4.0/).'
   ),
   (
     'WikiPron',

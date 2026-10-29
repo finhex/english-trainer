@@ -143,6 +143,21 @@ const Map<String, Map<String, String>> _s = {
   'filter_learn': {'en': 'To learn', 'ru': 'Учить'},
   'filter_known': {'en': 'Known', 'ru': 'Выучено'},
   'filter_all': {'en': 'All', 'ru': 'Все'},
+  'related_words': {'en': 'Related words', 'ru': 'Связанные слова'},
+  'rel_syn': {'en': 'Same meaning', 'ru': 'То же значение'},
+  'rel_opp': {'en': 'Opposite', 'ru': 'Противоположное'},
+  'rel_fam': {'en': 'Word family', 'ru': 'Однокоренные'},
+  'rel_topic': {'en': 'Same topic', 'ru': 'Та же тема'},
+  'rel_with': {'en': 'Goes with', 'ru': 'Сочетается с'},
+  'sort_best': {'en': 'Best match', 'ru': 'Лучшие сначала'},
+  'sort_az': {'en': 'A–Z', 'ru': 'А–Я (A–Z)'},
+  'sort_za': {'en': 'Z–A', 'ru': 'Я–А (Z–A)'},
+  'sort_common': {'en': 'Common first', 'ru': 'Частые сначала'},
+  'sort_level': {'en': 'Easy first', 'ru': 'Лёгкие сначала'},
+  'sort_recent': {'en': 'Recently learned', 'ru': 'Недавно выученные'},
+  'all_pos': {'en': 'Part of speech', 'ru': 'Часть речи'},
+  'all_levels': {'en': 'Level', 'ru': 'Уровень'},
+  'any': {'en': 'Any', 'ru': 'Любая'},
   'words_lc': {'en': 'words', 'ru': 'слов'},
   'irregular_verb': {'en': 'Irregular verb', 'ru': 'Неправильный глагол'},
   'nav_book': {'en': 'Book', 'ru': 'Книга'},
@@ -203,6 +218,14 @@ const Map<String, Map<String, String>> _s = {
   'listen_in_menu_sub': {
     'en': 'Selected text can be read aloud',
     'ru': 'Выделенный текст можно прослушать'
+  },
+  'list_header_stays': {
+    'en': 'Search and filters stay on top',
+    'ru': 'Поиск и фильтры закреплены сверху'
+  },
+  'list_header_stays_sub': {
+    'en': 'In word lists. Off: they scroll away with the list',
+    'ru': 'В списках слов. Выключено: прокручиваются вместе со списком'
   },
   'next_word': {'en': 'Next word', 'ru': 'Следующее'},
   'mark_known': {'en': 'Mark as known', 'ru': 'Отметить выученным'},

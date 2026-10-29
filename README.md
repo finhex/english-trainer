@@ -56,16 +56,24 @@ Russian**, listed and searched like the book's chapters. Each is drawn as its
 page looks - diagrams, timelines, tables and cards, light and dark - or as
 plain text in the book's reader, at any size.
 
-### 🔤 Vocabulary: 18,455 words
-CEFR-levelled: A1 1,504 · A2 2,150 · B1 3,163 · B2 4,459 · C1 4,640 · C2 2,539.
+### 🔤 Vocabulary: 18,390 words
+CEFR-levelled: A1 1,501 · A2 2,357 · B1 3,162 · B2 4,448 · C1 4,629 · C2 2,293.
 
 Browse by level or the *Essential words* list, search, hide the words you
-know, or page through **random words**. Each word page has:
+know, sort (A–Z, Z–A, common first, easy first), show one part of speech or
+one level, or page through **random words**. The search and filters stay at
+the top of the list; turned off in Settings, they are the top of its page,
+scrolled away with it. Each word page has:
 
 - **Russian translation** for every word, and **Polish** for 11,921 of them
 - **IPA**, British and American, for 17,540 words, and **pronunciation** by
   text-to-speech
 - word forms, irregular verbs, etymology, synonyms and common pairings
+- **related words**, a row of each kind with how many: *Same meaning*,
+  *Opposite*, *Word family*, *Same topic*, *Goes with*. A row opens its
+  words to scroll, search, sort and filter the same way, and a word there
+  opens its own page, with its own rows; Back goes to the word it started
+  from
 - **six dictionaries**, all available on every page:
 
 | Dictionary | Words | What it gives |
@@ -219,6 +227,8 @@ without `--write`.
 | `audit_forms.py` | *report*. Word forms checked against Cambridge and diki |
 | `fix_freedict.py`, `fix_russian_words.py` | *report*. Mend FreeDict entries and Russian word lists |
 | `gen_ipa.py` | British and American IPA from WikiPron, stressed with the CMU Pronouncing Dictionary |
+| `build_related.py` | `assets/related.json`, each word's related words, and `assets/frequency.json` (the words, most common first). Votes from Open English WordNet, Wiktionary (meanings' synonyms, antonyms, derived terms, topic categories), the four dictionaries, MorphyNet, ConceptNet, CEFR-J's topics, the Small World of Words association norms (what people say first for a word - used with the project's permission) and the Datamuse API's harvest (adjective-noun pairs, words met together - with Datamuse's permission); forms folded into their words, look-alikes kept out of families, one dictionary's say-so not enough, a word's own rare meanings kept out of its own rows ("heel": cad) - and those of a part of speech it is seldom, by the frequency list's counts ("heel", to list), or a meaning never met in SemCor's tagged text ("bear", to nurse), a symbol or a letter written like a word kept from it ("A", the ampere, from "a"), grammar words without topics, and topics only from a word's own meanings and close groups, not from a field's or a subject's hundreds. people's associations kept from insults, stereotypes and bad words (LDNOOBW's list). Needs the OEWN JSON, the kaikki dumps, MorphyNet, ConceptNet, SWOW-EN18, the Datamuse harvest, WordNet 3.1's index.sense and the LDNOOBW list under `~/tools/dicts/`; runs in about 2 minutes and under 4 GB |
+| `harvest_datamuse.py` | Asks the Datamuse API once for each word's adjective-noun pairs, words met in the same text and "means like" (about 54,000 requests, at most 10 a second, under the 100,000 a day it allows without a key), into `~/tools/dicts/datamuse/datamuse.jsonl` for `build_related.py`; resumes where it stopped |
 | `ru/translate_deepl.py`, `ru/translate_words.py` | Russian for definitions, examples and words with DeepL; `translate_words.py --hand` applies only its hand-written table without calling DeepL |
 
 Python needs `vocab_pipeline/.venv` (NLTK, Morfeusz2). The raw exports

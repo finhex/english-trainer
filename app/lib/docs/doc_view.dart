@@ -427,7 +427,7 @@ class DocRenderer {
     // a card that scrolls sideways with a table wider than the room: the
     // table moves inside the card, and its scrollbar is under the card, as
     // under the book's tables
-    final wide = _scrolledTable(n, s);
+    final wide = _scrolledTable(n, s, inh);
     if (wide > 0) {
       final frame = (len(s['padding-left']) ?? 0) +
           (len(s['padding-right']) ?? 0) +
@@ -446,7 +446,12 @@ class DocRenderer {
 
   /// How wide the table is that a sideways-scrolling box (overflow-x: auto)
   /// holds and nothing else - its min-width; 0 for any other box.
-  double _scrolledTable(DocNode n, DocStyle s) {
+  ///
+  /// As wide as the table needs, not only its min-width: a table whose
+  /// columns' longest words came to more was wider than the card's scrolling
+  /// area, and had a scrollbar of its own inside the card - two scrollbars,
+  /// one a bar the width of the card that hardly moved.
+  double _scrolledTable(DocNode n, DocStyle s, DocStyle inh) {
     if (s['overflow-x'] != 'auto' && s['overflow-x'] != 'scroll') return 0;
     var w = 0.0;
     for (final k in n.kids) {
@@ -456,7 +461,15 @@ class DocRenderer {
       }
       final ks = _styleOf(k.widths);
       if (ks['display'] != 'table') return 0;
-      w = math.max(w, len(ks['min-width']) ?? 0);
+      final edges = [
+        'margin-left',
+        'margin-right',
+        'padding-left',
+        'padding-right',
+        'border-left-width',
+        'border-right-width'
+      ].fold(0.0, (a, e) => a + (len(ks[e]) ?? 0));
+      w = math.max(w, _tableLeast(k, ks, _inherit(inh, ks)) + edges);
     }
     return w;
   }
@@ -1047,7 +1060,10 @@ class DocRenderer {
   /// display:table - rows of cells; the columns shared by their content (as
   /// a browser roughly does) or by their stated width. Wider than the room,
   /// it keeps its width and scrolls sideways - the page's overflow-x:auto.
-  Widget _table(DocNode n, DocStyle s, DocStyle inh, Color behind) {
+  /// A table's rows and its columns' widths as a browser measures them:
+  /// each column's narrowest (its longest word) and widest (its cells
+  /// unwrapped), and the widths its cells are given.
+  _TableSizes _tableSizes(DocNode n, DocStyle inh) {
     final rows = <DocNode>[];
     void collect(DocNode x) {
       for (final k in x.kids) {
@@ -1070,7 +1086,6 @@ class DocRenderer {
         ]
     ];
     final ncol = cells.fold(0, (m, r) => math.max(m, r.length));
-    if (ncol == 0) return const SizedBox.shrink();
     // the width a page gives a column's cell: pixels, or a share of the
     // table's
     final stated = <int, double>{}, share = <int, double>{};
@@ -1171,6 +1186,33 @@ class DocRenderer {
       }
     }
 
+    return (
+      rows: rows,
+      cells: cells,
+      ncol: ncol,
+      stated: stated,
+      share: share,
+      mins: mins,
+      maxes: maxes
+    );
+  }
+
+  /// The least a table can be without breaking a word: its min-width, or
+  /// its columns' narrowest, if more.
+  double _tableLeast(DocNode n, DocStyle s, DocStyle inh) {
+    final t = _tableSizes(n, inh);
+    var least = 0.0;
+    for (var i = 0; i < t.ncol; i++) {
+      least += math.max(t.stated[i] ?? 0, t.mins[i]);
+    }
+    return math.max(len(s['min-width']) ?? 0, least);
+  }
+
+  Widget _table(DocNode n, DocStyle s, DocStyle inh, Color behind) {
+    final t = _tableSizes(n, inh);
+    final rows = t.rows, cells = t.cells, ncol = t.ncol;
+    final stated = t.stated, share = t.share, mins = t.mins, maxes = t.maxes;
+    if (ncol == 0) return const SizedBox.shrink();
     // the table's width shared out as a browser does (CSS automatic table
     // layout): a column the page gives a width keeps it, and the others get
     // their widest and what is left over in proportion to it - or, short of
@@ -1291,6 +1333,17 @@ class DocRenderer {
     });
   }
 }
+
+/// A table's measure ([_DocViewState._tableSizes]).
+typedef _TableSizes = ({
+  List<DocNode> rows,
+  List<List<DocNode>> cells,
+  int ncol,
+  Map<int, double> stated,
+  Map<int, double> share,
+  List<double> mins,
+  List<double> maxes
+});
 
 /// At least [min] wide, but never wider than the room (CSS's min(100%, x)).
 class _MinWidth extends StatelessWidget {

@@ -131,6 +131,19 @@ class TextSizedIcon extends StatelessWidget {
       Icon(icon, size: atTextSize(context, size), color: color);
 }
 
+/// A search field's magnifier: as large as the field's text, with room
+/// either side of it as large. A dense field gives its icon a 48-pixel box
+/// whatever the icon's size, so at 200% the icon filled the box, against
+/// the field's edge, and at 400% it ran over it.
+Widget searchIcon(BuildContext context) => Padding(
+      padding: EdgeInsetsDirectional.only(
+          start: atTextSize(context, 10), end: atTextSize(context, 6)),
+      child: const TextSizedIcon(Icons.search, size: 18),
+    );
+
+/// The box a search field gives [searchIcon]: its own size.
+const searchIconBox = BoxConstraints();
+
 /// [base] with its icons at the text size [text] and its title bar at the
 /// bars' size [bars]: at 200% a 24-pixel icon sat beside text twice its
 /// size, and the title bar was the height its title had outgrown.

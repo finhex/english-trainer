@@ -187,9 +187,13 @@ void main() {
         await tester.tap(shown('A1'));
         await tester.pumpAndSettle();
         // the first word of the list - past the To learn / Known / All
-        // filters and the row's number
+        // filters, the sort and filter chips, and the row's number
         final word = find
-            .descendant(of: find.byType(InkWell), matching: find.byType(Text))
+            .descendant(
+                of: find.descendant(
+                    of: find.byKey(const ValueKey('word-list')),
+                    matching: find.byType(InkWell)),
+                matching: find.byType(Text))
             .hitTestable()
             .evaluate()
             .map((e) => find.byWidget(e.widget))
