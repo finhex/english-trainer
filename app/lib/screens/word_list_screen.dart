@@ -325,6 +325,11 @@ class _WordListScreenState extends State<WordListScreen> {
     // one while scrolling and jumping deep into 16k words stays smooth;
     // tall enough for the word and its line at any text size
     final rowHeight = max(62.0, 42 * MediaQuery.textScalerOf(context).scale(1));
+    // a row's number as wide as the list's last one, at the text size: a
+    // box for three figures had "18390" at 150% run into its word
+    const numberStyle = TextStyle(fontSize: 12);
+    final numberWidth =
+        max(42.0, textWidth(context, '${words.length}', numberStyle) + 2);
     Widget row(BuildContext context, int i) {
       final w = words[i];
       final isKnown = store.isKnown(w.word);
@@ -362,13 +367,13 @@ class _WordListScreenState extends State<WordListScreen> {
           child: Row(
             children: [
               SizedBox(
-                width: 42,
+                width: numberWidth,
                 child: Text('${i + 1}',
                     maxLines: 1,
                     softWrap: false,
                     overflow: TextOverflow.visible,
                     textAlign: TextAlign.right,
-                    style: TextStyle(color: hint, fontSize: 12)),
+                    style: numberStyle.copyWith(color: hint)),
               ),
               const SizedBox(width: 12),
               Expanded(

@@ -344,9 +344,13 @@ def build_forms(vocab, word_full, irregular, kaikki_path, oewn_entries):
                 continue
             for fm in d.get('forms', []) or []:
                 tags = set(fm.get('tags', []))
+                # (a suppletive one is another word, standing in for a
+                # form: "able", for "can" - being able - had kept the two
+                # apart in every row, the most said of all for "able")
                 if tags & keep and not tags & {'alternative', 'obsolete',
                                                'archaic', 'dialectal',
-                                               'rare', 'nonstandard'}:
+                                               'rare', 'nonstandard',
+                                               'suppletive'}:
                     add(fm.get('form', ''), w)
     for lemma, poses in oewn_entries.items():
         if lemma not in vocab:
@@ -365,6 +369,17 @@ POS_NAME = {'n': 'noun', 'v': 'verb', 'a': 'adjective', 's': 'adjective',
 # WordNet's words as it writes them: "a" and "A", "march" and "March"
 WN_WORDS: set = set()
 
+# Datamuse's "means like" for each word, lowercase - a thin Same meaning's
+# filling is to be among them, and a one-sided synonym of a word that seldom
+# is a part of speech it has may be (read in datamuse_links())
+MEANS_LIKE: dict = {}
+
+
+def means_like(a, b) -> bool:
+    """Whether Datamuse's "means like" has either word for the other."""
+    return b.lower() in MEANS_LIKE.get(a, ()) or \
+        a.lower() in MEANS_LIKE.get(b, ())
+
 # how often each WordNet meaning was met in SemCor's tagged text, by sense
 # key - WordNet 3.1's index.sense (read in build())
 SENSE_TAGS: dict = {}
@@ -377,6 +392,12 @@ SENSE_TAGS: dict = {}
 # "glad", a gladiolus) - not "book", to book, of 4.7 million
 MAIN_POS: dict = {}
 RARE_POS: dict = {}
+# each part of speech's share of a word's uses, by the same counts
+POS_SHARE: dict = {}
+# the parts of speech of a word SemCor never met it in, where it met it
+# twenty times or more as another, and not its main ones: no topics of
+# their own (build())
+UNMET: dict = {}
 TAG_POS = {'NN': 'noun', 'NNS': 'noun', 'VB': 'verb', 'VBD': 'verb',
            'VBG': 'verb', 'VBN': 'verb', 'VBP': 'verb', 'VBZ': 'verb',
            'MD': 'verb', 'JJ': 'adjective', 'JJR': 'adjective',
@@ -420,6 +441,7 @@ def pos_use(vocab, freq_path):
         total = sum(c[p] for p in own) if c else 0
         if total < 200_000:
             continue  # too seldom met to tell
+        POS_SHARE[w] = {p: c[p] / total for p in own}
         MAIN_POS[w] = {p for p in own if c[p] >= 0.2 * total} or {own[0]}
         RARE_POS[w] = {p for p in own if p in OPEN_POS and
                        c[p] < 0.03 * total and c[p] < 3_000_000}
@@ -628,7 +650,8 @@ def wordnet_links(links, vocab, wn, freq_rank):
                 for d in s.get(k, []):
                     links.add('fam', w, cv(wn.sense_lemma.get(d)), 'wn',
                               2 * sw)
-            if i > 1 or pos in 'asr' or rare:
+            if i > 1 or pos in 'asr' or rare or \
+                    POS_NAME.get(pos) in UNMET.get(w, ()):
                 continue  # an adjective has no kinds; its subjects were noise
             if not main:
                 sw *= 0.5  # "quick", the flesh under a nail: not its topic
@@ -763,6 +786,14 @@ FIELDS = re.compile(
     r"Baseball|Card games|Chess|Gambling|Firearms|Hunting|Fishing|Journalism|"
     r"Advertising|Marketing|Management|Education|Science|Sciences|Technology|"
     r"Cryptography|Video games|People|Collectives)$")
+# and groups of no subject: a number's - every word with the idea of one in
+# it ("first", "only": united, unilateral, autocracy, monochrome, loner) -
+# a sex's ("king": fisherman, Frenchman, widower; stud, colt), a story's
+# types ("professor": idiot, housewife, magician)
+NO_SUBJECT = re.compile(
+    r"^(Zero|One|Two|Three|Four|Five|Six|Seven|Eight|Nine|Ten|Eleven|Twelve|"
+    r"Twenty|Hundred|Thousand|Male people|Female people|Male animals|"
+    r"Female animals|Stock characters)$")
 
 
 def wikt_topic_links(links, vocab, cache_path, freq_rank):
@@ -776,12 +807,37 @@ def wikt_topic_links(links, vocab, cache_path, freq_rank):
                 continue  # a word taken out since the cache was made
             own = vocab.entries[w].get('pos') or []
             if int(i) > 0 or (own and pos_map.get(pos) not in own) or \
-                    FIELDS.match(name) or is_rare(w, pos_map.get(pos)):
+                    FIELDS.match(name) or NO_SUBJECT.match(name) or \
+                    is_rare(w, pos_map.get(pos)) or \
+                    pos_map.get(pos) in UNMET.get(w, ()):
                 continue
             members[name].add(w)
+
+    def linked(a, b):
+        ia, ib = links.id.get(links.fold(a)), links.id.get(links.fold(b))
+        if ia is None or ib is None:
+            return False
+        return any(ia * links.n + ib in links.v[r] or
+                   ib * links.n + ia in links.v[r] for r in ROWS)
     for name, ws in members.items():
         n = len(ws)
         weight = 1.6 if n <= 60 else 0.4
+        if weight > 1:
+            # a group's own words: a common one the other sources link to a
+            # tenth of its others at least - "fig", of Fruits: melon, plum -
+            # not a word in it for a meaning aside, given all of them
+            # ("complain", in Sounds: boom, crash; "last", a shoemaker's, in
+            # Tools: saw, drill; "late", the dead, in Death; "watch" in
+            # Sleep); a rarer one, which they say less of, to one ("lope",
+            # of Gaits: trot - not "panther", of Mythological creatures)
+            def need(a):
+                return max(2, 0.1 * (n - 1)) \
+                    if freq_rank.get(a, 10**9) < 10000 else 1
+            own = {a for a in ws
+                   if sum(linked(a, b) for b in ws if b != a) >= need(a)}
+            if CATS_LOG is not None:
+                CATS_LOG.extend((name, n, a) for a in sorted(ws - own))
+            ws = own
         common = sorted(ws, key=lambda x: freq_rank.get(x, 10**9))[:60]
         for a in ws:
             for b in common:
@@ -825,6 +881,8 @@ def kaikki_links(links, vocab, path):
             main = is_main(w, pos_map.get(d.get('pos')), own)
             rare = is_rare(w, pos_map.get(d.get('pos')))
             pw = 1.0 if main else 0.7
+            # (no topics of a part of speech SemCor never met it in)
+            topics = pos_map.get(d.get('pos')) not in UNMET.get(w, ())
             kept = [s for s in d.get('senses', [])
                     if not set(s.get('tags', []) or []) & BAD_TAGS]
             start = before[(w, d.get('pos'))]
@@ -843,6 +901,8 @@ def kaikki_links(links, vocab, path):
                                   (0.7 if many else 2) * sw)
                         if i == 0 and main and not many:
                             links.add(row, w, c, 'first', 0)
+                if not topics:
+                    continue
                 for c, _ in words(s.get('coordinate_terms')):
                     links.add('topic', w, c, 'wikt', 1.5 * sw)
                 for c, _ in words(s.get('hypernyms')):
@@ -860,6 +920,8 @@ def kaikki_links(links, vocab, path):
             for c, _ in words(d.get('related')):
                 # "related terms" are any of a word's history: doctrine
                 links.add('fam', w, c, 'wikt2', 1.0 * pw)
+            if not topics:
+                continue
             for k in ('hypernyms', 'coordinate_terms'):
                 for c, _ in words(d.get(k)):
                     links.add('topic', w, c, 'wikt', 1.2 * pw)
@@ -1153,8 +1215,18 @@ def datamuse_links(links, vocab, path):
     their own; and the words met with it in the same text - a vote. Not a
     word given for hundreds of others - "little", "old", "big" for any
     noun, "manner", "way" for any adjective, "you" met with anything - and
-    not its "means like": as often a cousin as a synonym (bull: calf)."""
+    not its "means like": as often a cousin as a synonym (bull: calf).
+    The adjectives of a word mostly a noun, the nouns of one mostly an
+    adjective, and each an adjective or a noun: Google Books' "able bind",
+    "able harness", "able hereafter" were "able to bind" with its "to"
+    lost, and gave "able" bind, harness, hereafter, fake."""
     common = {'rel_jjb': 300, 'rel_jja': 200, 'rel_trg': 150}
+    pair_pos = {'rel_jjb': ('noun', 'adjective'),
+                'rel_jja': ('adjective', 'noun')}
+
+    def mainly(x, p):
+        return p in (MAIN_POS.get(x) or
+                     set((vocab.entries[x].get('pos') or [])[:1]))
     given = collections.defaultdict(collections.Counter)
     with open(path, encoding='utf-8') as f:
         for line in f:
@@ -1167,7 +1239,11 @@ def datamuse_links(links, vocab, path):
             d = json.loads(line)
             rel = d['rel']
             w = vocab.canon(d['word'])
+            if w and rel == 'ml':
+                MEANS_LIKE[w] = {x.get('word', '').lower() for x in d['found']}
             if not w or rel not in common:
+                continue
+            if rel in pair_pos and not mainly(w, pair_pos[rel][0]):
                 continue
             for place, x in enumerate(d['found']):
                 t = x.get('word', '')
@@ -1175,6 +1251,9 @@ def datamuse_links(links, vocab, path):
                     continue
                 c = vocab.canon(t)
                 if not c or written_alike(t, c):
+                    continue
+                if rel in pair_pos and pair_pos[rel][1] not in (
+                        vocab.entries[c].get('pos') or []):
                     continue
                 if rel in ('rel_jja', 'rel_jjb'):
                     links.add('with', w, c, 'datamuse',
@@ -1210,9 +1289,15 @@ WHY = [set(p.split()) for p in os.environ.get('WHY', '').split(',') if p.strip()
 # REJECTED=out.json REJECTED_FOR="gloat anticipated"
 REJECTED = {} if os.environ.get('REJECTED') else None
 REJECTED_FOR = set(os.environ.get('REJECTED_FOR', '').split())
+# a Wiktionary group's words left out of it: CATS=out.tsv
+CATS_LOG = [] if os.environ.get('CATS') else None
+# where each kept topic came from, its own side's: TOPIC_WHY=out.tsv
+TOPIC_LOG = {} if os.environ.get('TOPIC_WHY') else None
 # where a thin row's filling came from: SPARE=out.tsv
 SPARE_LOG = {} if os.environ.get('SPARE') else None
 SPARE_USED: list = []
+# and the fillings Datamuse's "means like" refused: out.tsv.unmeant
+SPARE_UNMEANT: list = []
 STRONG = {'syn': {'wn', 'wikt'}, 'opp': {'wn', 'wikt'},
           'fam': {'wn', 'cambridge', 'morphynet', 'wikt'}}
 
@@ -1314,6 +1399,28 @@ def build(args):
     print('WordNet...', file=sys.stderr)
     wn = WordNet(args.oewn)
     WN_WORDS.update(wn.entries)
+    # a part of speech SemCor never met a word in, where it met it twenty
+    # times or more as another, and not a main one: no topics of its own -
+    # "go", a noun (a turn of duty: watch, trick) and an adjective ("all
+    # systems go": spaceship), "see", a bishop's (pope, parish), "like", a
+    # kind (genus, genre). Under 3% of its uses by the counts, it is one the
+    # word seldom is ("take", the money taken: proceeds, payoff) - the 3
+    # million uses that keep "book", to book, had kept it - but not "only",
+    # an adjective in 15% of them ("the only one": sole, single), nor
+    # "content", satisfied, in 12%
+    for w in vocab.order:
+        met, has = collections.Counter(), set()
+        for pos, i, s in wn.senses(w):
+            has.add(POS_NAME.get(pos))
+            met[POS_NAME.get(pos)] += SENSE_TAGS.get(s['id']) or 0
+        if sum(met.values()) < 20:
+            continue
+        own = vocab.entries[w].get('pos') or []
+        for p in has:
+            if p in own and met[p] == 0 and not is_main(w, p, own):
+                UNMET.setdefault(w, set()).add(p)
+                if POS_SHARE.get(w, {}).get(p, 1.0) < 0.03:
+                    RARE_POS.setdefault(w, set()).add(p)
     form_of = build_forms(vocab, word_full, irregular, args.kaikki, wn.entries)
     links = Links(vocab, lambda c: fold(c, form_of, wn, vocab))
     swow_cues = set()
@@ -1378,7 +1485,29 @@ def build(args):
     # a word's synonyms of its own rare meanings only - kept out of its Goes
     # with too, where people's associations brought them
     rare_pairs = set()
+
+    def main_of(x):
+        return MAIN_POS.get(x) or set((vocab.entries[x].get('pos') or [])[:1])
+
+    def by_seldom_pos(x, y, theirs):
+        """Whether a word that seldom is a part of speech it has - "dog", a
+        verb - is to take another's word for a synonym it has none of its
+        own for: only on two sources' word ("slope", for "hill": Wiktionary
+        and Yandex) - one alone was mostly of the seldom part ("harass") or
+        of no meaning in particular ("thingy", for "machine", "gun") - or on
+        one's, where the two share a main part of speech and Datamuse's
+        "means like" has them ("take", seldom a noun: tolerate, endure)."""
+        if not RARE_POS.get(x):
+            return False
+        votes = said(theirs) - {'wthes'}
+        if len({ONE_SOURCE.get(v, v) for v in votes}) >= 2:
+            return False
+        return not (main_of(x) & main_of(y) and means_like(x, y))
     n = links.n
+    for x in sorted({x for p in WHY for x in p}):
+        if x in vocab.entries:
+            print(f'why {x}: main {sorted(MAIN_POS.get(x) or [])} rare '
+                  f'{sorted(RARE_POS.get(x) or [])}', file=sys.stderr)
     for row in ROWS:
         v = links.v[row]
         for key in list(v):
@@ -1433,9 +1562,9 @@ def build(args):
                 if rare_only(m2):
                     rare_pairs.add((b, a))
                 to_a = to_a and not rare_only(m1) and not (
-                    RARE_POS.get(wa) and not said(m1) - {'wthes'})
+                    not said(m1) - {'wthes'} and by_seldom_pos(wa, wb, m2))
                 to_b = to_b and not rare_only(m2) and not (
-                    RARE_POS.get(wb) and not said(m2) - {'wthes'})
+                    not said(m2) - {'wthes'} and by_seldom_pos(wb, wa, m1))
             elif row == 'opp' and to_a:
                 # an opposite both ways: each word's own entries having it,
                 # in whatever meaning ("demand" - "supply", a second noun's),
@@ -1474,10 +1603,21 @@ def build(args):
                            BIT['dmtrg'] | BIT['dmml'])
             rank = (2.0 * bin(mask & ~weak & ~BIT['first']).count('1') +
                     0.5 * bin(weak).count('1') + score)
+            rank_a = rank_b = rank
+            if row == 'with':
+                # a word's own first: what people said for it and its own
+                # pairs, before what it was said for or paired with in the
+                # other's ("able": will, before "harness" - whose adjectives
+                # had "able", Google Books' "able to harness" without "to")
+                rank_a = rank - score + s1 + 0.25 * s2
+                rank_b = rank - score + s2 + 0.25 * s1
             if to_a:
-                rows[wa][row][wb] = rank + (3.0 if m1 & BIT['first'] else 0)
+                rows[wa][row][wb] = rank_a + (3.0 if m1 & BIT['first'] else 0)
             if to_b:
-                rows[wb][row][wa] = rank + (3.0 if m2 & BIT['first'] else 0)
+                rows[wb][row][wa] = rank_b + (3.0 if m2 & BIT['first'] else 0)
+            if TOPIC_LOG is not None and row == 'topic':
+                TOPIC_LOG[(wa, wb)] = sorted(said(m1))
+                TOPIC_LOG[(wb, wa)] = sorted(said(m2))
         links.v[row] = None
 
     # each row's words, and the pairs the forms rule takes out - both ways,
@@ -1505,6 +1645,14 @@ def build(args):
                  w.lower() not in forms_of_head[b] and
                  not family_alike(w, b, LOWER, True)),
                 key=lambda x: (-x[1], freq_rank.get(x[0], 10**9)))
+            if SPARE_LOG is not None:
+                SPARE_UNMEANT.extend(
+                    (w, b) for b, _ in fill[:THIN - len(r['syn'])]
+                    if MEANS_LIKE and not means_like(w, b))
+            # and Datamuse's "means like" too: Yandex's both ways were "heel"
+            # - toe, stud, scum
+            fill = [(b, sc) for b, sc in fill
+                    if not MEANS_LIKE or means_like(w, b)]
             for b, sc in fill[:THIN - len(r['syn'])]:
                 r['syn'][b] = sc / 100
                 if SPARE_LOG is not None:
@@ -1569,6 +1717,18 @@ def build(args):
     if SPARE_LOG is not None:
         with open(os.environ['SPARE'], 'w', encoding='utf-8') as f:
             f.writelines(f'{a}\t{b}\t{s}\n' for a, b, s in SPARE_USED)
+        with open(os.environ['SPARE'] + '.unmeant', 'w',
+                  encoding='utf-8') as f:
+            f.writelines(f'{a}\t{b}\n' for a, b in SPARE_UNMEANT)
+    if CATS_LOG is not None:
+        with open(os.environ['CATS'], 'w', encoding='utf-8') as f:
+            f.writelines(f'{a}\t{b}\t{c}\n' for a, b, c in CATS_LOG)
+    if TOPIC_LOG is not None:
+        with open(os.environ['TOPIC_WHY'], 'w', encoding='utf-8') as f:
+            for w, entry in out.items():
+                for b in entry.get('topic', []):
+                    why = '+'.join(TOPIC_LOG.get((w, b), []))
+                    f.write(f'{w}\t{b}\t{why}\n')
 
 
 SAMPLES = """happy begin fast apple run big house dog coffee rain teacher eat

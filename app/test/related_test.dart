@@ -101,8 +101,7 @@ void main() {
     // a word's rare meanings kept out of its own rows: "heel", a cad;
     // "hold", appreciation, custody, to deem - the other word, whose first
     // meaning it may be, keeps it
-    expect(
-        of('heel', 'syn'),
+    expect(of('heel', 'syn'),
         isNot(anyOf(contains('cad'), contains('hound'), contains('dog'))));
     expect(
         of('hold', 'syn'),
@@ -130,8 +129,8 @@ void main() {
     // and its verb's "list" no synonym of it; "dog" no "chase", "harass" -
     // but "book" is to book, "reserve"
     expect(of('heel', 'syn'), isNot(contains('list')));
-    expect(of('dog', 'syn'),
-        isNot(anyOf(contains('chase'), contains('harass'))));
+    expect(
+        of('dog', 'syn'), isNot(anyOf(contains('chase'), contains('harass'))));
     expect(of('dog', 'syn'), contains('canine'));
     expect(of('book', 'syn'), contains('reserve'));
     // a form that is a word of its own counted for itself, and a numeral
@@ -144,6 +143,13 @@ void main() {
     // what people say first for a word (Small World of Words): coffee - a
     // cup, a mug
     expect(of('coffee', 'with'), containsAll(['cup', 'mug']));
+    // "can", the most said for "able": Wiktionary's "able", a form of "can"
+    // standing in for one (being able), had kept the two apart; and its own
+    // before what it was said for in another's - Google Books' "able to
+    // harness" without "to"
+    expect(of('able', 'with'), containsAll(['can', 'will']));
+    expect(of('can', 'with'), contains('able'));
+    expect(of('able', 'with'), isNot(contains('harness')));
     // and not what their associations carried: a bad word, in another
     // word's row; an insult or a stereotype; a word that only sounds the
     // same; what was said for another word ("cad": heel)
@@ -155,16 +161,65 @@ void main() {
       }
     }
     expect(of('people', 'with'), isNot(contains('stupid')));
-    expect(of('blonde', 'with'),
-        isNot(anyOf(contains('dumb'), contains('joke'))));
-    expect(of('black', 'with'),
-        isNot(anyOf(contains('slave'), contains('rap'))));
-    expect(of('heel', 'with'),
-        isNot(anyOf(contains('heal'), contains('cad'))));
+    expect(
+        of('blonde', 'with'), isNot(anyOf(contains('dumb'), contains('joke'))));
+    expect(
+        of('black', 'with'), isNot(anyOf(contains('slave'), contains('rap'))));
+    expect(of('heel', 'with'), isNot(anyOf(contains('heal'), contains('cad'))));
     // a meaning never met in text (SemCor) is a rare one: "bear" no
     // "nurse" - but an opposite keeps its own: "first" - "second"
     expect(of('bear', 'syn'), isNot(contains('nurse')));
     expect(of('first', 'opp'), contains('second'));
+    // no topics of a part of speech SemCor never met a word in, nor its
+    // main: "go", a noun and an adjective (a turn of duty, "all systems
+    // go"); "see", a bishop's; "like", a kind
+    expect(
+        of('go', 'topic'),
+        isNot(anyOf(contains('interstellar'), contains('spaceship'),
+            contains('trick'), contains('watch'))));
+    expect(of('see', 'topic'),
+        isNot(anyOf(contains('pope'), contains('parish'), contains('bishop'))));
+    expect(of('like', 'topic'),
+        isNot(anyOf(contains('genus'), contains('genre'))));
+    // - and a seldom part of speech only under 3% of a word's uses: "take",
+    // the money taken, but not "only", "the only one", nor "content",
+    // satisfied, which SemCor never met either
+    expect(of('take', 'syn'),
+        isNot(anyOf(contains('proceeds'), contains('payoff'))));
+    expect(of('take', 'syn'), containsAll(['tolerate', 'endure']));
+    expect(of('only', 'syn'), contains('single'));
+    expect(of('content', 'syn'), contains('satisfied'));
+    expect(of('daily', 'syn'), contains('everyday'));
+    // a thin row's filling is Datamuse's "means like" too
+    expect(of('heel', 'syn'),
+        isNot(anyOf(contains('toe'), contains('stud'), contains('scum'))));
+    expect(of('thinker', 'syn'), contains('philosopher'));
+    // Wiktionary's groups: not a number's, a sex's, a story's types, nor a
+    // word's in them for a meaning aside - but a group's own words
+    for (final w in ['first', 'only']) {
+      expect(
+          of(w, 'topic'),
+          isNot(anyOf(contains('autocracy'), contains('monochrome'),
+              contains('loner'))),
+          reason: w);
+    }
+    expect(of('king', 'topic'),
+        isNot(anyOf(contains('fisherman'), contains('colt'))));
+    expect(of('professor', 'topic'),
+        isNot(anyOf(contains('idiot'), contains('magician'))));
+    expect(of('complain', 'topic'),
+        isNot(anyOf(contains('boom'), contains('crash'))));
+    expect(of('late', 'topic'),
+        isNot(anyOf(contains('kill'), contains('remains'))));
+    expect(
+        of('last', 'topic'), isNot(anyOf(contains('saw'), contains('drill'))));
+    expect(of('long', 'topic'),
+        isNot(anyOf(contains('golf'), contains('referee'))));
+    expect(of('watch', 'topic'),
+        isNot(anyOf(contains('asleep'), contains('bedroom'))));
+    expect(of('watch', 'topic'), contains('clock'));
+    expect(of('fig', 'topic'), containsAll(['melon', 'plum']));
+    expect(of('red', 'topic'), contains('coral'));
     // rude words, whatever meaning brought them
     for (final rows in related.values) {
       for (final ws in rows.values) {

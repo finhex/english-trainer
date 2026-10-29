@@ -46,6 +46,7 @@ void main() {
         final b = {
           ...brokenWords(tester),
           ...brokenMarks(tester),
+          ...overflowingTexts(tester),
           ...cutTitles(tester),
         };
         if (b.isNotEmpty) (broken[screen] ??= {}).addAll(b);

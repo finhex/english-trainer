@@ -186,8 +186,7 @@ Future<void> everyScreen(WidgetTester tester,
   await check('a word');
   // (further down the page, out of view on a phone on its side: scrolled to)
   for (final tab in ['Cambridge', 'Diki', 'WooordHunt', 'YaDictionary']) {
-    if (await open(
-        find.widgetWithText(ChoiceChip, tab, skipOffstage: false))) {
+    if (await open(find.widgetWithText(ChoiceChip, tab, skipOffstage: false))) {
       await check('a word: $tab');
     }
   }
@@ -432,6 +431,32 @@ Set<String> brokenWords(WidgetTester tester) {
         if (wide > o.size.width && o.size.width >= width - 72) continue;
         out.add('"${m[0]}" in a ${o.size.width.round()}-pixel box: '
             '"${text.substring(0, math.min(40, text.length))}"');
+      }
+    }
+    o.visitChildren(visit);
+  }
+
+  for (final v in tester.binding.renderViews) {
+    visit(v);
+  }
+  return out;
+}
+
+/// Text on screen drawn past its own box, over what is beside it: a word
+/// list's numbers had a box for three figures, and "18390" at 150% ran
+/// into its word. A text that wraps, or ends in "…", stays in its box.
+Set<String> overflowingTexts(WidgetTester tester) {
+  final out = <String>{};
+  void visit(RenderObject o) {
+    if (o is RenderParagraph &&
+        o.hasSize &&
+        !o.softWrap &&
+        o.overflow == TextOverflow.visible &&
+        onScreen(tester, o)) {
+      final need = o.getMaxIntrinsicWidth(double.infinity);
+      if (need > o.size.width + 0.5) {
+        out.add('"${o.text.toPlainText()}" needs ${need.round()} pixels, '
+            'in ${o.size.width.round()}');
       }
     }
     o.visitChildren(visit);

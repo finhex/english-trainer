@@ -9,6 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'every_screen.dart';
+
 /// Searching the vocabulary pays no attention to case.
 ///
 /// The word list keeps a headword's own case - "Africa", "VIP", "Celsius" -
@@ -185,6 +187,52 @@ void main() {
     await tester.pumpAndSettle();
     expect(scrolled(), 0, reason: 'a search: the list from its top');
   });
+
+  for (final scale in [1.0, 1.5, 2.0]) {
+    testWidgets(
+        "a row's number fits its box at the list's end, at ${(scale * 100).round()}%",
+        (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.runAsync(loadRealFonts);
+      final loaded = await tester.runAsync(() async {
+        await PolishPack.load();
+        return [
+          await VocabRepository.load(),
+          await LocaleStore.load(),
+          await WordsStore.load(),
+        ];
+      });
+      await tester.pumpWidget(MultiProvider(
+        providers: [
+          Provider.value(value: loaded![0] as VocabRepository),
+          ChangeNotifierProvider.value(value: loaded[1] as LocaleStore),
+          ChangeNotifierProvider.value(value: loaded[2] as WordsStore),
+        ],
+        child: MaterialApp(
+          builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: TextScaler.linear(scale)),
+              child: child!),
+          home: const WordListScreen(),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      // the last words, numbered in the thousands
+      final position = tester
+          .state<ScrollableState>(find.descendant(
+              of: find.byKey(const ValueKey('word-list')),
+              matching: find.byType(Scrollable)))
+          .position;
+      position.jumpTo(position.maxScrollExtent);
+      await tester.pumpAndSettle();
+      final count = (loaded[0] as VocabRepository).words.length;
+      expect(find.text('$count'), findsOneWidget, reason: 'the last row');
+      expect(overflowingTexts(tester), isEmpty);
+    });
+  }
 
   test('a word is found by name whatever case the dictionary wrote it in',
       () async {

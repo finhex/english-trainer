@@ -108,7 +108,7 @@ On a Windows PC with Visual Studio: `flutter build windows --release`, output in
 ```bash
 cd ~/Documents/Claude/_git-backups/apps/words/app
 flutter analyze              # should say "No issues found!"
-flutter test                 # 181 tests, about 7 to 11 minutes
+flutter test                 # 184 tests, about 7 to 14 minutes
 CAMBRIDGE_ALL=1 DIKI_ALL=1 flutter test test/cambridge_entry_test.dart test/diki_entry_test.dart
 WOOORDHUNT_ALL=1 YADICTIONARY_ALL=1 flutter test test/wooordhunt_entry_test.dart test/yadictionary_entry_test.dart
 SWEEP_ALL=1 flutter test test/reader_sweep_test.dart   # every book and guide page, about 1.5 hours
