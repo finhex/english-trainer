@@ -3,7 +3,7 @@
 Give WordNet meanings to the words the NLTK copy of WordNet does not have.
 
     ./vocab_pipeline/.venv/bin/python vocab_pipeline/add_oewn_senses.py \\
-        --oewn ~/tools/dicts/oewn
+        --oewn vocab_pipeline/sources/oewn
 
 NLTK ships Princeton WordNet 3.0, from 2006. Open English WordNet is its
 maintained successor (CC BY 4.0) and knows words 3.0 never did; its 2025

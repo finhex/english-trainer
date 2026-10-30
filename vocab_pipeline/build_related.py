@@ -12,7 +12,7 @@ app/assets/frequency.json (the vocabulary, most common first, for a list's
 rows of fifty words to look over.
 
 Sources, each a vote:
-  - Open English WordNet 2025 (~/tools/dicts/oewn, CC BY 4.0): words of a
+  - Open English WordNet 2025 (sources/oewn, CC BY 4.0): words of a
     meaning (synset), opposites, derivations, the kind of thing a word is
     and what else is of that kind, parts and wholes, subjects (domain).
   - English Wiktionary as extracted by wiktextract (kaikki, CC BY-SA):
@@ -22,22 +22,22 @@ Sources, each a vote:
     synonyms, antonyms and related words, Diki's synonyms and opposites,
     WooordHunt's synonyms and related words, Cambridge's derived forms and
     related words.
-  - MorphyNet (~/tools/dicts/morphynet, CC BY-SA 3.0): word families.
-  - ConceptNet 5.7 (~/tools/dicts/conceptnet-5.7, CC BY-SA 4.0): what goes
+  - MorphyNet (sources/morphynet, CC BY-SA 3.0): word families.
+  - ConceptNet 5.7 (sources/conceptnet-5.7, CC BY-SA 4.0): what goes
     with a word - coffee: cup, morning - from its crowd-sourced facts.
   - CEFR-J's topics (wordlists/cefrj-main.csv): Food and drink, Travel...
   - The Small World of Words English association norms, SWOW-EN18
-    (~/tools/dicts/swow, De Deyne et al. 2019, CC BY-NC-ND 3.0, used with
+    (sources/swow, De Deyne et al. 2019, CC BY-NC-ND 3.0, used with
     the project's permission): what about 300 people said first for each
     of 12,000 words - Goes with.
   - The Datamuse API, harvested once with Datamuse's permission
-    (harvest_datamuse.py -> ~/tools/dicts/datamuse): adjectives said of a
+    (harvest_datamuse.py -> sources/datamuse): adjectives said of a
     noun and nouns an adjective is said of - Goes with; words met in the
     same text and "means like" - votes.
-  - Princeton WordNet 3.1's SemCor counts (~/tools/dicts/wn31, index.sense):
+  - Princeton WordNet 3.1's SemCor counts (sources/wn31, index.sense):
     how often each meaning was met in tagged text.
   - LDNOOBW, the List of Dirty, Naughty, Obscene and Otherwise Bad Words
-    (~/tools/dicts/ldnoobw, CC BY 4.0): words kept out of other words' rows.
+    (sources/ldnoobw, CC BY 4.0): words kept out of other words' rows.
 
 What the raw links got wrong, and the rules here:
   - A word's own forms were related words ("begin": began, begun) and
@@ -105,7 +105,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 ASSETS = ROOT / 'app' / 'assets'
-HOME = Path.home()
+# the dictionaries and datasets read here (git-ignored)
+DICTS = HERE / 'sources'
 
 ROWS = ['syn', 'opp', 'fam', 'topic', 'with']
 
@@ -1764,28 +1765,28 @@ def report(out, vocab, where):
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
-    ap.add_argument('--oewn', default=str(HOME / 'tools/dicts/oewn'))
-    ap.add_argument('--kaikki', default=str(HOME / 'tools/dicts/kaikki_app.jsonl'))
+    ap.add_argument('--oewn', default=str(DICTS / 'oewn'))
+    ap.add_argument('--kaikki', default=str(DICTS / 'kaikki_app.jsonl'))
     ap.add_argument('--morphynet', default=str(
-        HOME / 'tools/dicts/morphynet/eng.derivational.v1.tsv'))
+        DICTS / 'morphynet/eng.derivational.v1.tsv'))
     ap.add_argument('--conceptnet', default=str(
-        HOME / 'tools/dicts/conceptnet-5.7/conceptnet-assertions-5.7.0.csv.gz'))
+        DICTS / 'conceptnet-5.7/conceptnet-assertions-5.7.0.csv.gz'))
     ap.add_argument('--conceptnet-cache', default=str(
         HERE / 'data' / 'conceptnet_en.tsv'))
     ap.add_argument('--kaikki-full', default=str(
-        HOME / 'tools/dicts/kaikki-English.jsonl.gz'))
+        DICTS / 'kaikki-English.jsonl.gz'))
     ap.add_argument('--wikt-topics',
                     default=str(HERE / 'data' / 'wikt_topics_by_meaning.tsv'))
     ap.add_argument('--freq', default=str(HERE / 'data' / 'words.csv'))
     ap.add_argument('--cefrj', default=str(HERE / 'wordlists' / 'cefrj-main.csv'))
     ap.add_argument('--sense-tags', default=str(
-        HOME / 'tools/dicts/wn31/dict/index.sense'))
+        DICTS / 'wn31/dict/index.sense'))
     ap.add_argument('--blocklist', default=str(
-        HOME / 'tools/dicts/ldnoobw/en'))
+        DICTS / 'ldnoobw/en'))
     ap.add_argument('--swow', default=str(
-        HOME / 'tools/dicts/swow/strength.SWOW-EN.R123.20180827.csv'))
+        DICTS / 'swow/strength.SWOW-EN.R123.20180827.csv'))
     ap.add_argument('--datamuse', default=str(
-        HOME / 'tools/dicts/datamuse/datamuse.jsonl'))
+        DICTS / 'datamuse/datamuse.jsonl'))
     # where the two files go: the app's assets, or a trial's directory
     ap.add_argument('--out', default=str(ASSETS))
     build(ap.parse_args())

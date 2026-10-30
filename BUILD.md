@@ -21,7 +21,7 @@ safely. What the app contains and where the data comes from is in
 | Android SDK | `~/Android/sdk` | platforms 35 + 36, build-tools 35 + 36, NDK, CMake |
 | Python 3 | system | both pipelines |
 | Python venv | `vocab_pipeline/.venv` | NLTK (WordNet, CMU dictionary), Morfeusz2 (Polish morphology) |
-| Dictionary sources | `~/tools/dicts/` | kaikki.org Wiktionary, FreeDict eng-rus / eng-pol, Open English WordNet 2025 |
+| Dictionary sources | `vocab_pipeline/sources/` | kaikki.org Wiktionary, FreeDict eng-rus / eng-pol, Open English WordNet 2025, WordNet 3.1's counts, MorphyNet, ConceptNet 5.7, SWOW-EN18, the Datamuse harvest, LDNOOBW (about 2 GB; kept out of git - `~/tools/dicts` links to it) |
 | LanguageTool 6.6 | `~/tools/LanguageTool-6.6/` | optional, for checking Polish text |
 
 In a fresh terminal, these make Android builds work:
@@ -281,8 +281,8 @@ python3 vocab_pipeline/build_yadictionary.py    # → app/assets/yadictionary/ (
 
 # words the exports have and the vocabulary does not
 vocab_pipeline/.venv/bin/python vocab_pipeline/add_dictionary_words.py \
-    --kaikki ~/tools/dicts/kaikki_app.jsonl \
-    --freedict-rus ~/tools/dicts/eng-rus/eng-rus.tei
+    --kaikki vocab_pipeline/sources/kaikki_app.jsonl \
+    --freedict-rus vocab_pipeline/sources/eng-rus/eng-rus.tei
 
 # clean-up, each a report first
 cd vocab_pipeline

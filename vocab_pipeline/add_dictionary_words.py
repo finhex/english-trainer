@@ -4,8 +4,8 @@ Add the words the Cambridge and diki exports have and the vocabulary does not,
 and mend the FreeDict etymologies while the Wiktionary data is open.
 
     ./vocab_pipeline/.venv/bin/python vocab_pipeline/add_dictionary_words.py \\
-        --kaikki ~/tools/dicts/kaikki_app.jsonl \\
-        --freedict-rus ~/tools/dicts/eng-rus/eng-rus.tei
+        --kaikki vocab_pipeline/sources/kaikki_app.jsonl \\
+        --freedict-rus vocab_pipeline/sources/eng-rus/eng-rus.tei
 
 The second export of wordso.ready.json and wordsp.ready.json added 1,725 words
 the app's list never had - "bloodshed", "cocky", "restroom", "attorney

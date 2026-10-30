@@ -43,8 +43,8 @@ from add_dictionary_words import (ASSETS, LEVEL_NAMES, add_unique,  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 POLISH = HERE.parent / "content_pipeline" / "course_pl" / "words.json"
-DUMP = Path.home() / "tools" / "dicts" / "kaikki-English.jsonl.gz"
-FREEDICT_RUS = Path.home() / "tools" / "dicts" / "eng-rus" / "eng-rus.tei"
+DUMP = HERE / "sources" / "kaikki-English.jsonl.gz"
+FREEDICT_RUS = HERE / "sources" / "eng-rus" / "eng-rus.tei"
 CACHE = Path("/tmp") / "claude-1000" / "countries_kaikki.jsonl"
 
 COUNTRIES = [

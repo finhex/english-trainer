@@ -14,7 +14,7 @@ Per word, at most 40 of each:
 
 About 55,000 requests: under the 100,000 a day the API allows without a key
 (a key is needed from 2027). They go at most ten a second, and each answer
-is written to ~/tools/dicts/datamuse/datamuse.jsonl as it comes - a second
+is written to vocab_pipeline/sources/datamuse/datamuse.jsonl as it comes - a second
 run asks only for what is missing.
 """
 import json
@@ -29,7 +29,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 WORDS = HERE.parent / "app" / "assets" / "words.json"
-OUT = Path.home() / "tools" / "dicts" / "datamuse" / "datamuse.jsonl"
+OUT = HERE / "sources" / "datamuse" / "datamuse.jsonl"
 API = "https://api.datamuse.com/words"
 AGENT = "EnglishTrainer-personal (private offline learner app; harvest once, with permission)"
 PER_SECOND = 10

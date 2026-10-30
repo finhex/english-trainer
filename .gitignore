@@ -73,3 +73,7 @@ backups/
 
 # personal details kept out of the repository (never committed)
 email.txt
+
+# the dictionaries and datasets the pipeline reads (2 GB; some may not be
+# passed on - SWOW-EN18 is CC BY-NC-ND): kept here, never on GitHub
+vocab_pipeline/sources/
