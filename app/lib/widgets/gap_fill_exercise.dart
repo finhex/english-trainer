@@ -4,8 +4,8 @@ import '../models.dart';
 import '../strings.dart';
 import 'side_scrollbar.dart';
 
-/// Choose the missing word. Options = the tied target + closed-set
-/// distractors (all pre-built, grammatically valid alternatives).
+/// Choose the missing word(s) or part(s) of speech. Supports both single-answer
+/// and multi-select items (`item.isMultiSelect`).
 class GapFillExercise extends StatefulWidget {
   final PracticeItem item;
   final String pos; // word_type: the part of speech to select (localized)
@@ -25,52 +25,83 @@ class GapFillExercise extends StatefulWidget {
 class _GapFillExerciseState extends State<GapFillExercise> {
   late final List<String> _options;
   String? _selected;
+  final Set<String> _selectedMulti = <String>{};
 
   @override
   void initState() {
     super.initState();
-    _options = [widget.item.answer, ...widget.item.distractors]
-      ..shuffle(Random());
+    final unique = <String>{
+      ...widget.item.expectedAnswers,
+      ...widget.item.options,
+      ...widget.item.distractors,
+    }.where((s) => s.trim().isNotEmpty).toList();
+    unique.shuffle(Random());
+    _options = unique;
   }
 
   @override
   Widget build(BuildContext context) {
+    final multi = widget.item.isMultiSelect;
+    final scheme = Theme.of(context).colorScheme;
+    final expectedNorm =
+        widget.item.expectedAnswers.map((e) => e.trim().toLowerCase()).toSet();
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // The prompt is a different length in every item, so the question and
-        // its choices share the room left over and scroll inside it. That
-        // holds the check button at the same place on the screen from one
-        // question to the next.
         Expanded(
           child: SideScrolled(
               builder: (c) => SingleChildScrollView(
                     controller: c,
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(0, 0, 12, 64),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         if (widget.item.type == 'word_type') ...[
-                          Text('${tr(widget.lang, 'select_the')} ${widget.pos}',
+                          Text(
+                              multi
+                                  ? '${tr(widget.lang, 'select_all_of_type')} ${widget.pos}'
+                                  : '${tr(widget.lang, 'select_the')} ${widget.pos}',
                               style: Theme.of(context)
                                   .textTheme
                                   .headlineSmall
                                   ?.copyWith(fontWeight: FontWeight.bold)),
                           const SizedBox(height: 8),
                           Text(
-                              '${tr(widget.lang, 'which_is_a')} ${widget.pos}?',
+                              multi
+                                  ? tr(widget.lang, 'select_all_correct')
+                                  : '${tr(widget.lang, 'which_is_a')} ${widget.pos}?',
                               style: Theme.of(context)
                                   .textTheme
                                   .bodyMedium
                                   ?.copyWith(
-                                      color: Theme.of(context).hintColor)),
-                          const SizedBox(height: 32),
+                                      color: multi
+                                          ? scheme.primary
+                                          : Theme.of(context).hintColor,
+                                      fontWeight:
+                                          multi ? FontWeight.w600 : null)),
+                          const SizedBox(height: 28),
                         ] else ...[
                           Text(tr(widget.lang, 'fill_in_gap'),
                               style: Theme.of(context).textTheme.titleMedium),
-                          const SizedBox(height: 24),
+                          const SizedBox(height: 20),
                           Text(widget.item.promptFor(widget.lang),
                               style: Theme.of(context).textTheme.headlineSmall),
-                          const SizedBox(height: 32),
+                          if (multi) ...[
+                            const SizedBox(height: 8),
+                            Text(
+                              tr(widget.lang, 'select_all_correct'),
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodySmall
+                                  ?.copyWith(
+                                    color: scheme.primary,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                            ),
+                          ],
+                          const SizedBox(height: 28),
                         ],
                         Wrap(
                           spacing: 12,
@@ -84,21 +115,32 @@ class _GapFillExerciseState extends State<GapFillExercise> {
                                   child: Text(o,
                                       style: const TextStyle(fontSize: 16)),
                                 ),
-                                selected: _selected == o,
-                                showCheckmark: false,
-                                // constant border width so selection never changes
-                                // the size
+                                selected: multi
+                                    ? _selectedMulti.contains(o)
+                                    : _selected == o,
+                                showCheckmark: multi,
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(8),
                                   side: BorderSide(
-                                    color: _selected == o
-                                        ? Theme.of(context).colorScheme.primary
+                                    color: (multi
+                                            ? _selectedMulti.contains(o)
+                                            : _selected == o)
+                                        ? scheme.primary
                                         : Theme.of(context).dividerColor,
                                     width: 2,
                                   ),
                                 ),
-                                onSelected: (_) =>
-                                    setState(() => _selected = o),
+                                onSelected: (_) => setState(() {
+                                  if (multi) {
+                                    if (_selectedMulti.contains(o)) {
+                                      _selectedMulti.remove(o);
+                                    } else {
+                                      _selectedMulti.add(o);
+                                    }
+                                  } else {
+                                    _selected = o;
+                                  }
+                                }),
                               ),
                           ],
                         ),
@@ -106,15 +148,37 @@ class _GapFillExerciseState extends State<GapFillExercise> {
                     ),
                   )),
         ),
+        const Divider(height: 1),
         const SizedBox(height: 12),
-        FilledButton(
-          onPressed: _selected == null
-              ? null
-              : () => widget.onResult(
-                  _selected == widget.item.answer, _selected ?? ''),
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Text(tr(widget.lang, 'check')),
+        SafeArea(
+          top: false,
+          bottom: true,
+          minimum: const EdgeInsets.only(bottom: 4),
+          child: FilledButton(
+            onPressed: (multi ? _selectedMulti.isEmpty : _selected == null)
+                ? null
+                : () {
+                    if (multi) {
+                      final pickedOrdered = [
+                        for (final o in _options)
+                          if (_selectedMulti.contains(o)) o,
+                      ];
+                      final pickedNorm = pickedOrdered
+                          .map((e) => e.trim().toLowerCase())
+                          .toSet();
+                      final ok = pickedNorm.length == expectedNorm.length &&
+                          pickedNorm.containsAll(expectedNorm);
+                      widget.onResult(ok, pickedOrdered.join(', '));
+                    } else {
+                      final ok = _selected!.trim().toLowerCase() ==
+                          widget.item.answer.trim().toLowerCase();
+                      widget.onResult(ok, _selected ?? '');
+                    }
+                  },
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Text(tr(widget.lang, 'check')),
+            ),
           ),
         ),
       ],

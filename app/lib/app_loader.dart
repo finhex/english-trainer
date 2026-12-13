@@ -17,6 +17,7 @@ import 'tts_service.dart';
 import 'vocab_repository.dart';
 import 'widgets/chosen_size.dart';
 import 'words_store.dart';
+import 'window_pin_store.dart';
 
 /// The app's start: its window at once, showing how its loading goes - a
 /// line filling up, the per cent, and what is being loaded - and the app
@@ -83,6 +84,7 @@ class _AppLoaderState extends State<AppLoader> {
       await polish;
       final progress = await ProgressStore.load();
       final words = await WordsStore.load();
+      final windowPin = await WindowPinStore.load();
       await DocReading.instance.load();
       await TtsService.shared.load();
       await ListHeader.instance.load();
@@ -94,6 +96,7 @@ class _AppLoaderState extends State<AppLoader> {
             progress: progress,
             vocab: v,
             wordsStore: words,
+            windowPin: windowPin,
             locale: widget.locale,
             textScale: widget.textScale,
             theme: widget.theme,

@@ -1,0 +1,1202 @@
+{
+  "words": [
+    {
+      "word": "ibuprofen",
+      "level": 4,
+      "levelName": "B2 · Upper-Intermediate",
+      "pos": [
+        "noun"
+      ],
+      "senses": [
+        {
+          "pos": "noun",
+          "definition": "A common non-steroidal anti-inflammatory drug used to reduce pain, fever, and swelling.",
+          "example": "Take one ibuprofen tablet with food if your headache gets worse.",
+          "ru": [
+            "ибупрофен"
+          ]
+        }
+      ],
+      "simple": "A common over-the-counter medicine for pain, fever, and inflammation.",
+      "myExamples": [
+        "Take one ibuprofen tablet with food if your headache gets worse."
+      ],
+      "ru": [
+        "ибупрофен"
+      ],
+      "pl": [
+        "ibuprofen"
+      ]
+    },
+    {
+      "word": "blood pressure",
+      "level": 3,
+      "levelName": "B1 · Intermediate",
+      "pos": [
+        "noun"
+      ],
+      "senses": [
+        {
+          "pos": "noun",
+          "definition": "The force of circulating blood pushing against the walls of blood vessels.",
+          "example": "The nurse checked my blood pressure before the examination.",
+          "ru": [
+            "кровяное давление",
+            "артериальное давление"
+          ]
+        }
+      ],
+      "simple": "How hard your blood pushes against your arteries; nurses measure it with a cuff.",
+      "myExamples": [
+        "The nurse checked my blood pressure before the examination."
+      ],
+      "ru": [
+        "кровяное давление",
+        "артериальное давление"
+      ],
+      "pl": [
+        "ciśnienie krwi"
+      ]
+    },
+    {
+      "word": "first aid",
+      "level": 3,
+      "levelName": "B1 · Intermediate",
+      "pos": [
+        "noun"
+      ],
+      "senses": [
+        {
+          "pos": "noun",
+          "definition": "Emergency medical help given to an injured or sick person before professional care arrives.",
+          "example": "Keep a first aid kit in the car in case of emergencies.",
+          "ru": [
+            "первая помощь"
+          ]
+        }
+      ],
+      "simple": "Basic emergency care you give right away after an accident.",
+      "myExamples": [
+        "Keep a first aid kit in the car in case of emergencies."
+      ],
+      "ru": [
+        "первая помощь"
+      ],
+      "pl": [
+        "pierwsza pomoc"
+      ]
+    },
+    {
+      "word": "checkup",
+      "level": 3,
+      "levelName": "B1 · Intermediate",
+      "pos": [
+        "noun"
+      ],
+      "senses": [
+        {
+          "pos": "noun",
+          "definition": "A routine medical examination to check someone's general health.",
+          "example": "I go to the dentist for a checkup every six months.",
+          "ru": [
+            "медосмотр",
+            "проверка здоровья"
+          ]
+        }
+      ],
+      "simple": "A regular visit to the doctor or dentist to make sure everything is healthy.",
+      "myExamples": [
+        "I go to the dentist for a checkup every six months."
+      ],
+      "ru": [
+        "медосмотр",
+        "проверка здоровья"
+      ],
+      "pl": [
+        "badanie kontrolne"
+      ]
+    },
+    {
+      "word": "xray",
+      "level": 3,
+      "levelName": "B1 · Intermediate",
+      "pos": [
+        "noun",
+        "verb"
+      ],
+      "senses": [
+        {
+          "pos": "noun",
+          "definition": "A medical image of the inside of the body, especially bones, made using X-radiation.",
+          "example": "The xray showed a small hairline fracture in his wrist.",
+          "ru": [
+            "рентген",
+            "рентгеновский снимок"
+          ]
+        }
+      ],
+      "simple": "A medical scan that lets doctors see your bones inside your body.",
+      "myExamples": [
+        "The xray showed a small hairline fracture in his wrist."
+      ],
+      "ru": [
+        "рентген",
+        "рентгеновский снимок"
+      ],
+      "pl": [
+        "prześwietlenie",
+        "rentgen"
+      ]
+    },
+    {
+      "word": "warmup",
+      "level": 3,
+      "levelName": "B1 · Intermediate",
+      "pos": [
+        "noun"
+      ],
+      "senses": [
+        {
+          "pos": "noun",
+          "definition": "Light exercise done before a sport or workout to prepare the muscles.",
+          "example": "Always do a ten-minute warmup before sprinting.",
+          "ru": [
+            "разминка"
+          ]
+        }
+      ],
+      "simple": "Short, gentle exercise before playing sports so you do not get injured.",
+      "myExamples": [
+        "Always do a ten-minute warmup before sprinting."
+      ],
+      "ru": [
+        "разминка"
+      ],
+      "pl": [
+        "rozgrzewka"
+      ]
+    },
+    {
+      "word": "hard drive",
+      "level": 3,
+      "levelName": "B1 · Intermediate",
+      "pos": [
+        "noun"
+      ],
+      "senses": [
+        {
+          "pos": "noun",
+          "definition": "A high-capacity storage device inside a computer for saving operating systems and files.",
+          "example": "Back up your photos before your old hard drive fails.",
+          "ru": [
+            "жёсткий диск"
+          ]
+        }
+      ],
+      "simple": "The part of a computer that stores all your files and programs.",
+      "myExamples": [
+        "Back up your photos before your old hard drive fails."
+      ],
+      "ru": [
+        "жёсткий диск"
+      ],
+      "pl": [
+        "dysk twardy"
+      ]
+    },
+    {
+      "word": "motherboard",
+      "level": 4,
+      "levelName": "B2 · Upper-Intermediate",
+      "pos": [
+        "noun"
+      ],
+      "senses": [
+        {
+          "pos": "noun",
+          "definition": "The main printed circuit board of a computer that connects the CPU, memory, and components.",
+          "example": "Check whether your motherboard supports the new processor.",
+          "ru": [
+            "материнская плата"
+          ]
+        }
+      ],
+      "simple": "The main circuit board inside a computer that connects all parts together.",
+      "myExamples": [
+        "Check whether your motherboard supports the new processor."
+      ],
+      "ru": [
+        "материнская плата"
+      ],
+      "pl": [
+        "płyta główna"
+      ]
+    },
+    {
+      "word": "malware",
+      "level": 4,
+      "levelName": "B2 · Upper-Intermediate",
+      "pos": [
+        "noun"
+      ],
+      "senses": [
+        {
+          "pos": "noun",
+          "definition": "Software specifically designed to disrupt, damage, or gain unauthorized access to a computer.",
+          "example": "Do not open suspicious email attachments that might contain malware.",
+          "ru": [
+            "вредоносное ПО",
+            "вирус"
+          ]
+        }
+      ],
+      "simple": "Harmful software like viruses or spyware.",
+      "myExamples": [
+        "Do not open suspicious email attachments that might contain malware."
+      ],
+      "ru": [
+        "вредоносное ПО",
+        "вирус"
+      ],
+      "pl": [
+        "złośliwe oprogramowanie"
+      ]
+    },
+    {
+      "word": "phishing",
+      "level": 4,
+      "levelName": "B2 · Upper-Intermediate",
+      "pos": [
+        "noun"
+      ],
+      "senses": [
+        {
+          "pos": "noun",
+          "definition": "A fraudulent attempt to obtain sensitive information such as passwords by pretending to be a trustworthy source.",
+          "example": "That fake bank email was an obvious phishing attempt.",
+          "ru": [
+            "фишинг"
+          ]
+        }
+      ],
+      "simple": "Fake emails or websites designed to trick you into giving away passwords or card details.",
+      "myExamples": [
+        "That fake bank email was an obvious phishing attempt."
+      ],
+      "ru": [
+        "фишинг"
+      ],
+      "pl": [
+        "phishing",
+        "wyłudzanie danych"
+      ]
+    },
+    {
+      "word": "clipboard",
+      "level": 3,
+      "levelName": "B1 · Intermediate",
+      "pos": [
+        "noun"
+      ],
+      "senses": [
+        {
+          "pos": "noun",
+          "definition": "A temporary memory area where copied text or data is stored before pasting.",
+          "example": "Press Ctrl+C to copy the link to your clipboard.",
+          "ru": [
+            "буфер обмена",
+            "планшет с зажимом"
+          ]
+        }
+      ],
+      "simple": "The invisible place your computer keeps text you just copied.",
+      "myExamples": [
+        "Press Ctrl+C to copy the link to your clipboard."
+      ],
+      "ru": [
+        "буфер обмена",
+        "планшет с зажимом"
+      ],
+      "pl": [
+        "schowek",
+        "podkładka z klipsem"
+      ]
+    },
+    {
+      "word": "debug",
+      "level": 4,
+      "levelName": "B2 · Upper-Intermediate",
+      "pos": [
+        "verb"
+      ],
+      "senses": [
+        {
+          "pos": "verb",
+          "definition": "To identify and remove errors from computer hardware or software.",
+          "example": "It took all afternoon to debug the login screen.",
+          "ru": [
+            "отлаживать",
+            "искать ошибки в коде"
+          ]
+        }
+      ],
+      "simple": "To find and fix bugs in a program.",
+      "myExamples": [
+        "It took all afternoon to debug the login screen."
+      ],
+      "ru": [
+        "отлаживать",
+        "искать ошибки в коде"
+      ],
+      "pl": [
+        "debugować",
+        "usuwać błędy"
+      ]
+    },
+    {
+      "word": "uninstall",
+      "level": 3,
+      "levelName": "B1 · Intermediate",
+      "pos": [
+        "verb"
+      ],
+      "senses": [
+        {
+          "pos": "verb",
+          "definition": "To remove an application or piece of software from a computer or phone.",
+          "example": "Uninstall unused apps to free up storage space.",
+          "ru": [
+            "удалить программу",
+            "деинсталлировать"
+          ]
+        }
+      ],
+      "simple": "To delete an app or program from your device.",
+      "myExamples": [
+        "Uninstall unused apps to free up storage space."
+      ],
+      "ru": [
+        "удалить программу",
+        "деинсталлировать"
+      ],
+      "pl": [
+        "odinstalować"
+      ]
+    },
+    {
+      "word": "tape measure",
+      "level": 3,
+      "levelName": "B1 · Intermediate",
+      "pos": [
+        "noun"
+      ],
+      "senses": [
+        {
+          "pos": "noun",
+          "definition": "A flexible ribbon of metal or cloth marked with units for measuring length.",
+          "example": "Use a tape measure before buying a new sofa.",
+          "ru": [
+            "рулетка"
+          ]
+        }
+      ],
+      "simple": "A roll-up ruler used to measure rooms, wood, or furniture.",
+      "myExamples": [
+        "Use a tape measure before buying a new sofa."
+      ],
+      "ru": [
+        "рулетка"
+      ],
+      "pl": [
+        "miarka zwijana",
+        "taśma miernicza"
+      ]
+    },
+    {
+      "word": "drywall",
+      "level": 4,
+      "levelName": "B2 · Upper-Intermediate",
+      "pos": [
+        "noun"
+      ],
+      "senses": [
+        {
+          "pos": "noun",
+          "definition": "Large flat panels of gypsum plaster pressed between heavy paper, used to build interior walls.",
+          "example": "They hung the drywall and painted the bedroom in two days.",
+          "ru": [
+            "гипсокартон"
+          ]
+        }
+      ],
+      "simple": "Flat boards used to make indoor walls quickly.",
+      "myExamples": [
+        "They hung the drywall and painted the bedroom in two days."
+      ],
+      "ru": [
+        "гипсокартон"
+      ],
+      "pl": [
+        "płyta kartonowo-gipsowa"
+      ]
+    },
+    {
+      "word": "sandpaper",
+      "level": 3,
+      "levelName": "B1 · Intermediate",
+      "pos": [
+        "noun",
+        "verb"
+      ],
+      "senses": [
+        {
+          "pos": "noun",
+          "definition": "Paper coated with rough grit used for smoothing wood or other surfaces.",
+          "example": "Rub the table with fine sandpaper before applying varnish.",
+          "ru": [
+            "наждачная бумага"
+          ]
+        }
+      ],
+      "simple": "Rough paper used to rub wood smooth before painting.",
+      "myExamples": [
+        "Rub the table with fine sandpaper before applying varnish."
+      ],
+      "ru": [
+        "наждачная бумага"
+      ],
+      "pl": [
+        "papier ścierny"
+      ]
+    },
+    {
+      "word": "chainsaw",
+      "level": 4,
+      "levelName": "B2 · Upper-Intermediate",
+      "pos": [
+        "noun"
+      ],
+      "senses": [
+        {
+          "pos": "noun",
+          "definition": "A portable power saw with teeth set on a moving chain, used for cutting trees and logs.",
+          "example": "He used a chainsaw to clear the fallen oak tree.",
+          "ru": [
+            "бензопила",
+            "цепная пила"
+          ]
+        }
+      ],
+      "simple": "A motorized saw used for cutting thick branches and logs.",
+      "myExamples": [
+        "He used a chainsaw to clear the fallen oak tree."
+      ],
+      "ru": [
+        "бензопила",
+        "цепная пила"
+      ],
+      "pl": [
+        "piła łańcuchowa"
+      ]
+    },
+    {
+      "word": "declutter",
+      "level": 4,
+      "levelName": "B2 · Upper-Intermediate",
+      "pos": [
+        "verb"
+      ],
+      "senses": [
+        {
+          "pos": "verb",
+          "definition": "To remove unnecessary items from an untidy or overcrowded place.",
+          "example": "We spent Sunday afternoon decluttering the garage.",
+          "ru": [
+            "расхламить",
+            "избавиться от хлама"
+          ]
+        }
+      ],
+      "simple": "To clear out mess and things you no longer need.",
+      "myExamples": [
+        "We spent Sunday afternoon decluttering the garage."
+      ],
+      "ru": [
+        "расхламить",
+        "избавиться от хлама"
+      ],
+      "pl": [
+        "odgracić",
+        "uporządkować"
+      ]
+    },
+    {
+      "word": "vacuum cleaner",
+      "level": 2,
+      "levelName": "A2 · Elementary",
+      "pos": [
+        "noun"
+      ],
+      "senses": [
+        {
+          "pos": "noun",
+          "definition": "An electrical appliance that cleans floors and carpets by sucking up dust and dirt.",
+          "example": "Could you run the vacuum cleaner over the living room rug?",
+          "ru": [
+            "пылесос"
+          ]
+        }
+      ],
+      "simple": "A machine that sucks dust and dirt off carpets and floors.",
+      "myExamples": [
+        "Could you run the vacuum cleaner over the living room rug?"
+      ],
+      "ru": [
+        "пылесос"
+      ],
+      "pl": [
+        "odkurzacz"
+      ]
+    },
+    {
+      "word": "washing machine",
+      "level": 2,
+      "levelName": "A2 · Elementary",
+      "pos": [
+        "noun"
+      ],
+      "senses": [
+        {
+          "pos": "noun",
+          "definition": "An electric machine for washing clothes and linen.",
+          "example": "Load the towels into the washing machine.",
+          "ru": [
+            "стиральная машина"
+          ]
+        }
+      ],
+      "simple": "The home appliance that washes your dirty clothes.",
+      "myExamples": [
+        "Load the towels into the washing machine."
+      ],
+      "ru": [
+        "стиральная машина"
+      ],
+      "pl": [
+        "pralka"
+      ]
+    },
+    {
+      "word": "dustpan",
+      "level": 3,
+      "levelName": "B1 · Intermediate",
+      "pos": [
+        "noun"
+      ],
+      "senses": [
+        {
+          "pos": "noun",
+          "definition": "A flat hand-held container into which dust and dirt are swept with a broom.",
+          "example": "Grab the broom and dustpan — I dropped some flour.",
+          "ru": [
+            "совок для мусора"
+          ]
+        }
+      ],
+      "simple": "The flat scoop you sweep floor dust into.",
+      "myExamples": [
+        "Grab the broom and dustpan — I dropped some flour."
+      ],
+      "ru": [
+        "совок для мусора"
+      ],
+      "pl": [
+        "szufelka"
+      ]
+    },
+    {
+      "word": "bedsheet",
+      "level": 3,
+      "levelName": "B1 · Intermediate",
+      "pos": [
+        "noun"
+      ],
+      "senses": [
+        {
+          "pos": "noun",
+          "definition": "A large rectangular piece of cloth placed over a mattress or used as a bed covering.",
+          "example": "Change the bedsheets once a week.",
+          "ru": [
+            "простыня"
+          ]
+        }
+      ],
+      "simple": "The cloth sheet that covers your bed mattress.",
+      "myExamples": [
+        "Change the bedsheets once a week."
+      ],
+      "ru": [
+        "простыня"
+      ],
+      "pl": [
+        "prześcieradło"
+      ]
+    },
+    {
+      "word": "second thoughts",
+      "level": 4,
+      "levelName": "B2 · Upper-Intermediate",
+      "pos": [
+        "phrase",
+        "noun"
+      ],
+      "senses": [
+        {
+          "pos": "phrase",
+          "definition": "A reconsideration or doubt about a previous decision.",
+          "example": "I'm having second thoughts about moving to a different city.",
+          "ru": [
+            "сомнения",
+            "передумать"
+          ]
+        }
+      ],
+      "simple": "Starting to doubt a decision you already made.",
+      "myExamples": [
+        "I'm having second thoughts about moving to a different city."
+      ],
+      "ru": [
+        "сомнения",
+        "передумать"
+      ],
+      "pl": [
+        "wątpliwości",
+        "zmiana zdania"
+      ]
+    },
+    {
+      "word": "boarding pass",
+      "level": 3,
+      "levelName": "B1 · Intermediate",
+      "pos": [
+        "noun"
+      ],
+      "senses": [
+        {
+          "pos": "noun",
+          "definition": "A paper or digital pass that lets a passenger board an airplane.",
+          "example": "Please have your passport and boarding pass ready at the gate.",
+          "ru": [
+            "посадочный талон"
+          ]
+        }
+      ],
+      "simple": "The pass showing your gate and seat number that you scan to get on a plane.",
+      "myExamples": [
+        "Please have your passport and boarding pass ready at the gate."
+      ],
+      "ru": [
+        "посадочный талон"
+      ],
+      "pl": [
+        "karta pokładowa"
+      ]
+    },
+    {
+      "word": "flight attendant",
+      "level": 3,
+      "levelName": "B1 · Intermediate",
+      "pos": [
+        "noun"
+      ],
+      "senses": [
+        {
+          "pos": "noun",
+          "definition": "A member of an aircraft crew who ensures passenger safety and comfort during a flight.",
+          "example": "The flight attendant demonstrated how to fasten the seatbelt.",
+          "ru": [
+            "бортпроводник",
+            "стюардесса"
+          ]
+        }
+      ],
+      "simple": "Crew member on an airplane who helps passengers and serves drinks.",
+      "myExamples": [
+        "The flight attendant demonstrated how to fasten the seatbelt."
+      ],
+      "ru": [
+        "бортпроводник",
+        "стюардесса"
+      ],
+      "pl": [
+        "stewardesa",
+        "personel pokładowy"
+      ]
+    },
+    {
+      "word": "carry-on",
+      "level": 3,
+      "levelName": "B1 · Intermediate",
+      "pos": [
+        "noun",
+        "adjective"
+      ],
+      "senses": [
+        {
+          "pos": "noun",
+          "definition": "Small luggage that a passenger is allowed to bring inside the airplane cabin.",
+          "example": "Everything I need for the weekend fits in one carry-on bag.",
+          "ru": [
+            "ручная кладь"
+          ]
+        }
+      ],
+      "simple": "A small bag you carry onto the plane instead of checking it in.",
+      "myExamples": [
+        "Everything I need for the weekend fits in one carry-on bag."
+      ],
+      "ru": [
+        "ручная кладь"
+      ],
+      "pl": [
+        "bagaż podręczny"
+      ]
+    },
+    {
+      "word": "window seat",
+      "level": 2,
+      "levelName": "A2 · Elementary",
+      "pos": [
+        "noun"
+      ],
+      "senses": [
+        {
+          "pos": "noun",
+          "definition": "A seat next to a window in an airplane, train, or bus.",
+          "example": "I always prefer a window seat on short flights.",
+          "ru": [
+            "место у окна"
+          ]
+        }
+      ],
+      "simple": "A seat right beside the window.",
+      "myExamples": [
+        "I always prefer a window seat on short flights."
+      ],
+      "ru": [
+        "место у окна"
+      ],
+      "pl": [
+        "miejsce przy oknie"
+      ]
+    },
+    {
+      "word": "jet lag",
+      "level": 3,
+      "levelName": "B1 · Intermediate",
+      "pos": [
+        "noun"
+      ],
+      "senses": [
+        {
+          "pos": "noun",
+          "definition": "Extreme tiredness and disrupted sleep caused by flying quickly across several time zones.",
+          "example": "It took me three days to recover from jet lag after flying to Tokyo.",
+          "ru": [
+            "джетлаг",
+            "сбой биоритмов"
+          ]
+        }
+      ],
+      "simple": "Feeling exhausted and awake at odd hours after a long flight across time zones.",
+      "myExamples": [
+        "It took me three days to recover from jet lag after flying to Tokyo."
+      ],
+      "ru": [
+        "джетлаг",
+        "сбой биоритмов"
+      ],
+      "pl": [
+        "jet lag",
+        "zespół nagłej zmiany strefy czasowej"
+      ]
+    },
+    {
+      "word": "layover",
+      "level": 4,
+      "levelName": "B2 · Upper-Intermediate",
+      "pos": [
+        "noun"
+      ],
+      "senses": [
+        {
+          "pos": "noun",
+          "definition": "A short wait at an intermediate airport between connecting flights.",
+          "example": "We had a four-hour layover in Frankfurt.",
+          "ru": [
+            "пересадка",
+            "ожидание между рейсами"
+          ]
+        }
+      ],
+      "simple": "The waiting time between two connecting flights.",
+      "myExamples": [
+        "We had a four-hour layover in Frankfurt."
+      ],
+      "ru": [
+        "пересадка",
+        "ожидание между рейсами"
+      ],
+      "pl": [
+        "przesiadka",
+        "postój między lotami"
+      ]
+    },
+    {
+      "word": "civil servant",
+      "level": 4,
+      "levelName": "B2 · Upper-Intermediate",
+      "pos": [
+        "noun"
+      ],
+      "senses": [
+        {
+          "pos": "noun",
+          "definition": "A person employed in the public sector by a government department or agency.",
+          "example": "She worked as a civil servant in the Ministry of Education.",
+          "ru": [
+            "госслужащий"
+          ]
+        }
+      ],
+      "simple": "Someone who works for a government office.",
+      "myExamples": [
+        "She worked as a civil servant in the Ministry of Education."
+      ],
+      "ru": [
+        "госслужащий"
+      ],
+      "pl": [
+        "urzędnik państwowy"
+      ]
+    },
+    {
+      "word": "red tape",
+      "level": 4,
+      "levelName": "B2 · Upper-Intermediate",
+      "pos": [
+        "noun",
+        "phrase"
+      ],
+      "senses": [
+        {
+          "pos": "noun",
+          "definition": "Excessive bureaucracy or rigid official rules that delay action.",
+          "example": "Starting a small business involved weeks of frustrating red tape.",
+          "ru": [
+            "бюрократическая волокита"
+          ]
+        }
+      ],
+      "simple": "Frustrating official paperwork and slow rules that hold things up.",
+      "myExamples": [
+        "Starting a small business involved weeks of frustrating red tape."
+      ],
+      "ru": [
+        "бюрократическая волокита"
+      ],
+      "pl": [
+        "biurokracja",
+        "papierologia"
+      ]
+    },
+    {
+      "word": "exchange rate",
+      "level": 3,
+      "levelName": "B1 · Intermediate",
+      "pos": [
+        "noun"
+      ],
+      "senses": [
+        {
+          "pos": "noun",
+          "definition": "The value of one currency expressed in terms of another currency.",
+          "example": "Check the exchange rate before converting euros to dollars.",
+          "ru": [
+            "обменный курс",
+            "курс валют"
+          ]
+        }
+      ],
+      "simple": "How much one currency is worth when converted into another.",
+      "myExamples": [
+        "Check the exchange rate before converting euros to dollars."
+      ],
+      "ru": [
+        "обменный курс",
+        "курс валют"
+      ],
+      "pl": [
+        "kurs wymiany walut"
+      ]
+    },
+    {
+      "word": "credit card",
+      "level": 2,
+      "levelName": "A2 · Elementary",
+      "pos": [
+        "noun"
+      ],
+      "senses": [
+        {
+          "pos": "noun",
+          "definition": "A payment card allowing the holder to borrow money from a bank to pay for goods and services.",
+          "example": "Most hotels require a credit card for the security deposit.",
+          "ru": [
+            "кредитная карта"
+          ]
+        }
+      ],
+      "simple": "A bank card that lets you buy now and pay the bill later.",
+      "myExamples": [
+        "Most hotels require a credit card for the security deposit."
+      ],
+      "ru": [
+        "кредитная карта"
+      ],
+      "pl": [
+        "karta kredytowa"
+      ]
+    },
+    {
+      "word": "debit card",
+      "level": 2,
+      "levelName": "A2 · Elementary",
+      "pos": [
+        "noun"
+      ],
+      "senses": [
+        {
+          "pos": "noun",
+          "definition": "A bank card that deducts money directly from your checking account when you pay.",
+          "example": "I paid for the groceries with my debit card.",
+          "ru": [
+            "дебетовая карта"
+          ]
+        }
+      ],
+      "simple": "A bank card that spends your own money directly from your bank account.",
+      "myExamples": [
+        "I paid for the groceries with my debit card."
+      ],
+      "ru": [
+        "дебетовая карта"
+      ],
+      "pl": [
+        "karta debetowa"
+      ]
+    },
+    {
+      "word": "frying pan",
+      "level": 2,
+      "levelName": "A2 · Elementary",
+      "pos": [
+        "noun"
+      ],
+      "senses": [
+        {
+          "pos": "noun",
+          "definition": "A flat, shallow pan with a long handle used for frying food.",
+          "example": "Heat a little olive oil in a frying pan.",
+          "ru": [
+            "сковорода"
+          ]
+        }
+      ],
+      "simple": "A flat pan you use on the stove to fry eggs, meat, or vegetables.",
+      "myExamples": [
+        "Heat a little olive oil in a frying pan."
+      ],
+      "ru": [
+        "сковорода"
+      ],
+      "pl": [
+        "patelnia"
+      ]
+    },
+    {
+      "word": "cutting board",
+      "level": 2,
+      "levelName": "A2 · Elementary",
+      "pos": [
+        "noun"
+      ],
+      "senses": [
+        {
+          "pos": "noun",
+          "definition": "A durable wooden or plastic board on which food is chopped or sliced.",
+          "example": "Wash the cutting board thoroughly after slicing raw chicken.",
+          "ru": [
+            "разделочная доска"
+          ]
+        }
+      ],
+      "simple": "A flat board you chop vegetables and meat on.",
+      "myExamples": [
+        "Wash the cutting board thoroughly after slicing raw chicken."
+      ],
+      "ru": [
+        "разделочная доска"
+      ],
+      "pl": [
+        "deska do krojenia"
+      ]
+    },
+    {
+      "word": "spatula",
+      "level": 4,
+      "levelName": "B2 · Upper-Intermediate",
+      "pos": [
+        "noun"
+      ],
+      "senses": [
+        {
+          "pos": "noun",
+          "definition": "A flat kitchen tool used for flipping, spreading, or lifting food.",
+          "example": "Flip the omelette gently with a silicone spatula.",
+          "ru": [
+            "лопатка кухонная"
+          ]
+        }
+      ],
+      "simple": "A flat kitchen utensil for flipping pancakes or scraping bowls.",
+      "myExamples": [
+        "Flip the omelette gently with a silicone spatula."
+      ],
+      "ru": [
+        "лопатка кухонная"
+      ],
+      "pl": [
+        "łopatka kuchenna",
+        "szpatułka"
+      ]
+    },
+    {
+      "word": "saute",
+      "level": 4,
+      "levelName": "B2 · Upper-Intermediate",
+      "pos": [
+        "verb"
+      ],
+      "senses": [
+        {
+          "pos": "verb",
+          "definition": "To fry food quickly in a small amount of hot oil or butter while stirring.",
+          "example": "Saute the onions and garlic until golden.",
+          "ru": [
+            "пассеровать",
+            "слегка обжарить"
+          ]
+        }
+      ],
+      "simple": "To cook chopped food quickly in a little oil over medium-high heat.",
+      "myExamples": [
+        "Saute the onions and garlic until golden."
+      ],
+      "ru": [
+        "пассеровать",
+        "слегка обжарить"
+      ],
+      "pl": [
+        "podsmażać",
+        "dusić krótko na patelni"
+      ]
+    },
+    {
+      "word": "hypotenuse",
+      "level": 5,
+      "levelName": "C1 · Advanced",
+      "pos": [
+        "noun"
+      ],
+      "senses": [
+        {
+          "pos": "noun",
+          "definition": "The longest side of a right-angled triangle, opposite the right angle.",
+          "example": "Use the Pythagorean theorem to calculate the hypotenuse.",
+          "ru": [
+            "гипотенуза"
+          ]
+        }
+      ],
+      "simple": "The long diagonal side across from the 90-degree corner of a right triangle.",
+      "myExamples": [
+        "Use the Pythagorean theorem to calculate the hypotenuse."
+      ],
+      "ru": [
+        "гипотенуза"
+      ],
+      "pl": [
+        "przeciwprostokątna"
+      ]
+    },
+    {
+      "word": "prime minister",
+      "level": 3,
+      "levelName": "B1 · Intermediate",
+      "pos": [
+        "noun"
+      ],
+      "senses": [
+        {
+          "pos": "noun",
+          "definition": "The head of an elected government in a parliamentary system.",
+          "example": "The prime minister addressed parliament this morning.",
+          "ru": [
+            "премьер-министр"
+          ]
+        }
+      ],
+      "simple": "The top leader of the government in countries like the UK, Canada, or Poland.",
+      "myExamples": [
+        "The prime minister addressed parliament this morning."
+      ],
+      "ru": [
+        "премьер-министр"
+      ],
+      "pl": [
+        "premier"
+      ]
+    },
+    {
+      "word": "ceasefire",
+      "level": 4,
+      "levelName": "B2 · Upper-Intermediate",
+      "pos": [
+        "noun"
+      ],
+      "senses": [
+        {
+          "pos": "noun",
+          "definition": "A temporary suspension of fighting agreed to by opposing sides in a war.",
+          "example": "Both nations agreed to a temporary ceasefire for humanitarian aid.",
+          "ru": [
+            "прекращение огня",
+            "перемирие"
+          ]
+        }
+      ],
+      "simple": "An official pause in fighting during a war.",
+      "myExamples": [
+        "Both nations agreed to a temporary ceasefire for humanitarian aid."
+      ],
+      "ru": [
+        "прекращение огня",
+        "перемирие"
+      ],
+      "pl": [
+        "zawieszenie broni"
+      ]
+    }
+  ]
+}

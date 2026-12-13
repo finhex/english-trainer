@@ -1,7 +1,7 @@
 name: english_trainer
 description: Offline English grammar & vocabulary trainer (Android, Windows, Linux).
 publish_to: "none"
-version: 0.2.10+14
+version: 0.3.0+15
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
@@ -42,6 +42,12 @@ flutter:
     # the app's icon, on its loading screen (lib/app_loader.dart)
     - assets/icon/icon.png
     - assets/content.json
+    - assets/custom_books.json
+    - assets/custom_lessons.json
+    - assets/custom_vocab_groups.json
+    - assets/custom_words.json
+    - assets/custom_dictionaries.json
+    - assets/studio_prefs.json
     - assets/docs.json
     # the guides' pages as they look, loaded when the Docs tab opens one
     # (content_pipeline/build_docs.py)

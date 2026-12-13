@@ -12,6 +12,10 @@ import 'lesson_detail_screen.dart';
 import '../reverse_practice.dart';
 import '../tts_service.dart';
 import '../widgets/word_order_exercise.dart';
+import '../widgets/multi_select_exercise.dart';
+import '../widgets/loading.dart';
+import '../widgets/side_scrollbar.dart';
+import '../widgets/multiple_choice_exercise.dart';
 import '../widgets/gap_fill_exercise.dart';
 import '../widgets/sentence_exercise.dart';
 import '../widgets/copyable.dart';
@@ -47,6 +51,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
   int _pos = 0;
   int _correct = 0;
 
+  bool _ready = false;
   bool _showingFeedback = false;
   bool _lastWasCorrect = false;
   String _userAnswer = '';
@@ -76,6 +81,9 @@ class _PracticeScreenState extends State<PracticeScreen> {
         .read<ProgressStore>()
         .practiceProgress(widget.lessonId, widget.type);
     _newPass();
+    Future<void>.delayed(const Duration(milliseconds: 90), () {
+      if (mounted) setState(() => _ready = true);
+    });
   }
 
   @override
@@ -241,7 +249,14 @@ class _PracticeScreenState extends State<PracticeScreen> {
           ),
         ),
       ),
-      body: SafeArea(
+      body: !_ready
+          ? Loading(tr3(
+              lang,
+              'Loading practice…',
+              'Загрузка практики…',
+              'Ładowanie ćwiczeń…',
+            ))
+          : SafeArea(
         child: PageWidth(
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -268,6 +283,12 @@ class _PracticeScreenState extends State<PracticeScreen> {
               _userTiles = tiles;
               _onResult(correct, given);
             });
+      case 'multiple_choice':
+        return MultipleChoiceExercise(
+            key: key, item: item, lang: _lang, onResult: _onResult);
+      case 'multi_select':
+        return MultiSelectExercise(
+            key: key, item: item, lang: _lang, onResult: _onResult);
       case 'gap_fill':
       case 'word_type':
         return GapFillExercise(
@@ -301,6 +322,15 @@ class _PracticeScreenState extends State<PracticeScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        Expanded(
+          child: SideScrolled(
+            builder: (c) => SingleChildScrollView(
+              controller: c,
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(0, 0, 12, 64),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
         Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
@@ -342,7 +372,9 @@ class _PracticeScreenState extends State<PracticeScreen> {
               : _item.type == 'word_order'
                   ? tr(lang, 'put_words_order')
                   : _item.type == 'word_type'
-                      ? '${tr(lang, 'select_the')} $_posLoc'
+                      ? (_item.isMultiSelect
+                          ? '${tr(lang, 'select_all_of_type')} $_posLoc'
+                          : '${tr(lang, 'select_the')} $_posLoc')
                       : _item.promptFor(lang),
           style: Theme.of(context).textTheme.titleMedium,
         )),
@@ -350,31 +382,70 @@ class _PracticeScreenState extends State<PracticeScreen> {
         // What the learner answered. For the course exercise each placed tile
         // is marked right or wrong, the way the original highlights a checked
         // answer rather than only passing or failing it.
-        if (_item.type == 'sentence' && _userTiles.isNotEmpty)
+        if (_item.type == 'sentence' && _userTiles.isNotEmpty) ...[
           _MarkedTiles(
               label: tr(lang, 'your_answer'),
               tiles: _userTiles,
               marks: markTiles(_item.slots, _userTiles),
-              end: _item.endMark)
-        else
+              end: _item.endMark),
+          const SizedBox(height: 12),
+          Copyable(
+              child: _AnswerRow(
+                  label: tr(lang, 'correct_answer'),
+                  text: _item.displayAnswer,
+                  good: true,
+                  action: speaker)),
+        ] else if (ok) ...[
+          Copyable(
+              child: _AnswerRow(
+                  label: tr(lang, 'your_answer'),
+                  text: _item.displayAnswer.isNotEmpty
+                      ? _item.displayAnswer
+                      : (_userAnswer.isEmpty ? '—' : _userAnswer),
+                  good: true,
+                  action: speaker)),
+        ] else ...[
           _AnswerRow(
             label: tr(lang, 'your_answer'),
             text: _userAnswer.isEmpty ? '—' : _userAnswer,
-            good: ok,
+            good: false,
           ),
+          const SizedBox(height: 12),
+          Copyable(
+              child: _AnswerRow(
+                  label: tr(lang, 'correct_answer'),
+                  text: _item.displayAnswer,
+                  good: true,
+                  action: speaker)),
+        ],
+        if (_item.explanationFor(lang).trim().isNotEmpty) ...[
+          const SizedBox(height: 12),
+          Copyable(
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Text(_item.explanationFor(lang), style: Theme.of(context).textTheme.bodyMedium),
+              ),
+            ),
+          ),
+        ],
+                ],
+              ),
+            ),
+          ),
+        ),
+        const Divider(height: 1),
         const SizedBox(height: 12),
-        Copyable(
-            child: _AnswerRow(
-                label: tr(lang, 'correct_answer'),
-                text: _item.answer,
-                good: true,
-                action: speaker)),
-        const Spacer(),
-        FilledButton(
-          onPressed: _next,
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Text(tr(lang, 'next')),
+        SafeArea(
+          top: false,
+          bottom: true,
+          minimum: const EdgeInsets.only(bottom: 4),
+          child: FilledButton(
+            onPressed: _next,
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Text(tr(lang, 'next')),
+            ),
           ),
         ),
       ],

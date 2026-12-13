@@ -11,7 +11,10 @@ import '../words_store.dart';
 import 'word_detail_screen.dart';
 import '../widgets/side_scrollbar.dart';
 import '../widgets/whole_words.dart';
+import '../markdown_export.dart';
 import '../widgets/page_width.dart';
+import '../widgets/ctrl_f_listener.dart';
+import '../widgets/loading.dart';
 import '../widgets/chosen_size.dart';
 
 /// All words in one CEFR level, with search, a "hide known" toggle, sorting
@@ -26,13 +29,15 @@ class WordListScreen extends StatefulWidget {
   final String? title; // custom app-bar title (used with [subset])
   final String? subtitle; // a second title line: the word they are related to
   final bool ranked; // [subset] is in its own order, best first
+  final bool isHistory; // live recent history with Clear button inside AppBar
   const WordListScreen(
       {super.key,
       this.level,
       this.subset,
       this.title,
       this.subtitle,
-      this.ranked = false});
+      this.ranked = false,
+      this.isHistory = false});
   @override
   State<WordListScreen> createState() => _WordListScreenState();
 }
@@ -40,12 +45,26 @@ class WordListScreen extends StatefulWidget {
 class _WordListScreenState extends State<WordListScreen> {
   final _list = ScrollController();
   final _search = TextEditingController();
+  final _searchFocus = FocusNode();
+  late bool _ready = widget.isHistory ||
+      (widget.subset != null && widget.subset!.length <= 300);
+
+  @override
+  void initState() {
+    super.initState();
+    if (!_ready) {
+      Future<void>.delayed(const Duration(milliseconds: 110), () {
+        if (mounted) setState(() => _ready = true);
+      });
+    }
+  }
   String _query = '';
 
   @override
   void dispose() {
     _list.dispose();
     _search.dispose();
+    _searchFocus.dispose();
     super.dispose();
   }
 
@@ -88,10 +107,30 @@ class _WordListScreenState extends State<WordListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final vocab = context.read<VocabRepository>();
+    final vocab = context.watch<VocabRepository>();
     final store = context.watch<WordsStore>();
     final lang = context.watch<LocaleStore>().lang;
-    final all = _allSorted(vocab);
+    if (!_ready) {
+      final loadingTitle = widget.title ??
+          (widget.level == null
+              ? tr(lang, 'all_words')
+              : levelLabel(lang, vocab.levelNames[widget.level] ?? ''));
+      return Scaffold(
+        appBar: AppBar(title: Text(loadingTitle)),
+        body: Loading(tr3(
+          lang,
+          'Loading words…',
+          'Загрузка слов…',
+          'Ładowanie słów…',
+        )),
+      );
+    }
+    final all = widget.isHistory
+        ? [
+            for (final w in store.history)
+              if (vocab.wordNamed(w) != null) vocab.wordNamed(w)!,
+          ]
+        : _allSorted(vocab);
 
     bool known(Word w) => store.isKnown(w.word);
     // the parts of speech and levels there are to choose from
@@ -115,23 +154,23 @@ class _WordListScreenState extends State<WordListScreen> {
       // hid all 78 capitalised words from every search, whichever case was
       // typed, and made an upper-case query find nothing at all.
       String head(Word w) => w.word.toLowerCase();
+      List<String> trList(Word w) => [
+            ...w.ru,
+            ...w.translationsFor('pl'),
+          ].map((t) => t.toLowerCase()).toList();
       words = words
           .where((w) =>
               head(w).contains(q) ||
-              w.ru.any((t) => t.toLowerCase().contains(q)))
+              trList(w).any((t) => t.contains(q)))
           .toList();
-      // rank matches so the best hit surfaces first, for English *and* Russian
-      // queries: exact English > English starts-with > exact Russian > Russian
-      // starts-with > English contains > Russian contains. Without the Russian
-      // tiers, searching "время" buried "time" under an alphabetical list.
       int rank(Word w) {
         if (head(w) == q) return 0;
         if (head(w).startsWith(q)) return 1;
-        final ru = w.ru.map((t) => t.toLowerCase()).toList();
-        if (ru.any((t) => t == q)) return 2;
-        if (ru.any((t) => t.startsWith(q))) return 3;
+        final trs = trList(w);
+        if (trs.any((t) => t == q)) return 2;
+        if (trs.any((t) => t.startsWith(q))) return 3;
         if (head(w).contains(q)) return 4;
-        return 5; // matched somewhere inside a Russian translation
+        return 5;
       }
 
       words.sort((a, b) {
@@ -174,10 +213,12 @@ class _WordListScreenState extends State<WordListScreen> {
             : all;
     if (pool.isEmpty) pool = all;
 
-    final title = widget.title ??
-        (widget.level == null
-            ? tr(lang, 'all_words')
-            : levelLabel(lang, vocab.levelNames[widget.level] ?? ''));
+    final title = widget.isHistory
+        ? tr3(lang, 'Recent History (100)', 'История (100)', 'Ostatnia historia (100)')
+        : (widget.title ??
+            (widget.level == null
+                ? tr(lang, 'all_words')
+                : levelLabel(lang, vocab.levelNames[widget.level] ?? '')));
     final sorts = [
       if (widget.ranked) _Sort.best,
       _Sort.az,
@@ -223,7 +264,7 @@ class _WordListScreenState extends State<WordListScreen> {
             active: _levelShown != null,
             value: _levelShown,
             options: [
-              (null, tr(lang, 'any')),
+              (null, tr3(lang, 'Any', 'Любой', 'Dowolny')),
               for (final l in levelsThere)
                 (l, levelLabel(lang, vocab.levelNames[l] ?? '')),
             ],
@@ -267,8 +308,18 @@ class _WordListScreenState extends State<WordListScreen> {
                     hintText: tr(lang, 'search_words'),
                     border: const OutlineInputBorder(),
                     isDense: true,
+                    suffixIcon: _query.isNotEmpty
+                        ? IconButton(
+                            icon: const Icon(Icons.close),
+                            onPressed: () {
+                              _search.clear();
+                              _change(() => _query = '');
+                            },
+                          )
+                        : null,
                   ),
                   controller: _search,
+                  focusNode: _searchFocus,
                   onChanged: (v) => _change(() => _query = v.trim()),
                 ),
               ),
@@ -411,7 +462,15 @@ class _WordListScreenState extends State<WordListScreen> {
       );
     }
 
-    return Scaffold(
+    return CtrlFScope(
+      onCtrlF: () {
+        _searchFocus.requestFocus();
+        _search.selection = TextSelection(
+          baseOffset: 0,
+          extentOffset: _search.text.length,
+        );
+      },
+      child: Scaffold(
       appBar: AppBar(
         toolbarHeight:
             widget.subtitle == null ? null : twoLineBarHeight(context),
@@ -429,9 +488,65 @@ class _WordListScreenState extends State<WordListScreen> {
                           color: Theme.of(context).colorScheme.primary)),
                 ],
               ),
+        actions: [
+          if (context.watch<LocaleStore>().downloadsEnabled && words.isNotEmpty)
+            IconButton(
+              tooltip: tr3(lang, 'Export words (.json)', 'Экспорт слов (.json)', 'Eksportuj słowa (.json)'),
+              icon: const Icon(Icons.download_outlined),
+              onPressed: () => exportAllWordsList(
+                context,
+                vocab: vocab,
+                store: store,
+                lang: lang,
+                words: words,
+                listTitle: title,
+              ),
+            ),
+          if (context.watch<LocaleStore>().downloadsEnabled && words.isNotEmpty && widget.isHistory && store.history.isNotEmpty)
+            const SizedBox(width: 16),
+          if (widget.isHistory && store.history.isNotEmpty)
+            IconButton(
+              tooltip: tr3(lang, 'Clear history', 'Очистить историю', 'Wyczyść historię'),
+              icon: const Icon(Icons.delete_outline),
+              onPressed: () async {
+                final ok = await showDialog<bool>(
+                  context: context,
+                  builder: (ctx) => AlertDialog(
+                    title: Text(tr3(
+                      lang,
+                      'Clear history?',
+                      'Очистить историю?',
+                      'Wyczyścić historię?',
+                    )),
+                    content: SingleChildScrollView(
+                      child: Text(tr3(
+                        lang,
+                        'Remove all recently viewed words from history?',
+                        'Удалить все просмотренные слова из истории?',
+                        'Usunąć wszystkie ostatnio przeglądane słowa z historii?',
+                      )),
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(ctx, false),
+                        child: Text(tr3(lang, 'No', 'Нет', 'Nie')),
+                      ),
+                      FilledButton(
+                        onPressed: () => Navigator.pop(ctx, true),
+                        child: Text(tr3(lang, 'Yes', 'Да', 'Tak')),
+                      ),
+                    ],
+                  ),
+                );
+                if (ok == true) {
+                  await store.clearHistory();
+                }
+              },
+            ),
+        ],
       ),
-      // a handful of related words has no random one to pick
-      floatingActionButton: widget.ranked
+      // Random word button available in EVERY vocabulary list & group!
+      floatingActionButton: pool.isEmpty
           ? null
           : FloatingActionButton.extended(
               icon: const Icon(Icons.casino_outlined),
@@ -481,7 +596,7 @@ class _WordListScreenState extends State<WordListScreen> {
                                   controller: _list,
                                   // the page's width, centred, on a wide
                                   // screen
-                                  padding: const EdgeInsets.only(bottom: 88) +
+                                  padding: EdgeInsets.only(bottom: 96 + MediaQuery.paddingOf(context).bottom) +
                                       pageSides(
                                           box.maxWidth, pageWidth(context)),
                                   itemCount: words.length,
@@ -512,7 +627,7 @@ class _WordListScreenState extends State<WordListScreen> {
                           )
                         else
                           SliverPadding(
-                            padding: const EdgeInsets.only(bottom: 88) +
+                            padding: EdgeInsets.only(bottom: 96 + MediaQuery.paddingOf(context).bottom) +
                                 pageSides(box.maxWidth, pageWidth(context)),
                             sliver: SliverFixedExtentList(
                               key: const ValueKey('word-list'),
@@ -527,6 +642,7 @@ class _WordListScreenState extends State<WordListScreen> {
                 ),
         ),
       ),
+    ),
     );
   }
 }
@@ -549,7 +665,27 @@ enum _Sort {
 
 /// Parts of speech in the order a dictionary gives them.
 int _posOrder(String p) {
-  const order = ['noun', 'verb', 'adjective', 'adverb'];
+  const order = [
+    'noun',
+    'verb',
+    'adjective',
+    'adverb',
+    'preposition',
+    'conjunction',
+    'pronoun',
+    'determiner',
+    'article',
+    'numeral',
+    'exclamation',
+    'particle',
+    'modal verb',
+    'auxiliary verb',
+    'phrasal verb',
+    'predeterminer',
+    'contraction',
+    'phrase',
+    'prepositional phrase',
+  ];
   final i = order.indexOf(p);
   return i < 0 ? order.length : i;
 }

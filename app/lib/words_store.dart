@@ -4,6 +4,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Tracks which words the learner has marked as "known".
 class WordsStore extends ChangeNotifier {
   static const _kKnown = 'known_words';
+  static const _kHistory = 'word_history';
+  static const maxHistory = 100;
   final SharedPreferences _prefs;
 
   WordsStore(this._prefs);
@@ -52,6 +54,61 @@ class WordsStore extends ChangeNotifier {
     await _prefs.setStringList(_kKnown, list);
     _invalidate();
     notifyListeners();
+  }
+
+  List<String> get history => _prefs.getStringList(_kHistory) ?? const [];
+
+  Future<void> recordViewed(String word) async {
+    final w = word.trim();
+    if (w.isEmpty) return;
+    final list = List<String>.from(history);
+    list.removeWhere((e) => e.toLowerCase() == w.toLowerCase());
+    list.insert(0, w);
+    if (list.length > maxHistory) {
+      list.removeRange(maxHistory, list.length);
+    }
+    await _prefs.setStringList(_kHistory, list);
+    notifyListeners();
+  }
+
+  Future<void> clearHistory() async {
+    await _prefs.remove(_kHistory);
+    notifyListeners();
+  }
+
+  Map<String, dynamic> exportData() => {
+        'knownWords': (_prefs.getStringList(_kKnown) ?? const <String>[]).toList(),
+        'history': history.toList(),
+      };
+
+  Future<({int known, int history})> importData(
+    Map<String, dynamic> data, {
+    bool replace = false,
+  }) async {
+    final incomingKnown = ((data['knownWords'] as List?) ?? const [])
+        .map((e) => e.toString().trim())
+        .where((e) => e.isNotEmpty)
+        .toList();
+    final incomingHistory = ((data['history'] as List?) ?? const [])
+        .map((e) => e.toString().trim())
+        .where((e) => e.isNotEmpty)
+        .toList();
+    final knownSet = replace
+        ? <String>{}
+        : (_prefs.getStringList(_kKnown) ?? const <String>[]).toSet();
+    knownSet.addAll(incomingKnown);
+    await _prefs.setStringList(_kKnown, knownSet.toList());
+    final mergedHist = <String>[];
+    final seen = <String>{};
+    for (final w in [...incomingHistory, if (!replace) ...history]) {
+      final low = w.toLowerCase();
+      if (seen.add(low)) mergedHist.add(w);
+      if (mergedHist.length >= maxHistory) break;
+    }
+    await _prefs.setStringList(_kHistory, mergedHist);
+    _invalidate();
+    notifyListeners();
+    return (known: knownSet.length, history: mergedHist.length);
   }
 
   Future<void> reset() async {

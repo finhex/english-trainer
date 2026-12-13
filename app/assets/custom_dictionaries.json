@@ -1,0 +1,58 @@
+{
+  "dictionaries": {
+    "my_notes": {
+      "name": "My Study Notes",
+      "description": "Personal definitions, translations, examples & memory tips",
+      "words": {
+        "time": {
+          "translations": [
+            "время",
+            "раз",
+            "czas"
+          ],
+          "pos": "noun",
+          "definition": "The ongoing sequence of events; also an occasion or instance.",
+          "examples": [
+            "Take your time — there is no rush.",
+            "This is the third time I have read this chapter."
+          ],
+          "notes": "Uncountable for general time ('have time'), countable for occasions ('three times')."
+        },
+        "resilient": {
+          "translations": [
+            "устойчивый",
+            "жизнестойкий",
+            "odporny"
+          ],
+          "pos": "adjective",
+          "definition": "Able to recover quickly after difficulties, stress, or change.",
+          "examples": [
+            "Small teams can be surprisingly resilient under pressure."
+          ],
+          "notes": "Collocations: resilient system, resilient mindset, bounce back."
+        }
+      }
+    },
+    "oxford_notes": {
+      "name": "Oxford Notes",
+      "description": "Custom reference entries & phrasal notes",
+      "words": {
+        "work": {
+          "translations": [
+            "работа",
+            "работать",
+            "praca",
+            "pracować"
+          ],
+          "pos": "noun / verb",
+          "definition": "Activity involving mental or physical effort to achieve a result; to function properly.",
+          "examples": [
+            "The new search feature works much faster now.",
+            "She finishes work at five o'clock."
+          ],
+          "notes": "Uncountable when meaning 'job/effort' (NOT 'a work' unless referring to a piece of art)."
+        }
+      }
+    }
+  }
+}

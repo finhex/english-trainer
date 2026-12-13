@@ -1,10 +1,13 @@
 import 'dart:math' as math;
 
+import 'dart:io' show Platform;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../list_header.dart';
 import '../locale_store.dart';
 import '../polish_pack.dart';
+import '../progress_backup.dart';
 import '../progress_store.dart';
 import '../strings.dart';
 import '../text_scale_store.dart';
@@ -12,6 +15,7 @@ import '../tts_service.dart';
 import '../widgets/size_slider.dart';
 import '../theme_store.dart';
 import '../words_store.dart';
+import '../window_pin_store.dart';
 import '../widgets/whole_list.dart';
 import '../widgets/side_scrollbar.dart';
 import '../widgets/whole_words.dart';
@@ -158,7 +162,7 @@ class SettingsScreen extends StatelessWidget {
       body: PageList(
           builder: (c, sides) => ListView(
                 controller: c,
-                padding: sides,
+                padding: EdgeInsets.only(bottom: 24 + MediaQuery.paddingOf(context).bottom) + sides,
                 scrollCacheExtent:
                     wholeList, // a still scrollbar (whole_list.dart)
                 children: [
@@ -417,10 +421,192 @@ class SettingsScreen extends StatelessWidget {
                       }
                     },
                   ),
-                  const AboutListTile(
-                    icon: Icon(Icons.info_outline),
-                    applicationName: 'English Trainer',
-                    applicationVersion: appVersion,
+                  if (!kIsWeb && (Platform.isLinux || Platform.isWindows || Platform.isMacOS))
+                    Builder(builder: (context) {
+                      final pin = context.watch<WindowPinStore>();
+                      return Column(
+                        children: [
+                          SwitchListTile(
+                            secondary: const Icon(Icons.push_pin_outlined),
+                            title: Text(tr3(
+                              lang,
+                              'Always on Top (Ctrl+T)',
+                              'Поверх всех окон (Ctrl+T)',
+                              'Zawsze na wierzchu (Ctrl+T)',
+                            )),
+                            subtitle: Text(tr3(
+                              lang,
+                              'Keep this window pinned in front of other windows',
+                              'Закрепляет окно поверх остальных окон',
+                              'Utrzymuje to okno nad pozostałymi oknami',
+                            )),
+                            value: pin.alwaysOnTop,
+                            onChanged: (v) => pin.setAlwaysOnTop(v),
+                          ),
+                          const Divider(),
+                        ],
+                      );
+                    }),
+                  ListTile(
+                    leading: const Icon(Icons.upload_file_outlined),
+                    title: Text(tr3(
+                      lang,
+                      'Export progress (JSON)',
+                      'Экспорт прогресса (JSON)',
+                      'Eksportuj postęp (JSON)',
+                    )),
+                    subtitle: Text(tr3(
+                      lang,
+                      'Save or copy completed lessons, practice counters, and known words',
+                      'Сохранить или скопировать пройденные уроки, практику и изученные слова',
+                      'Zapisz lub skopiuj ukończone lekcje, ćwiczenia i znane słowa',
+                    )),
+                    onTap: () => showExportProgressDialog(
+                      context,
+                      progress: context.read<ProgressStore>(),
+                      words: context.read<WordsStore>(),
+                      lang: lang,
+                    ),
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.download_for_offline_outlined),
+                    title: Text(tr3(
+                      lang,
+                      'Import progress (JSON)',
+                      'Импорт прогресса (JSON)',
+                      'Importuj postęp (JSON)',
+                    )),
+                    subtitle: Text(tr3(
+                      lang,
+                      'Restore or merge lessons & words progress from a backup file or JSON',
+                      'Восстановить или объединить прогресс из файла резервной копии или JSON',
+                      'Przywróć lub połącz postęp z pliku kopii zapasowej lub JSON',
+                    )),
+                    onTap: () => showImportProgressDialog(
+                      context,
+                      progress: context.read<ProgressStore>(),
+                      words: context.read<WordsStore>(),
+                      lang: lang,
+                    ),
+                  ),
+                  Builder(builder: (context) {
+                    final loc = context.watch<LocaleStore>();
+                    return Column(
+                      children: [
+                        SwitchListTile(
+                          secondary: const Icon(Icons.download_outlined),
+                          title: Text(tr3(
+                            lang,
+                            'Show download buttons',
+                            'Кнопки скачивания',
+                            'Przyciski pobierania',
+                          )),
+                          subtitle: Text(tr3(
+                            lang,
+                            'Enable or hide download buttons in Books, Lessons, and Vocabulary',
+                            'Включить или скрыть кнопки скачивания в Книгах, Уроках и Словаре',
+                            'Włącz lub ukryj przyciski pobierania w Książkach, Lekcjach i Słowniku',
+                          )),
+                          value: loc.downloadsEnabled,
+                          onChanged: (v) => loc.setDownloadsEnabled(v),
+                        ),
+                        SwitchListTile(
+                          secondary: const Icon(Icons.school_outlined),
+                          title: Text(tr3(
+                            lang,
+                            '"Mark as known" in Next/Prev bar',
+                            '«Знаю слово» в панели Назад/Дальше',
+                            '«Znam słowo» na pasku Poprz./Nast.',
+                          )),
+                          subtitle: Text(tr3(
+                            lang,
+                            'Show a smaller "Mark as known" button first, before equal-sized Prev and Next buttons',
+                            'Показать уменьшенную кнопку «Знаю слово» слева перед равными кнопками Назад и Дальше',
+                            'Pokaż mniejszy przycisk «Znam słowo» po lewej przed równymi przyciskami Poprz. i Nast.',
+                          )),
+                          value: loc.knownInBottomBar,
+                          onChanged: (v) => loc.setKnownInBottomBar(v),
+                        ),
+                        SwitchListTile(
+                          secondary: const Icon(Icons.help_outline),
+                          title: Text(tr3(
+                            lang,
+                            'Disable Yes/No for "Mark as known"',
+                            'Отключить «Да/Нет» для «Знаю слово»',
+                            'Wyłącz Tak/Nie dla «Znam słowo»',
+                          )),
+                          subtitle: Text(tr3(
+                            lang,
+                            'Skip Yes/No confirmation when marking words as known (only for Mark as known)',
+                            'Не спрашивать «Да/Нет» при отметке слова изученным (только для «Знаю слово»)',
+                            'Pomiń pytanie Tak/Nie przy oznaczaniu słowa jako znanego (tylko dla «Znam słowo»)',
+                          )),
+                          value: loc.disableKnownConfirm,
+                          onChanged: (v) => loc.setDisableKnownConfirm(v),
+                        ),
+                      ],
+                    );
+                  }),
+                  const Divider(),
+                  ListTile(
+                    leading: const Icon(Icons.info_outline),
+                    title: Text(tr3(
+                      lang,
+                      'About English Trainer',
+                      'О программе English Trainer',
+                      'O aplikacji English Trainer',
+                    )),
+                    subtitle: const Text(appVersion),
+                    onTap: () => showDialog<void>(
+                      context: context,
+                      builder: (ctx) => AlertDialog(
+                        title: const Text('English Trainer'),
+                        content: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 480),
+                          child: SingleChildScrollView(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  tr3(
+                                    lang,
+                                    'Version $appVersion',
+                                    'Версия $appVersion',
+                                    'Wersja $appVersion',
+                                  ),
+                                  style: Theme.of(ctx).textTheme.titleSmall,
+                                ),
+                                const SizedBox(height: 12),
+                                Text(tr3(
+                                  lang,
+                                  'Offline English learning app with lessons, interactive practice, vocabulary, book chapters, and guides.',
+                                  'Офлайн-приложение для изучения английского языка: уроки, практика, словарь, книга и руководства.',
+                                  'Aplikacja offline do nauki języka angielskiego: lekcje, ćwiczenia, słownictwo, książka i poradniki.',
+                                )),
+                              ],
+                            ),
+                          ),
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () {
+                              Navigator.pop(ctx);
+                              showLicensePage(
+                                context: context,
+                                applicationName: 'English Trainer',
+                                applicationVersion: appVersion,
+                              );
+                            },
+                            child: Text(tr3(lang, 'View licenses', 'Лицензии', 'Licencje')),
+                          ),
+                          FilledButton(
+                            onPressed: () => Navigator.pop(ctx),
+                            child: Text(tr3(lang, 'Close', 'Закрыть', 'Zamknij')),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ],
               )),

@@ -10,6 +10,7 @@ const Map<String, IconData> _iconMap = {
   'category': Icons.category_outlined,
   'quiz': Icons.quiz_outlined,
   'translate': Icons.translate,
+  'checklist': Icons.checklist_outlined,
 };
 
 IconData iconFor(String name) => _iconMap[name] ?? Icons.quiz_outlined;
@@ -66,6 +67,26 @@ class AppConfig {
       levels[int.parse(k)] = v as String;
     });
     if (practices.isEmpty) return AppConfig.fallback();
+    practices.putIfAbsent(
+      'multiple_choice',
+      () => PracticeConfig(
+          type: 'multiple_choice',
+          label: 'Multiple choice',
+          subtitle: 'Choose the right answer',
+          icon: 'quiz',
+          goal: 10,
+          order: 4),
+    );
+    practices.putIfAbsent(
+      'multi_select',
+      () => PracticeConfig(
+          type: 'multi_select',
+          label: 'Multi-select',
+          subtitle: 'Select all correct answers',
+          icon: 'checklist',
+          goal: 10,
+          order: 5),
+    );
     return AppConfig(practices: practices, levels: levels);
   }
 
@@ -92,6 +113,20 @@ class AppConfig {
               icon: 'category',
               goal: 70,
               order: 3),
+          'multiple_choice': PracticeConfig(
+              type: 'multiple_choice',
+              label: 'Multiple choice',
+              subtitle: '',
+              icon: 'quiz',
+              goal: 10,
+              order: 4),
+          'multi_select': PracticeConfig(
+              type: 'multi_select',
+              label: 'Multi-select',
+              subtitle: '',
+              icon: 'checklist',
+              goal: 10,
+              order: 5),
         },
         levels: const {},
       );

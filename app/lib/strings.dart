@@ -58,6 +58,24 @@ const Map<String, Map<String, String>> _s = {
   },
   'p_gap_fill': {'en': 'Fill the gap', 'ru': 'Заполните пропуск'},
   'p_word_type': {'en': 'Word types', 'ru': 'Части речи'},
+  'p_multiple_choice': {'en': 'Multiple choice', 'ru': 'Выбор ответа'},
+  'p_multiple_choice_sub': {
+    'en': 'Choose the right answer from the options',
+    'ru': 'Выберите правильный вариант из списка'
+  },
+  'p_multi_select': {'en': 'Multi-select', 'ru': 'Множественный выбор'},
+  'p_multi_select_sub': {
+    'en': 'Select all correct answers',
+    'ru': 'Выберите все правильные варианты'
+  },
+  'select_all_correct': {
+    'en': 'Select all correct answers',
+    'ru': 'Выберите все правильные ответы'
+  },
+  'select_all_of_type': {
+    'en': 'Select all words of type:',
+    'ru': 'Выберите все слова части речи:'
+  },
   'p_word_order_sub': {
     'en': 'Arrange the word tiles into the correct sentence',
     'ru': 'Составьте предложение из слов'
@@ -416,3 +434,10 @@ String levelLabel(String lang, String name) => name.replaceAllMapped(
 /// Practice label/subtitle by type, localized.
 String practiceLabel(String lang, String type) => tr(lang, 'p_$type');
 String practiceSub(String lang, String type) => tr(lang, 'p_${type}_sub');
+
+/// Localized string across all three supported languages (EN / RU / PL).
+String tr3(String lang, String en, String ru, String pl) {
+  if (lang == 'ru') return ru;
+  if (lang == 'pl') return pl;
+  return en;
+}

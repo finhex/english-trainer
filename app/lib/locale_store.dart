@@ -4,6 +4,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// The app UI language. English is the default; Russian is the alternative.
 class LocaleStore extends ChangeNotifier {
   static const _key = 'ui_lang';
+  static const _kDownloads = 'downloads_enabled';
+  static const _kKnownInBottomBar = 'known_in_bottom_bar';
+  static const _kDisableKnownConfirm = 'disable_known_confirm';
   final SharedPreferences _prefs;
   LocaleStore(this._prefs);
 
@@ -31,4 +34,28 @@ class LocaleStore extends ChangeNotifier {
     await _prefs.setString(_key, lang);
     notifyListeners();
   }
+
+  bool get downloadsEnabled => _prefs.getBool(_kDownloads) ?? false;
+
+  Future<void> setDownloadsEnabled(bool enabled) async {
+    await _prefs.setBool(_kDownloads, enabled);
+    notifyListeners();
+  }
+
+  bool get knownInBottomBar => _prefs.getBool(_kKnownInBottomBar) ?? false;
+
+  Future<void> setKnownInBottomBar(bool enabled) async {
+    await _prefs.setBool(_kKnownInBottomBar, enabled);
+    notifyListeners();
+  }
+
+  bool get disableKnownConfirm =>
+      _prefs.getBool(_kDisableKnownConfirm) ?? false;
+
+  Future<void> setDisableKnownConfirm(bool disabled) async {
+    await _prefs.setBool(_kDisableKnownConfirm, disabled);
+    notifyListeners();
+  }
+
+  bool get askKnownConfirm => !disableKnownConfirm;
 }

@@ -165,8 +165,28 @@ class DocRenderer {
   /// much narrower - so a page zoomed in on a wide screen takes its narrower
   /// layout, as it would in a browser.
   final double zoom;
+  final String findQuery;
+  final int activeMatch;
+  final GlobalKey? activeFindKey;
+  bool _usedActiveKey = false;
+  int matchCount = 0;
+  int activeMatchBlockIndex = -1;
+  int _currentBlockIdx = 0;
+  int _matchCounter = 0;
+  int _targetMatch = -1;
+  RegExp? _findRe;
   DocRenderer(this.page, this.screen, this.dark,
-      {this.anchor, this.anchorKey, this.zoom = 1});
+      {this.anchor,
+      this.anchorKey,
+      this.zoom = 1,
+      this.findQuery = '',
+      this.activeMatch = 0,
+      this.activeFindKey}) {
+    final q = findQuery.trim();
+    if (q.isNotEmpty) {
+      _findRe = RegExp(RegExp.escape(q), caseSensitive: false);
+    }
+  }
 
   static const _clear = Color(0x00000000);
 
@@ -342,12 +362,111 @@ class DocRenderer {
   // ---- the page ----------------------------------------------------------
   /// The page as blocks one under another, for the reader to scroll among
   /// and open at: the guide's opening, then each of the Part's children.
-  List<Widget> blocks() {
-    final out = <Widget>[];
+  int _countVisibleMatches(Object x, DocStyle inh) {
+    final re = _findRe;
+    if (re == null) return 0;
+    if (x is String) {
+      var c = 0;
+      for (final s in verdictSpans(_transform(x, inh), textStyle(inh), dark)) {
+        if (s is TextSpan && s.text != null && s.children == null) {
+          c += re.allMatches(s.text!).length;
+        }
+      }
+      return c;
+    }
+    if (x is List<Object>) {
+      var c = 0;
+      for (final k in x) {
+        c += _countVisibleMatches(k, inh);
+      }
+      return c;
+    }
+    final n = x as DocNode;
+    final s = _styleOf(n.widths);
+    if ((s['display'] ?? '') == 'none') return 0;
+    if (n.svg != null) return 0;
+    final st = _inherit(inh, s);
+    var c = 0;
+    for (final k in n.kids) {
+      c += _countVisibleMatches(k, st);
+    }
+    return c;
+  }
+
+  void _prepareFindTarget() {
+    _matchCounter = 0;
+    _usedActiveKey = false;
+    activeMatchBlockIndex = -1;
+    _targetMatch = -1;
+    if (_findRe == null) return;
+    var total = 0;
     for (final top in page.top) {
       final s = _styleOf(top.widths);
       final inh = _inherit(const {}, s);
       if (top.tag != 'section') {
+        total += _countVisibleMatches(top, inh);
+      } else {
+        for (final k in sectionItems(top)) {
+          total += _countVisibleMatches(k, inh);
+        }
+      }
+    }
+    if (total > 0) {
+      _targetMatch = ((activeMatch % total) + total) % total;
+    }
+  }
+
+  List<InlineSpan> _highlightTextSpans(String text, TextStyle? style) {
+    final re = _findRe;
+    if (re == null || text.isEmpty) return unbrokenSpans(text, style);
+    final matches = re.allMatches(text).toList();
+    if (matches.isEmpty) return unbrokenSpans(text, style);
+    final res = <InlineSpan>[];
+    var last = 0;
+    for (final m in matches) {
+      if (m.start > last) {
+        res.addAll(unbrokenSpans(text.substring(last, m.start), style));
+      }
+      final isActive = _matchCounter == _targetMatch;
+      if (isActive && activeMatchBlockIndex < 0) {
+        activeMatchBlockIndex = _currentBlockIdx;
+      }
+      _matchCounter++;
+      final hitStyle = (style ?? const TextStyle()).copyWith(
+        backgroundColor:
+            isActive ? const Color(0xFFFF9800) : const Color(0xFFFFEB3B),
+        color: Colors.black,
+        fontWeight: isActive ? FontWeight.bold : null,
+      );
+      if (isActive && activeFindKey != null && !_usedActiveKey) {
+        _usedActiveKey = true;
+        res.add(WidgetSpan(
+          alignment: PlaceholderAlignment.baseline,
+          baseline: TextBaseline.alphabetic,
+          child: KeyedSubtree(
+            key: activeFindKey,
+            child: Text(m.group(0)!, style: hitStyle),
+          ),
+        ));
+      } else {
+        res.add(TextSpan(text: m.group(0)!, style: hitStyle));
+      }
+      last = m.end;
+    }
+    if (last < text.length) {
+      res.addAll(unbrokenSpans(text.substring(last), style));
+    }
+    return res;
+  }
+
+  List<Widget> blocks() {
+    final out = <Widget>[];
+    _prepareFindTarget();
+    for (final top in page.top) {
+      final s = _styleOf(top.widths);
+      final inh = _inherit(const {}, s);
+      if (top.tag != 'section') {
+        _currentBlockIdx = out.length;
         out.add(_box(top, inh, background));
         continue;
       }
@@ -360,6 +479,7 @@ class DocRenderer {
         final m = k is DocNode ? _styleOf(k.widths) : const <String, String>{};
         final above = i == 0 ? first : math.max(gap, len(m['margin-top']) ?? 0);
         gap = len(m['margin-bottom']) ?? 0;
+        _currentBlockIdx = out.length;
         out.add(Padding(
           padding: EdgeInsets.only(top: above),
           child: k is DocNode
@@ -368,6 +488,7 @@ class DocRenderer {
         ));
       }
     }
+    matchCount = _matchCounter;
     return out;
   }
 
@@ -728,7 +849,7 @@ class DocRenderer {
       // stress mark inside it whole (unbrokenSpans)
       for (final s in verdictSpans(_transform(x, inh), textStyle(inh), dark)) {
         out.addAll(s is TextSpan && s.text != null && s.children == null
-            ? unbrokenSpans(s.text!, s.style)
+            ? _highlightTextSpans(s.text!, s.style)
             : [s]);
       }
       return;
@@ -1548,13 +1669,21 @@ class DocPartView extends StatefulWidget {
   final String? anchor;
   final String loading;
   final double zoom;
+  final String findQuery;
+  final int activeMatch;
+  final ValueChanged<int>? onMatchCount;
+  final Widget Function()? fallback;
   const DocPartView(
       {super.key,
       required this.id,
       required this.lang,
       this.anchor,
       this.loading = '',
-      this.zoom = 1});
+      this.zoom = 1,
+      this.findQuery = '',
+      this.activeMatch = 0,
+      this.onMatchCount,
+      this.fallback});
 
   @override
   State<DocPartView> createState() => _DocPartViewState();
@@ -1562,7 +1691,10 @@ class DocPartView extends StatefulWidget {
 
 class _DocPartViewState extends State<DocPartView> {
   DocPages? _pages;
+  bool _ready = false;
   final _anchorKey = GlobalKey();
+  final _activeFindKey = GlobalKey();
+  int _lastReportedMatches = -1;
 
   @override
   void initState() {
@@ -1570,12 +1702,19 @@ class _DocPartViewState extends State<DocPartView> {
     DocPages.load().then((p) {
       if (mounted) setState(() => _pages = p);
     });
+    Future<void>.delayed(const Duration(milliseconds: 140), () {
+      if (mounted) setState(() => _ready = true);
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final pages = _pages;
-    if (pages == null || !pages.has(widget.id)) {
+    if (!_ready || pages == null) {
+      return ReadingView.blocks(blocks: const [], loading: widget.loading);
+    }
+    if (!pages.has(widget.id)) {
+      if (widget.fallback != null) return widget.fallback!();
       return ReadingView.blocks(blocks: const [], loading: widget.loading);
     }
     final page = pages.page(widget.id, widget.lang);
@@ -1586,9 +1725,22 @@ class _DocPartViewState extends State<DocPartView> {
     final zoom = widget.zoom * MediaQuery.textScalerOf(context).scale(1);
     return MediaQuery.withNoTextScaling(
         child: LayoutBuilder(builder: (context, c) {
+      final q = widget.findQuery.trim();
       final r = DocRenderer(page, c.maxWidth, dark,
-          anchor: widget.anchor, anchorKey: _anchorKey, zoom: zoom);
+          anchor: widget.anchor,
+          anchorKey: _anchorKey,
+          zoom: zoom,
+          findQuery: q,
+          activeMatch: widget.activeMatch,
+          activeFindKey: q.isNotEmpty ? _activeFindKey : null);
       final blocks = r.blocks();
+      if (widget.onMatchCount != null && r.matchCount != _lastReportedMatches) {
+        _lastReportedMatches = r.matchCount;
+        final count = r.matchCount;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) widget.onMatchCount?.call(count);
+        });
+      }
       // the block the subsection is in
       var start = 0, at = 0;
       for (final top in page.top) {
@@ -1621,6 +1773,14 @@ class _DocPartViewState extends State<DocPartView> {
           start: start,
           anchorKey: widget.anchor == null ? null : _anchorKey,
           loading: widget.loading,
+          scrollToBlockIndex:
+              q.isNotEmpty && r.activeMatchBlockIndex >= 0
+                  ? r.activeMatchBlockIndex
+                  : null,
+          scrollNonce: q.isEmpty
+              ? null
+              : Object.hash(widget.id, q, widget.activeMatch, r.matchCount),
+          activeFindKey: q.isNotEmpty ? _activeFindKey : null,
         ),
       );
     }));

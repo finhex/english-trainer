@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../content_repository.dart';
@@ -18,6 +19,9 @@ import '../widgets/loading.dart';
 import '../widgets/side_scrollbar.dart';
 import '../widgets/whole_words.dart';
 import '../widgets/page_width.dart';
+import '../widgets/ctrl_f_listener.dart';
+import '../markdown_export.dart';
+import '../widgets/reader_find_bar.dart';
 import '../widgets/chosen_size.dart';
 
 // numbered subsection ("### 15.1 Title", "#### 15.1.1 Title")
@@ -123,14 +127,142 @@ class _KnownLength extends SliverChildBuilderDelegate {
 ///
 /// The Docs tab is the same screen over the illustrated guides: each guide
 /// stands where a Part does, and its Parts are the chapters.
+/// Books home: clean group selection just like Vocabulary (Main Book,
+/// Docs & Guides, and any Custom Books). Tap any book to browse its chapters.
+/// Shows an immediate loading frame on tab press so switching never freezes.
 class BookScreen extends StatefulWidget {
   final bool docs;
   const BookScreen({super.key, this.docs = false});
+
   @override
-  State<BookScreen> createState() => _BookScreenState();
+  State<BookScreen> createState() => _BookScreenHubState();
 }
 
-class _BookScreenState extends State<BookScreen> {
+class _BookScreenHubState extends State<BookScreen> {
+  bool _ready = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() => _ready = true);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final lang = context.watch<LocaleStore>().lang;
+    if (!_ready) {
+      return Scaffold(
+        appBar: AppBar(title: Text(tr(lang, 'nav_book'))),
+        body: Loading(tr3(
+          lang,
+          'Loading books…',
+          'Загрузка книг…',
+          'Ładowanie książek…',
+        )),
+      );
+    }
+    final repo = context.watch<ContentRepository>();
+    final books = repo.books;
+
+    return Scaffold(
+      appBar: AppBar(title: Text(tr(lang, 'nav_book'))),
+      body: PageList(
+        builder: (c, sides) => ListView.builder(
+          controller: c,
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.fromLTRB(
+                  12, 12, 12, 40 + MediaQuery.paddingOf(context).bottom) +
+              sides,
+          itemCount: books.length,
+          itemBuilder: (context, idx) {
+            final book = books[idx];
+            final sub = book.subtitleFor(lang).trim();
+            final countLabel = book.isDocs
+                ? tr3(
+                    lang,
+                    '${book.chapters.length} guides',
+                    '${book.chapters.length} руководств',
+                    '${book.chapters.length} poradników',
+                  )
+                : tr3(
+                    lang,
+                    '${book.chapters.length} chapters',
+                    '${book.chapters.length} глав',
+                    '${book.chapters.length} rozdziałów',
+                  );
+            return Card(
+              margin: const EdgeInsets.symmetric(vertical: 6),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => BookChaptersScreen(
+                      book: book,
+                      docs: book.isDocs,
+                    ),
+                  ),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Icon(
+                        book.isDocs
+                            ? Icons.description_outlined
+                            : book.isCustom
+                                ? Icons.library_books_outlined
+                                : Icons.auto_stories_outlined,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            WholeWords(
+                              book.titleFor(lang),
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleMedium
+                                  ?.copyWith(fontWeight: FontWeight.w600),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              sub.isNotEmpty ? '$sub · $countLabel' : countLabel,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodySmall
+                                  ?.copyWith(
+                                      color: Theme.of(context).hintColor),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Icon(Icons.chevron_right),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class BookChaptersScreen extends StatefulWidget {
+  final BookInfo? book;
+  final bool docs;
+  const BookChaptersScreen({super.key, this.book, this.docs = false});
+  @override
+  State<BookChaptersScreen> createState() => _BookChaptersScreenState();
+}
+
+class _BookChaptersScreenState extends State<BookChaptersScreen> {
   String _query = '';
   // Whether the contents have been built yet. The first time the tab is
   // opened they take a moment - every chapter's subsections found, every row
@@ -143,12 +275,13 @@ class _BookScreenState extends State<BookScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    Future<void>.delayed(const Duration(milliseconds: 140), () {
       if (mounted) setState(() => _warm = true);
     });
   }
 
   final TextEditingController _search = TextEditingController();
+  final FocusNode _searchFocus = FocusNode();
   final ScrollController _list = ScrollController();
 
   // update the query and jump the results back to the top (a fresh search
@@ -163,6 +296,7 @@ class _BookScreenState extends State<BookScreen> {
   @override
   void dispose() {
     _search.dispose();
+    _searchFocus.dispose();
     _list.dispose();
     super.dispose();
   }
@@ -173,6 +307,7 @@ class _BookScreenState extends State<BookScreen> {
         padding: const EdgeInsets.all(12),
         child: TextField(
           controller: _search,
+          focusNode: _searchFocus,
           decoration: InputDecoration(
             prefixIcon: searchIcon(context),
             prefixIconConstraints: searchIconBox,
@@ -195,12 +330,12 @@ class _BookScreenState extends State<BookScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final repo = context.read<ContentRepository>();
+    final repo = context.watch<ContentRepository>();
     final lang = context.watch<LocaleStore>().lang;
     if (!_warm) {
       return Scaffold(
         appBar: AppBar(
-            title: Text(tr(lang, widget.docs ? 'nav_docs' : 'nav_book'))),
+            title: Text(widget.book?.titleFor(lang) ?? tr(lang, widget.docs ? 'nav_docs' : 'nav_book'), maxLines: 1, overflow: TextOverflow.ellipsis)),
         body: Column(children: [
           _searchField(lang),
           Expanded(
@@ -209,15 +344,17 @@ class _BookScreenState extends State<BookScreen> {
         ]),
       );
     }
-    final order = widget.docs ? repo.docsOrder : repo.bookOrder;
+    final activeBook = widget.book;
+    final isDocs = activeBook?.isDocs ?? widget.docs;
+    final order = activeBook?.chapters ?? (widget.docs ? repo.docsOrder : repo.bookOrder);
     final scheme = Theme.of(context).colorScheme;
     final q = _query.toLowerCase();
 
     // "part 2", "part 11-b", "part 11 b", "part2", "часть 2" → exact Part-number
     // query; the guides have no such Parts, so there it is plain text
-    final pq = widget.docs
+    final pq = isDocs
         ? null
-        : RegExp(r'^(?:part|часть)\s*(\d+)\s*-?\s*([a-z]?)$').firstMatch(q);
+        : RegExp(r'^(?:part|часть|część)\s*(\d+)\s*-?\s*([a-z]?)$').firstMatch(q);
     final pqNum = pq != null ? int.parse(pq.group(1)!) : -1;
     final pqSuf = pq?.group(2) ?? '';
 
@@ -228,7 +365,8 @@ class _BookScreenState extends State<BookScreen> {
       }
       return ch.title.toLowerCase().contains(q) ||
           ch.titleRu.toLowerCase().contains(q) ||
-          repo.partName(ch.part, lang).toLowerCase().contains(q) ||
+          ch.titlePl.toLowerCase().contains(q) ||
+          repo.partNameFor(ch, lang).toLowerCase().contains(q) ||
           ch.grammarFor(lang).toLowerCase().contains(q);
     }
 
@@ -252,7 +390,8 @@ class _BookScreenState extends State<BookScreen> {
         final subM = subs.where((s) => s.hay.contains(q)).toList();
         final struct = ch.title.toLowerCase().contains(q) ||
             ch.titleRu.toLowerCase().contains(q) ||
-            repo.partName(ch.part, lang).toLowerCase().contains(q);
+            ch.titlePl.toLowerCase().contains(q) ||
+            repo.partNameFor(ch, lang).toLowerCase().contains(q);
         final body = ch.grammarFor(lang).toLowerCase().contains(q);
         include = struct || subM.isNotEmpty || body;
         // show the matching subsections when there are any; otherwise all
@@ -261,7 +400,7 @@ class _BookScreenState extends State<BookScreen> {
       if (!include) continue;
       if (ch.part != currentPart) {
         currentPart = ch.part;
-        rows.add(_Row(0, repo.partName(ch.part, lang)));
+        rows.add(_Row(0, repo.partNameFor(ch, lang)));
       }
       rows.add(_Row(1, ch.topicFor(lang), ch));
       for (final s in subShow) {
@@ -365,7 +504,7 @@ class _BookScreenState extends State<BookScreen> {
         extentsWidth = width;
         // the same rows, width and text size measure the same: a second visit
         // to the tab, or a rebuild, reuses them
-        final key = '${widget.docs}|$lang|$q|$width|${scaler.scale(100)}|'
+        final key = '${widget.book?.id ?? widget.docs}|$lang|$q|$width|${scaler.scale(100)}|'
             '${rows.length}';
         extents = _extentCache.putIfAbsent(
             key,
@@ -432,9 +571,48 @@ class _BookScreenState extends State<BookScreen> {
 
     // the contents are for finding a chapter, not for copying: only the
     // search field takes a selection here (the chapters themselves do)
-    return Scaffold(
-      appBar:
-          AppBar(title: Text(tr(lang, widget.docs ? 'nav_docs' : 'nav_book'))),
+    final exportBook = activeBook ??
+        BookInfo(
+          id: isDocs ? 'docs' : 'main',
+          title: tr(lang, isDocs ? 'nav_docs' : 'nav_book'),
+          chapters: order,
+          isDocs: isDocs,
+        );
+    return CtrlFScope(
+      onCtrlF: () {
+        _searchFocus.requestFocus();
+        _search.selection = TextSelection(
+          baseOffset: 0,
+          extentOffset: _search.text.length,
+        );
+      },
+      child: Scaffold(
+      appBar: AppBar(
+        title: Text(
+          widget.book?.titleFor(lang) ?? tr(lang, isDocs ? 'nav_docs' : 'nav_book'),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        actions: [
+          if (context.watch<LocaleStore>().downloadsEnabled)
+            IconButton(
+              icon: const Icon(Icons.download_outlined),
+              tooltip: tr3(
+                lang,
+                'Export book as .md',
+                'Экспорт книги в .md',
+                'Eksportuj książkę jako .md',
+              ),
+              onPressed: () => exportBookAsMarkdown(
+                context,
+                book: exportBook,
+                repo: repo,
+                lang: lang,
+              ),
+            ),
+          const SizedBox(width: 6),
+        ],
+      ),
       body: Column(
         children: [
           _searchField(lang),
@@ -447,7 +625,8 @@ class _BookScreenState extends State<BookScreen> {
                     child: LayoutBuilder(
                         builder: (context, box) => ListView.custom(
                               controller: _list,
-                              padding: const EdgeInsets.only(bottom: 16) +
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              padding: EdgeInsets.only(bottom: 32 + MediaQuery.paddingOf(context).bottom) +
                                   pageSides(box.maxWidth, pageWidth(context)),
                               itemExtentBuilder: (i, d) => i < rows.length
                                   ? extentOf(i, d.crossAxisExtent)
@@ -461,6 +640,7 @@ class _BookScreenState extends State<BookScreen> {
           ),
         ],
       ),
+    ),
     );
   }
 }
@@ -482,6 +662,39 @@ class _ChapterReaderScreenState extends State<ChapterReaderScreen> {
   // its top. ReadingView shows the spinner a long chapter needs and scrolls to
   // the subsection.
   late String? _anchor = widget.anchor;
+  bool _findOpen = false;
+  final _findCtrl = TextEditingController();
+  final _findFocus = FocusNode();
+  int _findMatches = 0;
+  int _activeMatch = 0;
+
+  @override
+  void dispose() {
+    _findCtrl.dispose();
+    _findFocus.dispose();
+    super.dispose();
+  }
+
+  void _openFind() {
+    setState(() => _findOpen = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _findFocus.requestFocus();
+        _findCtrl.selection = TextSelection(
+          baseOffset: 0,
+          extentOffset: _findCtrl.text.length,
+        );
+      }
+    });
+  }
+
+  void _stepMatch(int delta) {
+    if (_findMatches <= 0) return;
+    setState(() {
+      _activeMatch = (_activeMatch + delta) % _findMatches;
+      if (_activeMatch < 0) _activeMatch += _findMatches;
+    });
+  }
 
   void _go(int delta) {
     final n = _i + delta;
@@ -489,6 +702,8 @@ class _ChapterReaderScreenState extends State<ChapterReaderScreen> {
       setState(() {
         _i = n;
         _anchor = null;
+        _findMatches = 0;
+        _activeMatch = 0;
       });
     }
   }
@@ -554,7 +769,7 @@ class _ChapterReaderScreenState extends State<ChapterReaderScreen> {
   @override
   Widget build(BuildContext context) {
     final lang = context.watch<LocaleStore>().lang;
-    final repo = context.read<ContentRepository>();
+    final repo = context.watch<ContentRepository>();
     final ch = widget.chapters[_i];
     final hasPrev = _i > 0;
     final hasNext = _i < widget.chapters.length - 1;
@@ -565,15 +780,15 @@ class _ChapterReaderScreenState extends State<ChapterReaderScreen> {
     // number go under it
     final heading = ch.isAppendix || ch.isDoc
         ? ch.topicFor(lang)
-        : '${ch.id}. ${ch.topicFor(lang)}';
+        : '${ch.number}. ${ch.topicFor(lang)}';
     final meta = ch.isDoc
-        ? '${repo.partName(ch.part, lang)}  ·  '
+        ? '${repo.partNameFor(ch, lang)}  ·  '
             '${tr(lang, RegExp(r'^[A-Z]').hasMatch(ch.number) ? 'doc_appendix' : 'doc_part')} '
             '${ch.number}'
         : ch.isAppendix
             ? ''
-            : '${repo.partName(ch.part, lang)}  ·  '
-                '${tr(lang, 'chapter')} ${ch.id}';
+            : '${repo.partNameFor(ch, lang)}  ·  '
+                '${tr(lang, 'chapter')} ${ch.number}';
     Widget plain() => ReadingView(
           key: ValueKey(ch.id),
           title: heading,
@@ -586,12 +801,59 @@ class _ChapterReaderScreenState extends State<ChapterReaderScreen> {
           // word types, build the sentence) - they are not listed under
           // Lessons
           trailing: _chapterPractices(context, ch, lang),
+          findQuery: _findOpen ? _findCtrl.text : '',
+          activeMatch: _activeMatch,
+          onMatchCount: (n) {
+            if (mounted && n != _findMatches) {
+              setState(() {
+                _findMatches = n;
+                if (_activeMatch >= n) _activeMatch = 0;
+              });
+            }
+          },
         );
-    return Scaffold(
+    return CtrlFScope(
+      onCtrlF: _openFind,
+      child: Scaffold(
       appBar: AppBar(
         title: Text.rich(titleSpan(heading),
             maxLines: 1, overflow: TextOverflow.ellipsis),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.search),
+            tooltip: tr3(lang, 'Find (Ctrl+F)', 'Поиск (Ctrl+F)', 'Szukaj (Ctrl+F)'),
+            onPressed: () {
+              if (_findOpen) {
+                setState(() {
+                  _findOpen = false;
+                  _findCtrl.clear();
+                  _findMatches = 0;
+                  _activeMatch = 0;
+                });
+              } else {
+                _openFind();
+              }
+            },
+          ),
+          if (context.watch<LocaleStore>().downloadsEnabled) ...[
+            const SizedBox(width: 16),
+            IconButton(
+              icon: const Icon(Icons.download_outlined),
+              tooltip: tr3(
+                lang,
+                'Export chapter as .md',
+                'Экспорт главы в .md',
+                'Eksportuj rozdział jako .md',
+              ),
+              onPressed: () => exportChapterAsMarkdown(
+                context,
+                chapter: ch,
+                repo: repo,
+                lang: lang,
+              ),
+            ),
+          ],
+          const SizedBox(width: 6),
           if (ch.isDoc)
             IconButton(
               key: const ValueKey('reading-options'),
@@ -601,7 +863,26 @@ class _ChapterReaderScreenState extends State<ChapterReaderScreen> {
             ),
         ],
       ),
-      body: !ch.isDoc
+      body: Column(
+        children: [
+          if (_findOpen)
+            ReaderFindBar(
+              controller: _findCtrl,
+              focusNode: _findFocus,
+              matchCount: _findMatches,
+              activeMatch: _activeMatch,
+              onChanged: () => setState(() => _activeMatch = 0),
+              onPrev: () => _stepMatch(-1),
+              onNext: () => _stepMatch(1),
+              onClose: () => setState(() {
+                _findOpen = false;
+                _findCtrl.clear();
+                _findMatches = 0;
+                _activeMatch = 0;
+              }),
+            ),
+          Expanded(
+            child: !ch.isDoc
           ? plain()
           : ListenableBuilder(
               listenable: DocReading.instance,
@@ -616,7 +897,18 @@ class _ChapterReaderScreenState extends State<ChapterReaderScreen> {
                       lang: lang,
                       anchor: _anchor,
                       zoom: reading.zoom,
-                      loading: tr(lang, 'loading_chapter'));
+                      loading: tr(lang, 'loading_chapter'),
+                      findQuery: _findOpen ? _findCtrl.text : '',
+                      activeMatch: _activeMatch,
+                      onMatchCount: (n) {
+                        if (mounted && n != _findMatches) {
+                          setState(() {
+                            _findMatches = n;
+                            if (_activeMatch >= n) _activeMatch = 0;
+                          });
+                        }
+                      },
+                      fallback: plain);
                 }
                 final mq = MediaQuery.of(context);
                 return MediaQuery(
@@ -627,7 +919,13 @@ class _ChapterReaderScreenState extends State<ChapterReaderScreen> {
                 );
               },
             ),
+          ),
+        ],
+      ),
       bottomNavigationBar: SafeArea(
+        top: false,
+        bottom: true,
+        minimum: const EdgeInsets.only(bottom: 4),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
           child: PageWidth(
@@ -653,6 +951,7 @@ class _ChapterReaderScreenState extends State<ChapterReaderScreen> {
               )),
         ),
       ),
+    ),
     );
   }
 }
@@ -660,7 +959,7 @@ class _ChapterReaderScreenState extends State<ChapterReaderScreen> {
 /// The practices a book chapter offers, rendered under its text so the
 /// gap-fill / word-type drills stay reachable from the Book.
 List<Widget> _chapterPractices(BuildContext context, Lesson ch, String lang) {
-  final repo = context.read<ContentRepository>();
+  final repo = context.watch<ContentRepository>();
   final progress = context.watch<ProgressStore>();
   final practices = repo.config.orderedPractices
       .where((p) => ch.itemsOfType(p.type).isNotEmpty)

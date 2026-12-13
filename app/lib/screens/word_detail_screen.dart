@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../dictionary_shards.dart';
@@ -14,6 +15,9 @@ import '../widgets/diki_entry.dart';
 import '../widgets/wooordhunt_entry.dart';
 import '../widgets/yadictionary_entry.dart';
 import '../widgets/copyable.dart';
+import '../widgets/ctrl_f_listener.dart';
+import '../widgets/loading.dart';
+import '../widgets/reader_find_bar.dart';
 import '../widgets/whole_list.dart';
 import '../widgets/side_scrollbar.dart';
 import '../widgets/whole_words.dart';
@@ -85,6 +89,13 @@ class WordDetailScreen extends StatefulWidget {
 class _WordDetailScreenState extends State<WordDetailScreen> {
   final TtsService _tts = TtsService.shared;
   final ScrollController _scroll = ScrollController();
+  final List<Word> _randomBackStack = [];
+  bool _ready = false;
+  bool _findOpen = false;
+  final _findCtrl = TextEditingController();
+  final _findFocus = FocusNode();
+  int _activeMatch = 0;
+  List<String> _findSnippets = const [];
   final _rng = Random();
   late Word _word;
   late bool _includeKnown; // toggle: include learned words in the rotation
@@ -123,11 +134,19 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
     super.initState();
     _word = widget.word;
     _includeKnown = widget.randomIncludeKnown;
+    Future<void>.delayed(const Duration(milliseconds: 90), () {
+      if (mounted) setState(() => _ready = true);
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<WordsStore>().recordViewed(_word.word);
+    });
   }
 
   @override
   void dispose() {
     _tts.dispose();
+    _findCtrl.dispose();
+    _findFocus.dispose();
     _scroll.dispose();
     super.dispose();
   }
@@ -165,20 +184,179 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
       next = _pick(store);
     }
     if (next == null) return;
+    final prevWord = _word;
     setState(() {
+      _randomBackStack.add(prevWord);
+      if (_randomBackStack.length > 100) _randomBackStack.removeAt(0);
       _dictionaries.remove(_word.word);
       _word = next!;
       _tapped = null; // the next word opens on a dictionary that has it
+      _activeMatch = 0;
     });
+    store.recordViewed(_word.word);
     _prepareNext(store);
     if (_scroll.hasClients) _scroll.jumpTo(0);
+  }
+
+
+  void _prevRandom(WordsStore store) {
+    if (_randomBackStack.isEmpty) return;
+    final prev = _randomBackStack.removeLast();
+    setState(() {
+      _word = prev;
+      _tapped = null;
+      _activeMatch = 0;
+    });
+    if (_scroll.hasClients) {
+      _scroll.jumpTo(0);
+    }
+    store.recordViewed(_word.word);
+  }
+
+  void _openFind() {
+    setState(() => _findOpen = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _findFocus.requestFocus();
+        _findCtrl.selection = TextSelection(
+          baseOffset: 0,
+          extentOffset: _findCtrl.text.length,
+        );
+      }
+    });
+  }
+
+  List<String> _collectWordMatches(
+      Word w, VocabRepository repo, String lang, String query) {
+    final q = query.trim().toLowerCase();
+    if (q.isEmpty) return const [];
+    final trForLang = w.translationsFor(lang);
+    final pool = <String>[
+      w.word,
+      if (w.simple.isNotEmpty) w.simple,
+      if (trForLang.isNotEmpty) trForLang.join(', '),
+      if (w.ru.isNotEmpty && lang != 'ru') w.ru.join(', '),
+      for (final ex in w.myExamples) ex,
+      for (final s in w.senses) ...[
+        if (s.definition.isNotEmpty) '${s.pos}: ${s.definition}',
+        if (s.example.isNotEmpty) s.example,
+        if (s.ru.isNotEmpty) s.ru.join(', '),
+      ],
+      for (final e in repo.extraTranslationsFor(w.word).entries)
+        '${repo.dictionaryLanguageName(e.key)}: ${e.value.join(', ')}',
+    ];
+    final hits = <String>[];
+    for (final chunk in pool) {
+      if (chunk.toLowerCase().contains(q)) {
+        hits.add(chunk);
+      }
+    }
+    return hits;
+  }
+
+  void _stepWordMatch(int delta) {
+    if (_findSnippets.isEmpty) return;
+    setState(() {
+      _activeMatch = (_activeMatch + delta) % _findSnippets.length;
+      if (_activeMatch < 0) _activeMatch += _findSnippets.length;
+    });
+    if (_scroll.hasClients && _findSnippets.length > 1) {
+      final frac = _activeMatch / (_findSnippets.length - 1);
+      final target = (_scroll.position.maxScrollExtent * frac)
+          .clamp(0.0, _scroll.position.maxScrollExtent);
+      _scroll.animateTo(target,
+          duration: const Duration(milliseconds: 220), curve: Curves.easeOut);
+    }
+  }
+
+  TextSpan _highlightedSnippet(String text, String query, TextStyle? base) {
+    final q = query.trim();
+    if (q.isEmpty) return TextSpan(text: text, style: base);
+    final re = RegExp(RegExp.escape(q), caseSensitive: false);
+    final spans = <TextSpan>[];
+    var last = 0;
+    for (final m in re.allMatches(text)) {
+      if (m.start > last) {
+        spans.add(TextSpan(text: text.substring(last, m.start), style: base));
+      }
+      spans.add(TextSpan(
+        text: m.group(0),
+        style: (base ?? const TextStyle()).copyWith(
+          backgroundColor: const Color(0xFFFF9800),
+          color: Colors.black,
+          fontWeight: FontWeight.bold,
+        ),
+      ));
+      last = m.end;
+    }
+    if (last < text.length) {
+      spans.add(TextSpan(text: text.substring(last), style: base));
+    }
+    return TextSpan(children: spans);
+  }
+  Future<void> _toggleKnownWithConfirm(
+      WordsStore store, LocaleStore locale, Word w, bool known) async {
+    if (!locale.askKnownConfirm) {
+      await store.setKnown(w.word, !known);
+      return;
+    }
+    final lang = locale.lang;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(
+          known
+              ? tr3(
+                  lang,
+                  'Remove from known?',
+                  'Убрать из изученных?',
+                  'Usunąć ze znanych?',
+                )
+              : tr3(
+                  lang,
+                  'Mark as known?',
+                  'Отметить как изученное?',
+                  'Oznaczyć jako znane?',
+                ),
+        ),
+        content: Text(
+          known
+              ? tr3(
+                  lang,
+                  'Unmark "${w.word}" as known?',
+                  'Убрать слово «${w.word}» из изученных?',
+                  'Usunąć słowo «${w.word}» ze znanych?',
+                )
+              : tr3(
+                  lang,
+                  'Mark "${w.word}" as known?',
+                  'Отметить слово «${w.word}» как изученное?',
+                  'Oznaczyć słowo «${w.word}» jako znane?',
+                ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(tr3(lang, 'No', 'Нет', 'Nie')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(tr3(lang, 'Yes', 'Да', 'Tak')),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) {
+      await store.setKnown(w.word, !known);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final w = _word;
     final store = context.watch<WordsStore>();
-    final lang = context.watch<LocaleStore>().lang;
+    final locale = context.watch<LocaleStore>();
+    final lang = locale.lang;
     final known = store.isKnown(w.word);
     final scheme = Theme.of(context).colorScheme;
     final isRandom = widget.randomPool != null;
@@ -190,10 +368,33 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
       byPos.putIfAbsent(s.pos, () => []).add(s);
     }
 
-    return Scaffold(
+    final repoForFind = context.watch<VocabRepository>();
+    _findSnippets = _findOpen ? _collectWordMatches(w, repoForFind, lang, _findCtrl.text) : const [];
+    if (_findSnippets.isNotEmpty && _activeMatch >= _findSnippets.length) {
+      _activeMatch = 0;
+    }
+    return CtrlFScope(
+      onCtrlF: _openFind,
+      child: Scaffold(
+      extendBody: false,
       appBar: AppBar(
-        title: Text(isRandom ? tr(lang, 'random_word') : w.word),
+        title: Text(isRandom ? tr(lang, 'random_word') : w.word, maxLines: 1, overflow: TextOverflow.ellipsis),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.search),
+            tooltip: tr3(lang, 'Find (Ctrl+F)', 'Поиск (Ctrl+F)', 'Szukaj (Ctrl+F)'),
+            onPressed: () {
+              if (_findOpen) {
+                setState(() {
+                  _findOpen = false;
+                  _findCtrl.clear();
+                  _activeMatch = 0;
+                });
+              } else {
+                _openFind();
+              }
+            },
+          ),
           if (isRandom)
             Padding(
               padding: const EdgeInsets.only(right: 8),
@@ -209,7 +410,54 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
             ),
         ],
       ),
-      body: Copyable(
+      body: Column(
+        children: [
+          if (_findOpen)
+            ReaderFindBar(
+              controller: _findCtrl,
+              focusNode: _findFocus,
+              matchCount: _findSnippets.length,
+              activeMatch: _activeMatch,
+              onChanged: () => setState(() => _activeMatch = 0),
+              onPrev: () => _stepWordMatch(-1),
+              onNext: () => _stepWordMatch(1),
+              onClose: () => setState(() {
+                _findOpen = false;
+                _findCtrl.clear();
+                _activeMatch = 0;
+              }),
+            ),
+          if (_findOpen && _findSnippets.isNotEmpty)
+            Material(
+              color: scheme.secondaryContainer.withValues(alpha: 0.65),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text.rich(
+                        _highlightedSnippet(
+                          _findSnippets[_activeMatch],
+                          _findCtrl.text,
+                          Theme.of(context).textTheme.bodyMedium,
+                        ),
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          Expanded(
+            child: !_ready
+                ? Loading(tr3(
+                    lang,
+                    'Loading word…',
+                    'Загрузка слова…',
+                    'Ładowanie słowa…',
+                  ))
+                : Copyable(
           child: SideScrollbar(
               controller: _scroll,
               child: LayoutBuilder(
@@ -217,7 +465,7 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
                         controller: _scroll,
                         scrollCacheExtent:
                             wholeList, // a still scrollbar (whole_list.dart)
-                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 96) +
+                        padding: EdgeInsets.fromLTRB(16, 16, 16, 140 + MediaQuery.paddingOf(context).bottom) +
                             pageSides(box.maxWidth, pageWidth(context)),
                         children: [
                           Row(
@@ -276,6 +524,45 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
                                   children: [part('UK', uk), part('US', us)])),
                             );
                           }),
+                          // Extra custom language dictionaries (ES, DE, FR, UK, etc.)
+                          Builder(builder: (context) {
+                            final repo = context.watch<VocabRepository>();
+                            final extra = repo.extraTranslationsFor(w.word);
+                            if (extra.isEmpty) return const SizedBox.shrink();
+                            return Padding(
+                              padding: const EdgeInsets.only(top: 6),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  for (final entry in extra.entries)
+                                    Padding(
+                                      padding: const EdgeInsets.only(bottom: 2),
+                                      child: Text.rich(
+                                        TextSpan(
+                                          style: Theme.of(context).textTheme.titleMedium,
+                                          children: [
+                                            TextSpan(
+                                              text: '${repo.dictionaryLanguageName(entry.key)}: ',
+                                              style: TextStyle(
+                                                color: Theme.of(context).hintColor,
+                                                fontStyle: FontStyle.italic,
+                                              ),
+                                            ),
+                                            TextSpan(
+                                              text: entry.value.join(', '),
+                                              style: TextStyle(
+                                                color: scheme.primary,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            );
+                          }),
                           // Polish translations, when the pack has this word
                           if (lang == 'pl' &&
                               w.translationsFor(lang).isNotEmpty) ...[
@@ -314,23 +601,67 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
                                 ),
                               ),
                           ],
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 10),
                           NotCopyable(
-                              child: Wrap(
-                            spacing: 8,
-                            children: [
-                              Chip(label: Text(levelLabel(lang, w.levelName))),
-                              for (final p in w.pos)
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
                                 Chip(
-                                  label: Text(posName(lang, _fullPos(p)),
-                                      style: const TextStyle(
-                                          color: Colors.white,
-                                          fontWeight: FontWeight.w600)),
-                                  backgroundColor: _posColor(p),
-                                  side: BorderSide.none,
+                                  materialTapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                  label: Text(levelLabel(lang, w.levelName)),
                                 ),
-                            ],
-                          )),
+                                const SizedBox(height: 12),
+                                FilledButton.tonalIcon(
+                                  style: FilledButton.styleFrom(
+                                    minimumSize: const Size(0, 44),
+                                    tapTargetSize:
+                                        MaterialTapTargetSize.shrinkWrap,
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                            BorderRadius.circular(12)),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 16, vertical: 10),
+                                    backgroundColor: known
+                                        ? const Color(0xFF3CA84B)
+                                        : null,
+                                    foregroundColor:
+                                        known ? Colors.white : null,
+                                  ),
+                                  icon: Icon(known
+                                      ? Icons.check_circle
+                                      : Icons.school_outlined),
+                                  label: OneLine(known
+                                      ? tr(lang, 'known')
+                                      : tr(lang, 'mark_known')),
+                                  onPressed: () => _toggleKnownWithConfirm(
+                                      store, locale, w, known),
+                                ),
+                                if (w.pos.isNotEmpty) ...[
+                                  const SizedBox(height: 12),
+                                  Wrap(
+                                    spacing: 10,
+                                    runSpacing: 10,
+                                    children: [
+                                      for (final p in w.pos)
+                                        Chip(
+                                          materialTapTargetSize:
+                                              MaterialTapTargetSize.shrinkWrap,
+                                          label: Text(
+                                              posName(lang, _fullPos(p)),
+                                              style: const TextStyle(
+                                                  color: Colors.white,
+                                                  fontWeight:
+                                                      FontWeight.w600)),
+                                          backgroundColor: _posColor(p),
+                                          side: BorderSide.none,
+                                        ),
+                                    ],
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
                           const SizedBox(height: 16),
 
                           // irregular verb forms (V1 · V2 · V3), when the word is one
@@ -483,23 +814,40 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
                                     const <Map<String, dynamic>>[];
                                 final yaData = snap.data?[3] ??
                                     const <Map<String, dynamic>>[];
-                                final has = {
+                                final customCodes = repo.customDictionaryCodes;
+                                final allSources = <String>[
+                                  ..._allSources,
+                                  for (final c in customCodes) 'custom:$c',
+                                ];
+                                final has = <String, bool>{
                                   'cambridge': cambridgeData.isNotEmpty,
                                   'diki': dikiData.isNotEmpty,
                                   'wooordhunt': whData.isNotEmpty,
                                   'yadictionary': yaData.isNotEmpty,
                                   'wordnet': hasWordNet,
                                   'freedict': hasRich,
+                                  for (final c in customCodes)
+                                    'custom:$c': repo.customDictionaryEntryFor(c, w.word) != null,
                                 };
-                                final shown = _tapped ??
-                                    (loading || has[_srcChoice]!
-                                        ? _srcChoice
-                                        : _allSources.firstWhere((s) => has[s]!,
-                                            orElse: () => _srcChoice));
+                                String sourceLabel(String s) {
+                                  if (s.startsWith('custom:')) {
+                                    return repo.dictionaryLanguageName(s.substring(7));
+                                  }
+                                  return tr(lang, 'src_$s');
+                                }
+                                final validChoice = allSources.contains(_srcChoice)
+                                    ? _srcChoice
+                                    : _allSources.first;
+                                final validTapped = (_tapped != null && allSources.contains(_tapped))
+                                    ? _tapped
+                                    : null;
+                                final shown = validTapped ??
+                                    (loading || (has[validChoice] ?? false)
+                                        ? validChoice
+                                        : allSources.firstWhere((s) => has[s] ?? false,
+                                            orElse: () => validChoice));
                                 final chooser = Padding(
                                   padding: const EdgeInsets.only(bottom: 14),
-                                  // chips that wrap, not a segmented bar: six dictionaries
-                                  // do not fit across a phone
                                   child: NotCopyable(
                                       child: Wrap(
                                     crossAxisAlignment:
@@ -512,9 +860,9 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
                                               color:
                                                   Theme.of(context).hintColor,
                                               fontSize: 13)),
-                                      for (final s in _allSources)
+                                      for (final s in allSources)
                                         ChoiceChip(
-                                          label: Text(tr(lang, 'src_$s')),
+                                          label: Text(sourceLabel(s)),
                                           selected: s == shown,
                                           showCheckmark: false,
                                           onSelected: (_) => setState(() {
@@ -571,7 +919,7 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
                                     ],
                                   );
                                 }
-                                if (!has[shown]!) {
+                                if (!(has[shown] ?? false)) {
                                   return Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
@@ -579,7 +927,122 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
                                       chooser,
                                       note(tr(lang, 'not_in_dictionary')
                                           .replaceAll('{name}',
-                                              tr(lang, 'src_$shown'))),
+                                              sourceLabel(shown))),
+                                    ],
+                                  );
+                                }
+                                if (shown.startsWith('custom:')) {
+                                  final cCode = shown.substring(7);
+                                  final cEntry = repo.customDictionaryEntryFor(cCode, w.word) ?? const <String, dynamic>{};
+                                  final cTrs = (cEntry['translations'] as List<String>?) ?? const <String>[];
+                                  final cPos = (cEntry['pos'] as String?) ?? '';
+                                  final cDef = (cEntry['definition'] as String?) ?? '';
+                                  final cExs = (cEntry['examples'] as List<String>?) ?? const <String>[];
+                                  final cNotes = (cEntry['notes'] as String?) ?? '';
+                                  final cDesc = repo.dictionaryDescription(cCode);
+                                  return Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      chooser,
+                                      Container(
+                                        width: double.infinity,
+                                        padding: const EdgeInsets.all(14),
+                                        decoration: BoxDecoration(
+                                          color: scheme.surfaceContainerLow,
+                                          borderRadius: BorderRadius.circular(12),
+                                          border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.5)),
+                                        ),
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Row(
+                                              children: [
+                                                Expanded(
+                                                  child: Text(
+                                                    sourceLabel(shown),
+                                                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                                          fontWeight: FontWeight.bold,
+                                                          color: scheme.primary,
+                                                        ),
+                                                  ),
+                                                ),
+                                                if (cPos.isNotEmpty)
+                                                  Container(
+                                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                                    decoration: BoxDecoration(
+                                                      color: _posColor(cPos).withValues(alpha: 0.14),
+                                                      borderRadius: BorderRadius.circular(6),
+                                                    ),
+                                                    child: Text(
+                                                      cPos,
+                                                      style: TextStyle(
+                                                        color: _posColor(cPos),
+                                                        fontSize: 12,
+                                                        fontWeight: FontWeight.w600,
+                                                        fontStyle: FontStyle.italic,
+                                                      ),
+                                                    ),
+                                                  ),
+                                              ],
+                                            ),
+                                            if (cDesc.isNotEmpty) ...[
+                                              const SizedBox(height: 2),
+                                              Text(cDesc, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).hintColor)),
+                                            ],
+                                            if (cTrs.isNotEmpty) ...[
+                                              const SizedBox(height: 10),
+                                              Text(
+                                                cTrs.join(' · '),
+                                                style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                                              ),
+                                            ],
+                                            if (cDef.isNotEmpty) ...[
+                                              const SizedBox(height: 10),
+                                              Text(cDef, style: Theme.of(context).textTheme.bodyLarge),
+                                            ],
+                                            if (cExs.isNotEmpty) ...[
+                                              const SizedBox(height: 12),
+                                              for (final ex in cExs)
+                                                Padding(
+                                                  padding: const EdgeInsets.only(bottom: 6),
+                                                  child: Row(
+                                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                                    children: [
+                                                      const Text('•  '),
+                                                      Expanded(
+                                                        child: Text(
+                                                          ex,
+                                                          style: const TextStyle(fontStyle: FontStyle.italic),
+                                                        ),
+                                                      ),
+                                                      NotCopyable(
+                                                        child: InkWell(
+                                                          onTap: () => _tts.speak(ex),
+                                                          child: Padding(
+                                                            padding: const EdgeInsets.only(left: 6),
+                                                            child: TextSizedIcon(Icons.volume_up, size: 18, color: scheme.primary),
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                            ],
+                                            if (cNotes.isNotEmpty) ...[
+                                              const SizedBox(height: 10),
+                                              Container(
+                                                width: double.infinity,
+                                                padding: const EdgeInsets.all(10),
+                                                decoration: BoxDecoration(
+                                                  color: scheme.surfaceContainerHighest.withValues(alpha: 0.55),
+                                                  borderRadius: BorderRadius.circular(8),
+                                                ),
+                                                child: Text(cNotes, style: Theme.of(context).textTheme.bodyMedium),
+                                              ),
+                                            ],
+                                          ],
+                                        ),
+                                      ),
                                     ],
                                   );
                                 }
@@ -740,40 +1203,112 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
                               }),
                         ],
                       )))),
-      bottomNavigationBar: SafeArea(
+          ),
+        ],
+      ),
+      bottomNavigationBar: !isRandom
+          ? null
+          : Material(
+        color: scheme.surface,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border(
+              top: BorderSide(
+                color: scheme.outlineVariant.withValues(alpha: 0.45),
+              ),
+            ),
+          ),
+          child: SafeArea(
+        top: false,
+        bottom: true,
+        minimum: const EdgeInsets.only(bottom: 6),
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
           child: PageWidth(
-              max: pageWidth(context, reading: true),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: FilledButton.tonalIcon(
-                      style: known
-                          ? FilledButton.styleFrom(
-                              backgroundColor: const Color(0xFF3CA84B),
-                              foregroundColor: Colors.white)
-                          : null,
-                      icon: Icon(
-                          known ? Icons.check_circle : Icons.school_outlined),
-                      label: OneLine(
-                          known ? tr(lang, 'known') : tr(lang, 'mark_known')),
-                      onPressed: () => store.setKnown(w.word, !known),
-                    ),
+            max: pageWidth(context, reading: true),
+            child: LayoutBuilder(builder: (context, box) {
+              final narrow = box.maxWidth < 460;
+              final gap = narrow ? 8.0 : 12.0;
+              final btnShape = RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14));
+              const btnTextStyle = TextStyle(
+                  fontSize: 16, fontWeight: FontWeight.w600);
+              final btnPad = narrow
+                  ? const EdgeInsets.symmetric(horizontal: 10, vertical: 14)
+                  : const EdgeInsets.symmetric(horizontal: 16, vertical: 16);
+              final prevBtn = OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(0, 58),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  shape: btnShape,
+                  padding: btnPad,
+                  textStyle: btnTextStyle,
+                  side: BorderSide(
+                    color: _randomBackStack.isNotEmpty
+                        ? scheme.outline
+                        : scheme.outlineVariant.withValues(alpha: 0.45),
                   ),
-                  if (isRandom) ...[
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: FilledButton.icon(
-                        icon: const Icon(Icons.casino_outlined),
-                        label: OneLine(tr(lang, 'next_word')),
-                        onPressed: () => _next(store),
-                      ),
-                    ),
+                ),
+                icon: Icon(Icons.chevron_left, size: narrow ? 20 : 22),
+                label: OneLine(tr3(lang, 'Prev', 'Назад', 'Poprz.')),
+                onPressed: _randomBackStack.isNotEmpty
+                    ? () => _prevRandom(store)
+                    : null,
+              );
+              final nextBtn = FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(0, 58),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  shape: btnShape,
+                  padding: btnPad,
+                  textStyle: btnTextStyle,
+                ),
+                icon: Icon(Icons.casino_outlined, size: narrow ? 20 : 22),
+                label: OneLine(tr(lang, 'next_word')),
+                onPressed: () => _next(store),
+              );
+              final knownBarBtn = FilledButton.tonal(
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(0, 58),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  shape: btnShape,
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 8, vertical: 14),
+                  textStyle: btnTextStyle,
+                  backgroundColor: known
+                      ? const Color(0xFF3CA84B)
+                      : scheme.secondaryContainer,
+                  foregroundColor:
+                      known ? Colors.white : scheme.onSecondaryContainer,
+                ),
+                onPressed: () =>
+                    _toggleKnownWithConfirm(store, locale, w, known),
+                child: OneLine(tr3(lang, 'Know', 'Знаю', 'Znam')),
+              );
+              if (locale.knownInBottomBar) {
+                return Row(
+                  children: [
+                    Expanded(flex: 2, child: knownBarBtn),
+                    SizedBox(width: gap),
+                    Expanded(flex: 3, child: prevBtn),
+                    SizedBox(width: gap),
+                    Expanded(flex: 3, child: nextBtn),
                   ],
+                );
+              }
+              return Row(
+                children: [
+                  Expanded(child: prevBtn),
+                  SizedBox(width: gap),
+                  Expanded(child: nextBtn),
                 ],
-              )),
+              );
+            }),
+          ),
         ),
+      ),
+        ),
+      ),
       ),
     );
   }

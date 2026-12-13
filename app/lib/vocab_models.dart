@@ -39,7 +39,9 @@ class Word {
   final List<Sense> senses;
   final String simple; // hand-written plain-English explanation ('' if none)
   final List<String> myExamples;
-  final List<String> ru; // Russian translations of the word ([] if none)
+  final List<String> ru;
+  final List<String> pl;
+  final Map<String, List<String>> extraTranslations; // Russian translations of the word ([] if none)
 
   Word({
     required this.word,
@@ -50,6 +52,8 @@ class Word {
     required this.simple,
     required this.myExamples,
     required this.ru,
+    this.pl = const [],
+    this.extraTranslations = const {},
   });
 
   /// e.g. "время · срок · раз" — a short line (primary translations) for lists.
@@ -60,7 +64,7 @@ class Word {
   /// Polish pack has not reached yet shows no translation rather than falling
   /// back to Russian, which a Polish learner could not read.
   List<String> translationsFor(String lang) {
-    if (lang == 'pl') return PolishPack.word(word);
+    if (lang == 'pl') return pl.isNotEmpty ? pl : PolishPack.word(word);
     return lang == 'ru' ? ru : const [];
   }
 
@@ -96,5 +100,58 @@ class Word {
         simple: (j['simple'] as String?) ?? '',
         myExamples: ((j['myExamples'] as List?) ?? const []).cast<String>(),
         ru: ((j['ru'] as List?) ?? const []).cast<String>(),
+        pl: ((j['pl'] as List?) ?? const []).cast<String>(),
+        extraTranslations: ((j['translations'] as Map?) ?? const {}).map(
+          (k, v) => MapEntry(
+            k.toString().toLowerCase(),
+            v is List ? v.map((x) => x.toString()).toList() : <String>[v.toString()],
+          ),
+        ),
+      );
+}
+
+
+class VocabGroup {
+  final String id;
+  final String title;
+  final String titleRu;
+  final String titlePl;
+  final String description;
+  final String descriptionRu;
+  final String descriptionPl;
+  final List<String> words;
+
+  const VocabGroup({
+    required this.id,
+    required this.title,
+    this.titleRu = '',
+    this.titlePl = '',
+    this.description = '',
+    this.descriptionRu = '',
+    this.descriptionPl = '',
+    this.words = const [],
+  });
+
+  String titleFor(String lang) {
+    if (lang == 'pl' && titlePl.isNotEmpty) return titlePl;
+    if (lang == 'ru' && titleRu.isNotEmpty) return titleRu;
+    return title;
+  }
+
+  String descriptionFor(String lang) {
+    if (lang == 'pl' && descriptionPl.isNotEmpty) return descriptionPl;
+    if (lang == 'ru' && descriptionRu.isNotEmpty) return descriptionRu;
+    return description;
+  }
+
+  factory VocabGroup.fromJson(Map<String, dynamic> j) => VocabGroup(
+        id: (j['id'] as String?) ?? '',
+        title: (j['title'] as String?) ?? '',
+        titleRu: (j['titleRu'] as String?) ?? '',
+        titlePl: (j['titlePl'] as String?) ?? '',
+        description: (j['description'] as String?) ?? '',
+        descriptionRu: (j['descriptionRu'] as String?) ?? '',
+        descriptionPl: (j['descriptionPl'] as String?) ?? '',
+        words: ((j['words'] as List?) ?? const []).cast<String>(),
       );
 }

@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -18,15 +19,20 @@ import 'widgets/whole_words.dart';
 /// Builders for `Markdown`/`MarkdownBody`. Fenced/indented CODE BLOCKS get our
 /// own horizontal scroll + always-visible bottom scrollbar (keeps ASCII-tree
 /// alignment); inline `code` falls through to the default styling.
-Map<String, MarkdownElementBuilder> markdownBuilders(BuildContext context) {
+Map<String, MarkdownElementBuilder> markdownBuilders(BuildContext context,
+    {GlobalKey? Function()? claimActiveKey}) {
   final scheme = Theme.of(context).colorScheme;
   return {
-    'code': _CodeBlockBuilder(scheme),
+    'code': _CodeBlockBuilder(scheme, claimActiveKey: claimActiveKey),
     for (final e in kMarks.entries)
-      e.value.tag: _MarkBuilder(markColor(context, e.value.tag)),
-    'mark_hex': _HexMarkBuilder(Theme.of(context).brightness),
+      e.value.tag:
+          _MarkBuilder(markColor(context, e.value.tag), claimActiveKey: claimActiveKey),
+    'mark_hex': _HexMarkBuilder(Theme.of(context).brightness,
+        claimActiveKey: claimActiveKey),
     'verdict': _VerdictBuilder(Theme.of(context).brightness == Brightness.dark),
-    'whole': _WholeWordBuilder(),
+    'whole': _WholeWordBuilder(claimActiveKey: claimActiveKey),
+    'find_hit': _FindMarkBuilder(false),
+    'find_cur': _FindMarkBuilder(true, claimKey: claimActiveKey),
   };
 }
 
@@ -50,15 +56,18 @@ class _HexMarkSyntax extends md.InlineSyntax {
 
 class _HexMarkBuilder extends MarkdownElementBuilder {
   final Brightness brightness;
-  _HexMarkBuilder(this.brightness);
+  final GlobalKey? Function()? claimActiveKey;
+  _HexMarkBuilder(this.brightness, {this.claimActiveKey});
   @override
-  Widget? visitElementAfter(md.Element element, TextStyle? preferredStyle) =>
-      Text.rich(TextSpan(
-          text: element.textContent,
-          style: (preferredStyle ?? const TextStyle()).copyWith(
-              color: hexColor(element.attributes[
-                  brightness == Brightness.dark ? 'dark' : 'light']!),
-              fontWeight: FontWeight.w600)));
+  Widget? visitElementAfter(md.Element element, TextStyle? preferredStyle) {
+    final styled = (preferredStyle ?? const TextStyle()).copyWith(
+        color: hexColor(element.attributes[
+            brightness == Brightness.dark ? 'dark' : 'light']!),
+        fontWeight: FontWeight.w600);
+    return Text.rich(TextSpan(
+        children: _splitFindMarks(element.textContent, styled,
+            claimActiveKey: claimActiveKey)));
+  }
 }
 
 /// The imported course colors its text — blue glosses, gray notes, red
@@ -105,16 +114,16 @@ class _MarkSyntax extends md.InlineSyntax {
 
 class _MarkBuilder extends MarkdownElementBuilder {
   final Color color;
-  _MarkBuilder(this.color);
+  final GlobalKey? Function()? claimActiveKey;
+  _MarkBuilder(this.color, {this.claimActiveKey});
   @override
-  // a span, not a Text of its own: flutter_markdown flows only spans with
-  // the words round them - a Text made each coloured word a box of its own,
-  // on a line of its own, and stretched the justified line round it
-  Widget? visitElementAfter(md.Element element, TextStyle? preferredStyle) =>
-      Text.rich(TextSpan(
-          text: element.textContent,
-          style: (preferredStyle ?? const TextStyle())
-              .copyWith(color: color, fontWeight: FontWeight.w500)));
+  Widget? visitElementAfter(md.Element element, TextStyle? preferredStyle) {
+    final styled = (preferredStyle ?? const TextStyle())
+        .copyWith(color: color, fontWeight: FontWeight.w500);
+    return Text.rich(TextSpan(
+        children: _splitFindMarks(element.textContent, styled,
+            claimActiveKey: claimActiveKey)));
+  }
 }
 
 /// A title written in markdown - "The Verb *To Be*", "Reason — *because ·
@@ -248,6 +257,8 @@ md.ExtensionSet get appExtensionSet => md.ExtensionSet(
         _HexMarkSyntax(),
         _CorrectionSyntax(),
         _VerdictSyntax(),
+        _FindMarkSyntax('⟦fc⟧', '⟦/fc⟧', 'find_cur'),
+        _FindMarkSyntax('⟦f⟧', '⟦/f⟧', 'find_hit'),
         _WholeWordSyntax(),
       ],
     );
@@ -265,22 +276,211 @@ class _WholeWordSyntax extends md.InlineSyntax {
 }
 
 class _WholeWordBuilder extends MarkdownElementBuilder {
+  final GlobalKey? Function()? claimActiveKey;
+  _WholeWordBuilder({this.claimActiveKey});
   @override
   Widget? visitElementAfterWithContext(BuildContext context, md.Element element,
           TextStyle? preferredStyle, TextStyle? parentStyle) =>
-      Text.rich(
-          TextSpan(children: unbrokenSpans(element.textContent, parentStyle)));
+      Text.rich(TextSpan(
+          children: _splitFindMarks(element.textContent, parentStyle,
+              claimActiveKey: claimActiveKey, unbroken: true)));
 }
+
+final _findMarkRe = RegExp(r'⟦fc⟧(.+?)⟦/fc⟧|⟦f⟧(.+?)⟦/f⟧', dotAll: true);
+
+List<InlineSpan> _splitFindMarks(
+  String text,
+  TextStyle? base, {
+  GlobalKey? Function()? claimActiveKey,
+  bool unbroken = false,
+}) {
+  if (!text.contains('⟦f⟧') && !text.contains('⟦fc⟧')) {
+    return unbroken ? unbrokenSpans(text, base) : [TextSpan(text: text, style: base)];
+  }
+  final spans = <InlineSpan>[];
+  var last = 0;
+  for (final m in _findMarkRe.allMatches(text)) {
+    if (m.start > last) {
+      final seg = text.substring(last, m.start);
+      if (unbroken) {
+        spans.addAll(unbrokenSpans(seg, base));
+      } else {
+        spans.add(TextSpan(text: seg, style: base));
+      }
+    }
+    if (m.group(1) != null) {
+      final activeStyle = (base ?? const TextStyle()).copyWith(
+        backgroundColor: const Color(0xFFFF9800),
+        color: Colors.black,
+        fontWeight: FontWeight.bold,
+      );
+      final k = claimActiveKey?.call();
+      if (k != null) {
+        spans.add(WidgetSpan(
+          alignment: PlaceholderAlignment.baseline,
+          baseline: TextBaseline.alphabetic,
+          child: KeyedSubtree(key: k, child: Text(m.group(1)!, style: activeStyle)),
+        ));
+      } else {
+        spans.add(TextSpan(text: m.group(1), style: activeStyle));
+      }
+    } else if (m.group(2) != null) {
+      spans.add(TextSpan(
+        text: m.group(2),
+        style: (base ?? const TextStyle()).copyWith(
+          backgroundColor: const Color(0xFFFFEB3B),
+          color: Colors.black,
+        ),
+      ));
+    }
+    last = m.end;
+  }
+  if (last < text.length) {
+    final seg = text.substring(last);
+    if (unbroken) {
+      spans.addAll(unbrokenSpans(seg, base));
+    } else {
+      spans.add(TextSpan(text: seg, style: base));
+    }
+  }
+  return spans;
+}
+
+class _FindMarkSyntax extends md.InlineSyntax {
+  final String tag;
+  _FindMarkSyntax(String open, String close, this.tag)
+      : super('${RegExp.escape(open)}(.+?)${RegExp.escape(close)}');
+  @override
+  bool onMatch(md.InlineParser parser, Match match) {
+    parser.addNode(md.Element.text(tag, match[1]!));
+    return true;
+  }
+}
+
+class _FindMarkBuilder extends MarkdownElementBuilder {
+  final bool active;
+  final GlobalKey? Function()? claimKey;
+  _FindMarkBuilder(this.active, {this.claimKey});
+  @override
+  Widget? visitElementAfter(md.Element element, TextStyle? preferredStyle) {
+    final style = (preferredStyle ?? const TextStyle()).copyWith(
+      backgroundColor:
+          active ? const Color(0xFFFF9800) : const Color(0xFFFFEB3B),
+      color: Colors.black,
+      fontWeight: active ? FontWeight.bold : null,
+    );
+    final key = active ? claimKey?.call() : null;
+    if (key != null) {
+      return Text.rich(TextSpan(children: [
+        WidgetSpan(
+          alignment: PlaceholderAlignment.baseline,
+          baseline: TextBaseline.alphabetic,
+          child: KeyedSubtree(
+            key: key,
+            child: Text(element.textContent, style: style),
+          ),
+        ),
+      ]));
+    }
+    return Text.rich(TextSpan(text: element.textContent, style: style));
+  }
+}
+
+/// Injects rare Unicode markers around case-insensitive matches of [query]
+/// in plain-text lines (skipping fenced code blocks, images, link URLs, and
+/// hex color prefixes) so markdown formatting stays intact and matches
+/// highlight cleanly in yellow / active orange.
+({String markdown, int count}) _injectFindMarks(
+    String source, String query, int activeMatch) {
+  final q = query.trim();
+  if (q.isEmpty) return (markdown: source, count: 0);
+  final re = RegExp(RegExp.escape(q), caseSensitive: false);
+  final lines = source.split('\n');
+  var inFence = false;
+  var total = 0;
+
+  final sepRe = RegExp(r'^\s*\|?[\s:-]+\|[\s|:-]*$');
+  final imgRe = RegExp(r'!\[[^\]]*\]\([^)]*\)');
+  final protectedRe = RegExp(
+    r'\{\{#[0-9A-Fa-f]{6}/#[0-9A-Fa-f]{6}:|\]\([^)]*\)',
+  );
+  bool skipLine(String line) {
+    final t = line.trim();
+    return t.isEmpty || sepRe.hasMatch(t) || imgRe.hasMatch(t);
+  }
+
+  List<(int, int)> protectedRanges(String line) => [
+        for (final m in protectedRe.allMatches(line)) (m.start, m.end),
+      ];
+
+  bool insideProtected(int start, int end, List<(int, int)> ranges) {
+    for (final (rs, re_) in ranges) {
+      if (start < re_ && end > rs) return true;
+    }
+    return false;
+  }
+
+  for (final line in lines) {
+    final trimmed = line.trimLeft();
+    if (trimmed.startsWith('```')) {
+      inFence = !inFence;
+      continue;
+    }
+    if (inFence || skipLine(line)) continue;
+    final ranges = protectedRanges(line);
+    for (final m in re.allMatches(line)) {
+      if (!insideProtected(m.start, m.end, ranges)) total++;
+    }
+  }
+  if (total == 0) return (markdown: source, count: 0);
+
+  final target = ((activeMatch % total) + total) % total;
+  inFence = false;
+  var seen = 0;
+  final out = <String>[];
+  for (final line in lines) {
+    final trimmed = line.trimLeft();
+    if (trimmed.startsWith('```')) {
+      inFence = !inFence;
+      out.add(line);
+      continue;
+    }
+    if (inFence || skipLine(line) || !re.hasMatch(line)) {
+      out.add(line);
+      continue;
+    }
+    final ranges = protectedRanges(line);
+    final replaced = line.replaceAllMapped(re, (m) {
+      if (insideProtected(m.start, m.end, ranges)) return m.group(0)!;
+      final isCur = seen == target;
+      seen++;
+      final hit = m.group(0)!;
+      return isCur ? '⟦fc⟧$hit⟦/fc⟧' : '⟦f⟧$hit⟦/f⟧';
+    });
+    out.add(replaced);
+  }
+  return (markdown: out.join('\n'), count: total);
+}
+
 
 /// Render a lesson body as a list of widgets, pulling every GitHub-style pipe
 /// TABLE out into our own adaptive table widget (which flutter_markdown can't
 /// do — its table either squishes wide tables or leaves narrow ones short) and
 /// rendering the prose in between with normal (justified) Markdown.
 List<Widget> buildMarkdownBlocks(BuildContext context, String src,
-    {String? anchor, Key? anchorKey}) {
+    {String? anchor,
+    Key? anchorKey,
+    GlobalKey? activeFindKey,
+    ValueChanged<int>? onActiveBlock}) {
   final scheme = Theme.of(context).colorScheme;
   final style = appMarkdownStyle(context);
-  final builders = markdownBuilders(context);
+  var activeKeyClaimed = false;
+  GlobalKey? claimActiveKey() {
+    if (activeFindKey == null || activeKeyClaimed) return null;
+    activeKeyClaimed = true;
+    return activeFindKey;
+  }
+  final builders = markdownBuilders(context, claimActiveKey: claimActiveKey);
   final out = <Widget>[];
   final buf = <String>[];
   // matches the target subsection heading, e.g. "### 15.1 ..." for anchor "15.1"
@@ -298,6 +498,9 @@ List<Widget> buildMarkdownBlocks(BuildContext context, String src,
       final data = buf.join('\n');
       final indent = listIndentFor(
           data, style.listBullet, MediaQuery.textScalerOf(context));
+      if (data.contains('⟦fc⟧')) {
+        onActiveBlock?.call(out.length);
+      }
       out.add(MarkdownBody(
           data: data,
           styleSheet: indent == style.listIndent
@@ -385,9 +588,16 @@ List<Widget> buildMarkdownBlocks(BuildContext context, String src,
         block.add(lines[i]);
         i++;
       }
+      if (block.any((l) => l.contains('⟦fc⟧'))) {
+        onActiveBlock?.call(out.length);
+      }
       out.add(Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
-        child: _MdTable(rows: _parseTable(block), scheme: scheme),
+        child: _MdTable(
+          rows: _parseTable(block),
+          scheme: scheme,
+          claimActiveKey: claimActiveKey,
+        ),
       ));
       lastWasText = false;
     } else {
@@ -422,20 +632,22 @@ List<List<String>> _parseTable(List<String> block) {
 
 class _CodeBlockBuilder extends MarkdownElementBuilder {
   final ColorScheme scheme;
-  _CodeBlockBuilder(this.scheme);
+  final GlobalKey? Function()? claimActiveKey;
+  _CodeBlockBuilder(this.scheme, {this.claimActiveKey});
 
   @override
   Widget? visitElementAfterWithContext(BuildContext context, md.Element element,
       TextStyle? preferredStyle, TextStyle? parentStyle) {
     var text = element.textContent;
     if (!text.contains('\n')) {
-      // inline code → default; a transcription in it - `/ˌʌn.dəˈstænd/` -
-      // drawn whole, as outside code (the markdown inside code is not parsed,
-      // so _WholeWordSyntax never sees it)
+      final merged = parentStyle?.merge(preferredStyle) ?? preferredStyle;
+      if (text.contains('⟦f⟧') || text.contains('⟦fc⟧')) {
+        return Text.rich(TextSpan(
+            children: _splitFindMarks(text, merged,
+                claimActiveKey: claimActiveKey)));
+      }
       if (!stressedWord.hasMatch(text)) return null;
-      return Text.rich(TextSpan(
-          children: unbrokenSpans(
-              text, parentStyle?.merge(preferredStyle) ?? preferredStyle)));
+      return Text.rich(TextSpan(children: unbrokenSpans(text, merged)));
     }
     if (text.endsWith('\n')) text = text.substring(0, text.length - 1);
     return _CodeBlock(text: text, scheme: scheme);
@@ -557,7 +769,8 @@ class SvgDiagram extends StatelessWidget {
 class _MdTable extends StatelessWidget {
   final List<List<String>> rows;
   final ColorScheme scheme;
-  const _MdTable({required this.rows, required this.scheme});
+  final GlobalKey? Function()? claimActiveKey;
+  const _MdTable({required this.rows, required this.scheme, this.claimActiveKey});
 
   // a guide's own colours (hexMark), then the rest of the cell
   InlineSpan _inline(String text, TextStyle base) {
@@ -572,9 +785,9 @@ class _MdTable extends StatelessWidget {
         spans.add(_marked(text.substring(last, m.start), base));
       }
       final dark = scheme.brightness == Brightness.dark;
-      spans.add(TextSpan(
-          text: m[3],
-          style: base.copyWith(
+      spans.add(_marked(
+          m[3]!,
+          base.copyWith(
               color: hexColor(dark ? m[2]! : m[1]!),
               fontWeight: FontWeight.w600)));
       last = m.end;
@@ -594,8 +807,9 @@ class _MdTable extends StatelessWidget {
   InlineSpan _marked(String text, TextStyle base) {
     final spans = <InlineSpan>[];
     final re = RegExp(
-        r'==(.+?)==|%%(.+?)%%|!!(.+?)!!|\+\+(.+?)\+\+'
-        r'|\*\*(.+?)\*\*|\*(.+?)\*|`(.+?)`|_(.+?)_',
+        r'⟦fc⟧(.+?)⟦/fc⟧|⟦f⟧(.+?)⟦/f⟧'
+        r'|==(.+?)==|%%(.+?)%%|!!(.+?)!!|\+\+(.+?)\+\+'
+        r'|\*\*\*(.+?)\*\*\*|\*\*(.+?)\*\*|\*(.+?)\*|`(.+?)`|_(.+?)_',
         dotAll: true); // across a correction's line break
     var last = 0;
     for (final m in re.allMatches(text)) {
@@ -603,41 +817,67 @@ class _MdTable extends StatelessWidget {
         spans.addAll(verdictSpans(text.substring(last, m.start), base,
             scheme.brightness == Brightness.dark));
       }
-      // the course's colored text, in cells too
+      // find highlights and course colored text, recursively inside formatted spans
       if (m.group(1) != null) {
-        spans.add(TextSpan(
-            text: m.group(1),
-            style: base.copyWith(
-                color: scheme.primary, fontWeight: FontWeight.w500)));
+        final activeStyle = base.copyWith(
+            backgroundColor: const Color(0xFFFF9800),
+            color: Colors.black,
+            fontWeight: FontWeight.bold);
+        final k = claimActiveKey?.call();
+        if (k != null) {
+          spans.add(WidgetSpan(
+            alignment: PlaceholderAlignment.baseline,
+            baseline: TextBaseline.alphabetic,
+            child: KeyedSubtree(key: k, child: Text(m.group(1)!, style: activeStyle)),
+          ));
+        } else {
+          spans.add(TextSpan(text: m.group(1), style: activeStyle));
+        }
       } else if (m.group(2) != null) {
         spans.add(TextSpan(
             text: m.group(2),
-            style: base.copyWith(color: scheme.onSurfaceVariant)));
+            style: base.copyWith(
+                backgroundColor: const Color(0xFFFFEB3B),
+                color: Colors.black)));
       } else if (m.group(3) != null) {
-        spans.add(TextSpan(
-            text: m.group(3),
-            style: base.copyWith(
-                color: const Color(0xFFD32F2F), fontWeight: FontWeight.w500)));
+        spans.add(_marked(
+            m.group(3)!,
+            base.copyWith(
+                color: scheme.primary, fontWeight: FontWeight.w500)));
       } else if (m.group(4) != null) {
-        spans.add(TextSpan(
-            text: m.group(4),
-            style: base.copyWith(
-                color: const Color(0xFF2E7D32), fontWeight: FontWeight.w500)));
+        spans.add(_marked(
+            m.group(4)!,
+            base.copyWith(color: scheme.onSurfaceVariant)));
       } else if (m.group(5) != null) {
-        spans.add(TextSpan(
-            text: m.group(5),
-            style: base.copyWith(fontWeight: FontWeight.bold)));
+        spans.add(_marked(
+            m.group(5)!,
+            base.copyWith(
+                color: const Color(0xFFD32F2F), fontWeight: FontWeight.w500)));
       } else if (m.group(6) != null) {
-        spans.add(TextSpan(
-            text: m.group(6),
-            style: base.copyWith(fontStyle: FontStyle.italic)));
+        spans.add(_marked(
+            m.group(6)!,
+            base.copyWith(
+                color: const Color(0xFF2E7D32), fontWeight: FontWeight.w500)));
       } else if (m.group(7) != null) {
-        spans.add(TextSpan(
-            text: m.group(7), style: base.copyWith(fontFamily: 'monospace')));
+        spans.add(_marked(
+            m.group(7)!,
+            base.copyWith(
+                fontWeight: FontWeight.bold, fontStyle: FontStyle.italic)));
       } else if (m.group(8) != null) {
+        spans.add(_marked(
+            m.group(8)!, base.copyWith(fontWeight: FontWeight.bold)));
+      } else if (m.group(9) != null) {
+        spans.add(_marked(
+            m.group(9)!, base.copyWith(fontStyle: FontStyle.italic)));
+      } else if (m.group(10) != null) {
         spans.add(TextSpan(
-            text: m.group(8),
-            style: base.copyWith(fontStyle: FontStyle.italic)));
+            children: _splitFindMarks(
+                m.group(10)!,
+                base.copyWith(fontFamily: 'monospace'),
+                claimActiveKey: claimActiveKey)));
+      } else if (m.group(11) != null) {
+        spans.add(_marked(
+            m.group(11)!, base.copyWith(fontStyle: FontStyle.italic)));
       }
       last = m.end;
     }
@@ -739,15 +979,18 @@ class _MdTable extends StatelessWidget {
         // shrinks to fit its content — columns sized to their text, the whole
         // box only as wide as it needs, left-aligned in the flow.
         if (isCard) {
-          return Align(
-            alignment: Alignment.centerLeft,
-            child: IntrinsicWidth(
-              child: card(Table(
-                defaultColumnWidth: const IntrinsicColumnWidth(),
-                border: border,
-                defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-                children: children,
-              )),
+          return HScroll(
+            forceVisible: false,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: IntrinsicWidth(
+                child: card(Table(
+                  defaultColumnWidth: const IntrinsicColumnWidth(),
+                  border: border,
+                  defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+                  children: children,
+                )),
+              ),
             ),
           );
         }
@@ -806,7 +1049,7 @@ class _MdTable extends StatelessWidget {
       for (final (i, cell) in r.indexed) {
         final plain = cell
             .replaceAllMapped(hexMark, (m) => m[3]!)
-            .replaceAll(RegExp(r'==|%%|!!|\+\+|\*\*|[*_`]'), '');
+            .replaceAll(RegExp(r'⟦/?fc?⟧|==|%%|!!|\+\+|\*\*|[*_`]'), '');
         for (final word in plain.split(RegExp(r'\s+|(?<=-)'))) {
           if (word.isEmpty) continue;
           final w = measured.putIfAbsent(word, () {
@@ -859,8 +1102,18 @@ class HScroll extends StatefulWidget {
 class HScrollState extends State<HScroll> {
   final ScrollController _c = ScrollController();
   bool _scrollable = false;
+  bool _hoverBar = false;
+  bool _draggingBar = false;
   double _frac = 0; // 0..1 scroll position
   double _viewFrac = 1; // viewport / total (thumb width fraction)
+  void _stepBy(double delta) {
+    if (!_c.hasClients) return;
+    final max = _c.position.maxScrollExtent;
+    if (max <= 0) return;
+    final target = (_c.position.pixels + delta).clamp(0.0, max);
+    _c.animateTo(target,
+        duration: const Duration(milliseconds: 160), curve: Curves.easeOut);
+  }
 
   @override
   void initState() {
@@ -922,98 +1175,186 @@ class HScrollState extends State<HScroll> {
       PointerDeviceKind.trackpad,
       PointerDeviceKind.stylus,
     });
-    final Widget area = NotificationListener<ScrollMetricsNotification>(
-      onNotification: (_) {
-        WidgetsBinding.instance.addPostFrameCallback((_) => _update());
-        return false;
+    final Widget area = Listener(
+      onPointerSignal: (event) {
+        if (event is PointerScrollEvent && _c.hasClients) {
+          final max = _c.position.maxScrollExtent;
+          if (max <= 0) return;
+          final shift = HardwareKeyboard.instance.isShiftPressed;
+          final dx = event.scrollDelta.dx != 0
+              ? event.scrollDelta.dx
+              : (shift ? event.scrollDelta.dy : 0.0);
+          if (dx != 0) {
+            _c.jumpTo((_c.position.pixels + dx).clamp(0.0, max));
+          }
+        }
       },
-      child: ScrollConfiguration(
-        behavior: behavior,
-        child: SingleChildScrollView(
-          controller: _c,
-          scrollDirection: Axis.horizontal,
-          padding: widget.padding,
-          child: widget.child,
+      onPointerMove: (event) {
+        if (event.buttons == kMiddleMouseButton && _c.hasClients) {
+          final max = _c.position.maxScrollExtent;
+          if (max > 0) {
+            _c.jumpTo((_c.position.pixels - event.delta.dx).clamp(0.0, max));
+          }
+        }
+      },
+      child: NotificationListener<ScrollMetricsNotification>(
+        onNotification: (_) {
+          WidgetsBinding.instance.addPostFrameCallback((_) => _update());
+          return false;
+        },
+        child: ScrollConfiguration(
+          behavior: behavior,
+          child: SingleChildScrollView(
+            controller: _c,
+            scrollDirection: Axis.horizontal,
+            physics: const ClampingScrollPhysics(),
+            padding: widget.padding,
+            child: widget.child,
+          ),
         ),
       ),
     );
+    final thumbBase = widget.thumbColor ?? scheme.primary;
+    final thumbActive = (_hoverBar || _draggingBar)
+        ? thumbBase
+        : thumbBase.withValues(alpha: 0.85);
+    Widget buildBar({Key? barKey, EdgeInsets? pad}) => NotCopyable(
+          child: Padding(
+            key: barKey,
+            padding: pad ?? const EdgeInsets.fromLTRB(2, 4, 2, 2),
+            child: Row(
+              children: [
+                if (_scrollable)
+                  InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: _frac > 0.001
+                        ? () => _stepBy(
+                            -(_c.position.viewportDimension * 0.6))
+                        : null,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 4, vertical: 4),
+                      child: Icon(
+                        Icons.chevron_left,
+                        size: 18,
+                        color: _frac > 0.001
+                            ? scheme.onSurfaceVariant
+                            : scheme.outlineVariant,
+                      ),
+                    ),
+                  ),
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, cns) {
+                      final trackW = cns.maxWidth;
+                      final thumbW =
+                          (trackW * _viewFrac).clamp(32.0, trackW);
+                      final left = (trackW - thumbW) * _frac;
+                      final denom = trackW - thumbW;
+                      void jumpToThumbLeft(double thumbLeft) {
+                        if (!_c.hasClients) return;
+                        final max = _c.position.maxScrollExtent;
+                        final f = denom > 0
+                            ? (thumbLeft / denom).clamp(0.0, 1.0)
+                            : 0.0;
+                        _c.jumpTo(f * max);
+                      }
+
+                      return MouseRegion(
+                        onEnter: (_) => setState(() => _hoverBar = true),
+                        onExit: (_) => setState(() => _hoverBar = false),
+                        cursor: _draggingBar
+                            ? SystemMouseCursors.grabbing
+                            : SystemMouseCursors.grab,
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTapDown: (d) => jumpToThumbLeft(
+                              d.localPosition.dx - thumbW / 2),
+                          onHorizontalDragStart: (_) =>
+                              setState(() => _draggingBar = true),
+                          onHorizontalDragEnd: (_) =>
+                              setState(() => _draggingBar = false),
+                          onHorizontalDragCancel: () =>
+                              setState(() => _draggingBar = false),
+                          onHorizontalDragUpdate: (d) {
+                            if (!_c.hasClients) return;
+                            final max = _c.position.maxScrollExtent;
+                            final delta =
+                                denom > 0 ? d.delta.dx / denom * max : 0.0;
+                            _c.jumpTo(
+                                (_c.position.pixels + delta).clamp(0.0, max));
+                          },
+                          child: SizedBox(
+                            width: trackW,
+                            height: 28,
+                            child: Stack(
+                              children: [
+                                Positioned(
+                                  left: 0,
+                                  right: 0,
+                                  top: 11,
+                                  child: Container(
+                                    height: 6,
+                                    decoration: BoxDecoration(
+                                      color: scheme.outlineVariant
+                                          .withValues(alpha: 0.55),
+                                      borderRadius: BorderRadius.circular(3),
+                                    ),
+                                  ),
+                                ),
+                                Positioned(
+                                  left: left,
+                                  top: 9,
+                                  child: Container(
+                                    width: thumbW,
+                                    height: 10,
+                                    decoration: BoxDecoration(
+                                      color: thumbActive,
+                                      borderRadius: BorderRadius.circular(5),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                if (_scrollable)
+                  InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: _frac < 0.999
+                        ? () => _stepBy(
+                            _c.position.viewportDimension * 0.6)
+                        : null,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 4, vertical: 4),
+                      child: Icon(
+                        Icons.chevron_right,
+                        size: 18,
+                        color: _frac < 0.999
+                            ? scheme.onSurfaceVariant
+                            : scheme.outlineVariant,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        );
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (_scrollable)
+          buildBar(pad: const EdgeInsets.fromLTRB(2, 0, 2, 4)),
         widget.frame?.call(area) ??
             Container(decoration: widget.decoration, child: area),
         if (showBar)
-          Padding(
-            key: const ValueKey('hscroll-bar'),
-            padding: const EdgeInsets.fromLTRB(2, 5, 2, 2),
-            child: LayoutBuilder(
-              builder: (context, cns) {
-                final trackW = cns.maxWidth;
-                final thumbW = (trackW * _viewFrac).clamp(28.0, trackW);
-                final left = (trackW - thumbW) * _frac;
-                final denom = trackW - thumbW;
-
-                void jumpToThumbLeft(double thumbLeft) {
-                  if (!_c.hasClients) return;
-                  final max = _c.position.maxScrollExtent;
-                  final f =
-                      denom > 0 ? (thumbLeft / denom).clamp(0.0, 1.0) : 0.0;
-                  _c.jumpTo(f * max);
-                }
-
-                return GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTapDown: (d) =>
-                      jumpToThumbLeft(d.localPosition.dx - thumbW / 2),
-                  onHorizontalDragUpdate: (d) {
-                    if (!_c.hasClients) return;
-                    final max = _c.position.maxScrollExtent;
-                    final delta = denom > 0 ? d.delta.dx / denom * max : 0.0;
-                    _c.jumpTo((_c.position.pixels + delta).clamp(0.0, max));
-                  },
-                  child: MouseRegion(
-                    cursor: SystemMouseCursors.click,
-                    // explicit-width track (an unsized DecoratedBox in a Stack
-                    // collapses to 0 → the bar was invisible everywhere)
-                    child: SizedBox(
-                      width: trackW,
-                      height: 14,
-                      child: Stack(
-                        children: [
-                          Positioned(
-                            left: 0,
-                            right: 0,
-                            top: 5,
-                            child: Container(
-                              height: 5,
-                              decoration: BoxDecoration(
-                                color: scheme.outlineVariant
-                                    .withValues(alpha: 0.5),
-                                borderRadius: BorderRadius.circular(3),
-                              ),
-                            ),
-                          ),
-                          Positioned(
-                            left: left,
-                            top: 3,
-                            child: Container(
-                              width: thumbW,
-                              height: 8,
-                              decoration: BoxDecoration(
-                                color: widget.thumbColor ?? scheme.primary,
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
+          buildBar(barKey: const ValueKey('hscroll-bar')),
       ],
     );
   }
@@ -1037,6 +1378,12 @@ class ReadingView extends StatefulWidget {
   final List<Widget>? blocks;
   final int start; // the block to open at
   final GlobalKey? anchorKey; // the subsection within it, put at the top
+  final String findQuery;
+  final int activeMatch;
+  final ValueChanged<int>? onMatchCount;
+  final int? scrollToBlockIndex;
+  final Object? scrollNonce;
+  final GlobalKey? activeFindKey;
   const ReadingView({
     super.key,
     required this.title,
@@ -1046,9 +1393,15 @@ class ReadingView extends StatefulWidget {
     this.trailing = const [],
     this.anchor,
     this.loading = '',
+    this.findQuery = '',
+    this.activeMatch = 0,
+    this.onMatchCount,
   })  : blocks = null,
         start = 0,
-        anchorKey = null;
+        anchorKey = null,
+        scrollToBlockIndex = null,
+        scrollNonce = null,
+        activeFindKey = null;
 
   const ReadingView.blocks({
     super.key,
@@ -1056,6 +1409,12 @@ class ReadingView extends StatefulWidget {
     this.start = 0,
     this.anchorKey,
     this.loading = '',
+    this.findQuery = '',
+    this.activeMatch = 0,
+    this.onMatchCount,
+    this.scrollToBlockIndex,
+    this.scrollNonce,
+    this.activeFindKey,
   })  : title = '',
         levelName = '',
         meta = '',
@@ -1087,7 +1446,7 @@ class ReadingView extends StatefulWidget {
 class _ReadingViewState extends State<ReadingView> {
   // characters: up to [_blink] a text is laid out on the frame its page opens;
   // up to [_heavy] whole, once the page has slid in; above, piece by piece
-  static const _blink = 10000;
+  static const _blink = 0;
   static const _heavy = 30000;
   static const _anchor = ValueKey('reading-anchor');
   final _jump = ItemScrollController();
@@ -1097,6 +1456,48 @@ class _ReadingViewState extends State<ReadingView> {
   // the text's pieces, made once per text, theme and text size
   List<Widget>? _blocks;
   Object? _blocksFor;
+  final _activeFindKey = GlobalKey();
+  int _lastReportedMatches = -1;
+  int _activeBlockIndex = -1;
+  int _lastScrolledMatchKey = -1;
+  Object? _lastExternalScrollNonce;
+
+  void _scrollToFindMatch(int targetIdx, int itemCount, GlobalKey? key) {
+    if (itemCount <= 0) return;
+    final clamped = targetIdx.clamp(0, itemCount - 1);
+    void ensureExact() {
+      if (!mounted || key == null) return;
+      final ctx = key.currentContext;
+      if (ctx != null && ctx.mounted) {
+        Scrollable.ensureVisible(
+          ctx,
+          duration: const Duration(milliseconds: 180),
+          alignment: 0.30,
+          curve: Curves.easeOut,
+        );
+      }
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final alreadyVisible = key?.currentContext != null;
+      if (alreadyVisible) {
+        ensureExact();
+        return;
+      }
+      if (_jump.isAttached) {
+        _jump
+            .scrollTo(
+              index: clamped,
+              duration: const Duration(milliseconds: 170),
+              alignment: 0.22,
+            )
+            .then((_) {
+          if (!mounted) return;
+          WidgetsBinding.instance.addPostFrameCallback((_) => ensureExact());
+        });
+      }
+    });
+  }
 
   /// Where the reader is: 0 at the top, 1 at the end; null while the whole
   /// text fits on the screen.
@@ -1175,16 +1576,54 @@ class _ReadingViewState extends State<ReadingView> {
       });
 
   List<Widget> _textBlocks(BuildContext context) {
+    final q = widget.findQuery.trim();
     final key = (
       widget.markdown,
       widget.anchor,
+      q,
+      q.isEmpty ? 0 : widget.activeMatch,
       Theme.of(context).brightness,
       MediaQuery.textScalerOf(context),
     );
     if (_blocks == null || _blocksFor != key) {
       _blocksFor = key;
-      _blocks = buildMarkdownBlocks(context, widget.markdown,
-          anchor: widget.anchor, anchorKey: _anchor);
+      var mdText = widget.markdown;
+      var matchCount = 0;
+      _activeBlockIndex = -1;
+      if (q.isNotEmpty) {
+        final res = _injectFindMarks(widget.markdown, q, widget.activeMatch);
+        mdText = res.markdown;
+        matchCount = res.count;
+      }
+      if (widget.onMatchCount != null && matchCount != _lastReportedMatches) {
+        _lastReportedMatches = matchCount;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) widget.onMatchCount?.call(matchCount);
+        });
+      }
+      final built = buildMarkdownBlocks(
+        context,
+        mdText,
+        anchor: widget.anchor,
+        anchorKey: _anchor,
+        activeFindKey: q.isNotEmpty && matchCount > 0 ? _activeFindKey : null,
+        onActiveBlock: (idx) {
+          if (_activeBlockIndex < 0) _activeBlockIndex = idx;
+        },
+      );
+      _blocks = built;
+      if (q.isNotEmpty && matchCount > 0 && _activeBlockIndex >= 0) {
+        final scrollKey = Object.hash(q, widget.activeMatch, matchCount);
+        if (scrollKey != _lastScrolledMatchKey) {
+          _lastScrolledMatchKey = scrollKey;
+          // Header in ReadingView.build has 6 items before ..._textBlocks
+          _scrollToFindMatch(
+            _activeBlockIndex + 6,
+            built.length + 6 + widget.trailing.length,
+            _activeFindKey,
+          );
+        }
+      }
     }
     return _blocks!;
   }
@@ -1265,6 +1704,17 @@ class _ReadingViewState extends State<ReadingView> {
   Widget build(BuildContext context) {
     if (!_ready || (widget.blocks?.isEmpty ?? false)) {
       return Loading(widget.loading);
+    }
+    if (widget.blocks != null &&
+        widget.scrollToBlockIndex != null &&
+        widget.scrollNonce != null &&
+        widget.scrollNonce != _lastExternalScrollNonce) {
+      _lastExternalScrollNonce = widget.scrollNonce;
+      _scrollToFindMatch(
+        widget.scrollToBlockIndex!,
+        widget.blocks!.length,
+        widget.activeFindKey,
+      );
     }
     final scheme = Theme.of(context).colorScheme;
     // keep the last lines clear of the Android system nav bar (3 buttons)

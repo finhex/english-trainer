@@ -20,6 +20,13 @@ class PracticeItem {
   /// The course presents a row of interchangeable words per position rather
   /// than one shuffled pile.
   final List<List<String>> rows;
+  final List<String> answers;
+  final List<String> options;
+  final String explanation;
+  final String explanationRu;
+  final String explanationPl;
+  final String promptRu;
+  final String promptPl;
 
   PracticeItem({
     required this.type,
@@ -29,7 +36,34 @@ class PracticeItem {
     required this.distractors,
     this.slots = const [],
     this.rows = const [],
+    this.answers = const [],
+    this.options = const [],
+    this.explanation = '',
+    this.explanationRu = '',
+    this.explanationPl = '',
+    this.promptRu = '',
+    this.promptPl = '',
   });
+
+  List<String> get expectedAnswers {
+    final list = [
+      for (final a in answers)
+        if (a.trim().isNotEmpty) a.trim(),
+    ];
+    if (list.isNotEmpty) return list;
+    return answer.trim().isNotEmpty ? [answer.trim()] : const [];
+  }
+
+  bool get isMultiSelect =>
+      type == 'multi_select' || expectedAnswers.length > 1;
+
+  String get displayAnswer => expectedAnswers.join(', ');
+
+  String explanationFor(String lang) {
+    if (lang == 'pl' && explanationPl.trim().isNotEmpty) return explanationPl;
+    if (lang == 'ru' && explanationRu.trim().isNotEmpty) return explanationRu;
+    return explanation;
+  }
 
   /// The sentence to show the learner, in their own language.
   ///
@@ -39,9 +73,11 @@ class PracticeItem {
   /// the Russian one it came from, under Polish headings.
   String promptFor(String lang) {
     if (lang == 'pl') {
+      if (promptPl.isNotEmpty) return promptPl;
       final pl = PolishPack.prompt(prompt);
       if (pl != null && pl.isNotEmpty) return pl;
     }
+    if (lang == 'ru' && promptRu.isNotEmpty) return promptRu;
     return prompt;
   }
 
@@ -103,6 +139,13 @@ class PracticeItem {
         distractors: ((j['distractors'] as List?) ?? const []).cast<String>(),
         slots: _grid(j['slots']),
         rows: _grid(j['rows']),
+        answers: ((j['answers'] as List?) ?? const []).map((e) => e.toString()).toList(),
+        options: ((j['options'] as List?) ?? const []).map((e) => e.toString()).toList(),
+        explanation: (j['explanation'] as String?) ?? '',
+        explanationRu: (j['explanationRu'] as String?) ?? '',
+        explanationPl: (j['explanationPl'] as String?) ?? '',
+        promptRu: (j['promptRu'] as String?) ?? '',
+        promptPl: (j['promptPl'] as String?) ?? '',
       );
 }
 
@@ -156,8 +199,15 @@ class Lesson {
   final List<String> htmlDark;
   final List<String> htmlEnLight;
   final List<String> htmlEnDark;
+  final List<String> htmlPlLight;
+  final List<String> htmlPlDark;
   final String titleRu; // Russian chapter title ('' if none)
   final String grammarMdRu; // Russian grammar explanation ('' if none)
+  final String titlePl; // Polish chapter title ('' if none)
+  final String grammarMdPl; // Polish grammar explanation ('' if none)
+  final String partRu; // Russian part heading override ('' if none)
+  final String partPl; // Polish part heading override ('' if none)
+  final double bookOrd; // Explicit book ordering (defaults to id)
   final Map<String, LessonPractice> practices; // per-practice goal/pos/items
 
   /// A guide's Part as its guide numbers it ("0", "2", "A1"); null for the
@@ -179,11 +229,18 @@ class Lesson {
     this.htmlDark = const [],
     this.htmlEnLight = const [],
     this.htmlEnDark = const [],
+    this.htmlPlLight = const [],
+    this.htmlPlDark = const [],
     required this.titleRu,
     required this.grammarMdRu,
+    this.titlePl = '',
+    this.grammarMdPl = '',
+    this.partRu = '',
+    this.partPl = '',
+    double? bookOrd,
     required this.practices,
     this.num,
-  });
+  }) : bookOrd = bookOrd ?? id.toDouble();
 
   /// Goal for a given practice in this lesson (default 70).
   int goalFor(String type) => practices[type]?.goal ?? 70;
@@ -192,16 +249,21 @@ class Lesson {
   String posFor(String type) => practices[type]?.pos ?? '';
 
   static String _strip(String t) =>
-      t.replaceFirst(RegExp(r'^Chapter\s+\d+\.\s*'), '');
+      t.replaceFirst(RegExp(r'^(?:Chapter|Глава|Rozdział)\s+\d+[A-Za-z]?\.\s*'), '');
 
   /// The topic without the "Chapter 53." prefix, e.g. "Present Perfect Simple".
   String get topic => _strip(title);
 
   /// Topic in the given UI language (Russian when available).
   String topicFor(String lang) {
-    if (lang == 'pl' && courseNo != null) {
-      final pl = PolishPack.lessonTitle(courseNo!);
-      if (pl != null && pl.isNotEmpty) return _strip(pl);
+    if (lang == 'pl') {
+      if (titlePl.isNotEmpty) return _strip(titlePl);
+      final origCourseNo =
+          (section == 'course' && id >= 912 && id <= 943) ? (id - 911) : null;
+      if (origCourseNo != null) {
+        final pl = PolishPack.lessonTitle(origCourseNo);
+        if (pl != null && pl.isNotEmpty) return _strip(pl);
+      }
     }
     if (lang == 'ru' && titleRu.isNotEmpty) {
       // the Russian edition keeps the English word in "Appendix A."
@@ -224,28 +286,51 @@ class Lesson {
   /// and L-O 944-947, because the course took the ids between, and the list
   /// once printed exactly that.
   String get number =>
-      num ??
-      (isAppendix ? '${title.codeUnitAt(9) - 'A'.codeUnitAt(0) + 1}' : '$id');
+      (num != null && num!.trim().isNotEmpty)
+          ? num!.trim()
+          : (isAppendix
+              ? '${title.codeUnitAt(9) - 'A'.codeUnitAt(0) + 1}'
+              : (id >= 50000 ? '$ord' : '$id'));
 
   /// Grammar explanation in the given UI language (Russian when available).
-  String grammarFor(String lang) =>
-      lang == 'ru' && grammarMdRu.isNotEmpty ? grammarMdRu : grammarMd;
+  String grammarFor(String lang) {
+    if (lang == 'pl' && grammarMdPl.isNotEmpty) return grammarMdPl;
+    if (lang == 'ru' && grammarMdRu.isNotEmpty) return grammarMdRu;
+    return grammarMd;
+  }
 
   /// The original HTML pieces for the current theme ([] when this lesson has
   /// none and should be rendered from markdown).
   List<String> htmlFor(bool dark, {String lang = 'ru'}) {
-    if (lang == 'pl' && courseNo != null) {
-      // a lesson still awaiting translation falls through to English below
-      final pl = PolishPack.lessonHtml(courseNo!, dark);
-      if (pl != null) return pl;
+    if (lang == 'pl') {
+      final plCustom = dark
+          ? (htmlPlDark.isNotEmpty ? htmlPlDark : htmlPlLight)
+          : (htmlPlLight.isNotEmpty ? htmlPlLight : htmlPlDark);
+      if (plCustom.isNotEmpty) return plCustom;
+      final origCourseNo =
+          (section == 'course' && id >= 912 && id <= 943) ? (id - 911) : null;
+      if (origCourseNo != null) {
+        final pl = PolishPack.lessonHtml(origCourseNo, dark);
+        if (pl != null) return pl;
+      }
+      if (grammarMdPl.isNotEmpty) return const [];
     }
     if (lang == 'en' || lang == 'pl') {
       final en = dark
           ? (htmlEnDark.isNotEmpty ? htmlEnDark : htmlEnLight)
-          : htmlEnLight;
+          : (htmlEnLight.isNotEmpty ? htmlEnLight : htmlEnDark);
       if (en.isNotEmpty) return en;
+      if (lang == 'en' && grammarMd.isNotEmpty) return const [];
     }
-    return dark ? (htmlDark.isNotEmpty ? htmlDark : htmlLight) : htmlLight;
+    final ru = dark
+        ? (htmlDark.isNotEmpty ? htmlDark : htmlLight)
+        : (htmlLight.isNotEmpty ? htmlLight : htmlDark);
+    if (ru.isNotEmpty) return ru;
+    if (lang == 'ru' && grammarMdRu.isNotEmpty) return const [];
+    final enFallback = dark
+        ? (htmlEnDark.isNotEmpty ? htmlEnDark : htmlEnLight)
+        : (htmlEnLight.isNotEmpty ? htmlEnLight : htmlEnDark);
+    return enFallback;
   }
 
   /// The number to show for this lesson (course lessons number 1..33).
@@ -274,12 +359,130 @@ class Lesson {
         htmlDark: ((j['htmlDark'] as List?) ?? const []).cast<String>(),
         htmlEnLight: ((j['htmlEnLight'] as List?) ?? const []).cast<String>(),
         htmlEnDark: ((j['htmlEnDark'] as List?) ?? const []).cast<String>(),
+        htmlPlLight: ((j['htmlPlLight'] as List?) ?? const []).cast<String>(),
+        htmlPlDark: ((j['htmlPlDark'] as List?) ?? const []).cast<String>(),
         titleRu: (j['titleRu'] as String?) ?? '',
         grammarMdRu: (j['grammarMdRu'] as String?) ?? '',
+        titlePl: (j['titlePl'] as String?) ?? '',
+        grammarMdPl: (j['grammarMdPl'] as String?) ?? '',
+        partRu: (j['partRu'] as String?) ?? '',
+        partPl: (j['partPl'] as String?) ?? '',
+        bookOrd: _parseDouble(j['bookOrd']),
         practices: ((j['practices'] as Map<String, dynamic>?) ?? const {}).map(
           (type, v) => MapEntry(
               type, LessonPractice.fromJson(type, v as Map<String, dynamic>)),
         ),
         num: j['num'] as String?,
+      );
+}
+
+
+double? _parseDouble(Object? v) {
+  if (v is double) return v;
+  if (v is int) return v.toDouble();
+  if (v is String) return double.tryParse(v);
+  return null;
+}
+
+class BookInfo {
+  final String id;
+  final String title;
+  final String titleRu;
+  final String titlePl;
+  final String subtitle;
+  final String subtitleRu;
+  final String subtitlePl;
+  final bool isDocs;
+  final bool isCustom;
+  final List<Lesson> chapters;
+
+  const BookInfo({
+    required this.id,
+    required this.title,
+    this.titleRu = '',
+    this.titlePl = '',
+    this.subtitle = '',
+    this.subtitleRu = '',
+    this.subtitlePl = '',
+    this.isDocs = false,
+    this.isCustom = false,
+    this.chapters = const [],
+  });
+
+  String titleFor(String lang) {
+    if (lang == 'pl' && titlePl.isNotEmpty) return titlePl;
+    if (lang == 'ru' && titleRu.isNotEmpty) return titleRu;
+    return title;
+  }
+
+  String subtitleFor(String lang) {
+    if (lang == 'pl' && subtitlePl.isNotEmpty) return subtitlePl;
+    if (lang == 'ru' && subtitleRu.isNotEmpty) return subtitleRu;
+    return subtitle;
+  }
+
+  factory BookInfo.fromJson(Map<String, dynamic> j) => BookInfo(
+        id: (j['id'] as String?) ?? '',
+        title: (j['title'] as String?) ?? '',
+        titleRu: (j['titleRu'] as String?) ?? '',
+        titlePl: (j['titlePl'] as String?) ?? '',
+        subtitle: (j['subtitle'] as String?) ?? '',
+        subtitleRu: (j['subtitleRu'] as String?) ?? '',
+        subtitlePl: (j['subtitlePl'] as String?) ?? '',
+        isDocs: (j['isDocs'] as bool?) ?? false,
+        isCustom: true,
+        chapters: ((j['chapters'] as List?) ?? const [])
+            .map((e) => Lesson.fromJson(e as Map<String, dynamic>))
+            .toList(),
+      );
+}
+
+class LessonGroup {
+  final String id;
+  final String title;
+  final String titleRu;
+  final String titlePl;
+  final String description;
+  final String descriptionRu;
+  final String descriptionPl;
+  final bool isMain;
+  final List<Lesson> lessons;
+
+  const LessonGroup({
+    required this.id,
+    required this.title,
+    this.titleRu = '',
+    this.titlePl = '',
+    this.description = '',
+    this.descriptionRu = '',
+    this.descriptionPl = '',
+    this.isMain = false,
+    this.lessons = const [],
+  });
+
+  String titleFor(String lang) {
+    if (lang == 'pl' && titlePl.isNotEmpty) return titlePl;
+    if (lang == 'ru' && titleRu.isNotEmpty) return titleRu;
+    return title;
+  }
+
+  String descriptionFor(String lang) {
+    if (lang == 'pl' && descriptionPl.isNotEmpty) return descriptionPl;
+    if (lang == 'ru' && descriptionRu.isNotEmpty) return descriptionRu;
+    return description;
+  }
+
+  factory LessonGroup.fromJson(Map<String, dynamic> j) => LessonGroup(
+        id: (j['id'] as String?) ?? '',
+        title: (j['title'] as String?) ?? '',
+        titleRu: (j['titleRu'] as String?) ?? '',
+        titlePl: (j['titlePl'] as String?) ?? '',
+        description: (j['description'] as String?) ?? '',
+        descriptionRu: (j['descriptionRu'] as String?) ?? '',
+        descriptionPl: (j['descriptionPl'] as String?) ?? '',
+        isMain: false,
+        lessons: ((j['lessons'] as List?) ?? const [])
+            .map((e) => Lesson.fromJson(e as Map<String, dynamic>))
+            .toList(),
       );
 }

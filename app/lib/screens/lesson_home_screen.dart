@@ -4,27 +4,44 @@ import 'package:provider/provider.dart';
 import '../app_config.dart';
 import '../content_repository.dart';
 import '../locale_store.dart';
+import '../markdown_export.dart';
 import '../progress_store.dart';
 import '../strings.dart';
 import 'lesson_detail_screen.dart';
 import 'practice_screen.dart';
-import '../widgets/whole_list.dart';
+import '../widgets/loading.dart';
 import '../widgets/page_width.dart';
 import '../widgets/chosen_size.dart';
 
 /// What to do with a lesson — read the explanation, or run one of its
 /// practices. A full screen rather than a sheet, so each choice gets room for
 /// its own progress.
-class LessonHomeScreen extends StatelessWidget {
+class LessonHomeScreen extends StatefulWidget {
   final int lessonId;
   final bool unlocked;
   const LessonHomeScreen(
       {super.key, required this.lessonId, this.unlocked = true});
 
   @override
+  State<LessonHomeScreen> createState() => _LessonHomeScreenState();
+}
+
+class _LessonHomeScreenState extends State<LessonHomeScreen> {
+  bool _ready = false;
+
+  @override
+  void initState() {
+    super.initState();
+    Future<void>.delayed(const Duration(milliseconds: 90), () {
+      if (mounted) setState(() => _ready = true);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final repo = context.read<ContentRepository>();
-    final lesson = repo.byId(lessonId);
+    final lesson = repo.byId(widget.lessonId);
+    final unlocked = widget.unlocked;
     final progress = context.watch<ProgressStore>();
     final lang = context.watch<LocaleStore>().lang;
     final practices = repo.config.orderedPractices
@@ -47,13 +64,38 @@ class LessonHomeScreen extends StatelessWidget {
                     ?.copyWith(color: Theme.of(context).colorScheme.primary)),
           ],
         ),
+        actions: [
+          if (context.watch<LocaleStore>().downloadsEnabled)
+            IconButton(
+              icon: const Icon(Icons.download_outlined),
+              tooltip: tr3(
+                lang,
+                'Export lesson as .md',
+                'Экспорт урока в .md',
+                'Eksportuj lekcję jako .md',
+              ),
+              onPressed: () => exportLessonAsMarkdown(
+                context,
+                lesson: lesson,
+                repo: repo,
+                lang: lang,
+              ),
+            ),
+          const SizedBox(width: 6),
+        ],
       ),
-      body: PageList(
+      body: !_ready
+          ? Loading(tr3(
+              lang,
+              'Loading lesson…',
+              'Загрузка урока…',
+              'Ładowanie lekcji…',
+            ))
+          : PageList(
           builder: (c, sides) => ListView(
                 controller: c,
-                scrollCacheExtent:
-                    wholeList, // a still scrollbar (whole_list.dart)
-                padding: const EdgeInsets.all(16) + sides,
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: EdgeInsets.fromLTRB(16, 16, 16, 48 + MediaQuery.paddingOf(context).bottom) + sides,
                 children: [
                   _BigCard(
                     icon: Icons.menu_book_outlined,

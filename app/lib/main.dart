@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 
@@ -13,6 +14,7 @@ import 'text_scale_store.dart';
 import 'theme_store.dart';
 import 'vocab_repository.dart';
 import 'words_store.dart';
+import 'window_pin_store.dart';
 import 'screens/home_screen.dart';
 import 'widgets/chosen_size.dart';
 
@@ -35,6 +37,7 @@ class EnglishTrainerApp extends StatelessWidget {
   final ProgressStore progress;
   final VocabRepository vocab;
   final WordsStore wordsStore;
+  final WindowPinStore windowPin;
   final LocaleStore locale;
   final TextScaleStore textScale;
   final ThemeStore theme;
@@ -44,6 +47,7 @@ class EnglishTrainerApp extends StatelessWidget {
     required this.progress,
     required this.vocab,
     required this.wordsStore,
+    required this.windowPin,
     required this.locale,
     required this.textScale,
     required this.theme,
@@ -53,10 +57,11 @@ class EnglishTrainerApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        Provider<ContentRepository>.value(value: content),
+        ChangeNotifierProvider<ContentRepository>.value(value: content),
         ChangeNotifierProvider<ProgressStore>.value(value: progress),
-        Provider<VocabRepository>.value(value: vocab),
+        ChangeNotifierProvider<VocabRepository>.value(value: vocab),
         ChangeNotifierProvider<WordsStore>.value(value: wordsStore),
+        ChangeNotifierProvider<WindowPinStore>.value(value: windowPin),
         ChangeNotifierProvider<LocaleStore>.value(value: locale),
         ChangeNotifierProvider<TextScaleStore>.value(value: textScale),
         ChangeNotifierProvider<ThemeStore>.value(value: theme),
@@ -103,7 +108,13 @@ class EnglishTrainerApp extends StatelessWidget {
               ),
             );
           },
-          home: const HomeScreen(),
+          home: CallbackShortcuts(
+            bindings: {
+              const SingleActivator(LogicalKeyboardKey.keyT, control: true):
+                  () => windowPin.toggle(),
+            },
+            child: const Focus(autofocus: true, child: HomeScreen()),
+          ),
         ),
       ),
     );

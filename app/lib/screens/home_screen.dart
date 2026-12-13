@@ -24,7 +24,6 @@ class _HomeScreenState extends State<HomeScreen> {
     LessonsScreen(),
     WordsScreen(),
     BookScreen(),
-    BookScreen(docs: true),
     SettingsScreen(),
   ];
 
@@ -113,7 +112,6 @@ class _HomeScreenState extends State<HomeScreen> {
     ('nav_lessons', Icons.menu_book_outlined, Icons.menu_book),
     ('nav_vocab', Icons.style_outlined, Icons.style),
     ('nav_book', Icons.auto_stories_outlined, Icons.auto_stories),
-    ('nav_docs', Icons.description_outlined, Icons.description),
     ('nav_settings', Icons.settings_outlined, Icons.settings),
   ];
 

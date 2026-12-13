@@ -69,20 +69,18 @@ class _WordOrderExerciseState extends State<WordOrderExercise> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(tr(widget.lang, 'put_words_order'),
-            style: Theme.of(context).textTheme.titleMedium),
-        const SizedBox(height: 16),
-        // The two tile areas trade words back and forth, so both of them
-        // change height as the sentence is built. They share the room left
-        // over and scroll inside it, which keeps the check button below at a
-        // fixed place on the screen instead of drifting with every tap.
         Expanded(
           child: SideScrolled(
               builder: (c) => SingleChildScrollView(
                     controller: c,
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(0, 0, 12, 64),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        Text(tr(widget.lang, 'put_words_order'),
+                            style: Theme.of(context).textTheme.titleMedium),
+                        const SizedBox(height: 16),
                         // assembled answer area
                         Container(
                           constraints: const BoxConstraints(minHeight: 96),
@@ -116,13 +114,19 @@ class _WordOrderExerciseState extends State<WordOrderExercise> {
                     ),
                   )),
         ),
+        const Divider(height: 1),
         const SizedBox(height: 12),
-        FilledButton(
+        SafeArea(
+          top: false,
+          bottom: true,
+          minimum: const EdgeInsets.only(bottom: 4),
+          child: FilledButton(
           onPressed: _answer.isEmpty ? null : _check,
           child: Padding(
             padding: const EdgeInsets.all(12),
             child: Text(tr(widget.lang, 'check')),
           ),
+        ),
         ),
       ],
     );

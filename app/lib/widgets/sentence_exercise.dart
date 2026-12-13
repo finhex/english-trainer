@@ -189,6 +189,15 @@ class _SentenceExerciseState extends State<SentenceExercise> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        Expanded(
+          child: SideScrolled(
+            builder: (c) => SingleChildScrollView(
+              controller: c,
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(0, 0, 12, 64),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
         // the sentence to build, in the learner's own language - the one
         // thing here worth copying; the tiles are pressed, not selected
         Row(
@@ -239,15 +248,11 @@ class _SentenceExerciseState extends State<SentenceExercise> {
         // right above the button, where the thumb already is, rather than
         // floating at the top with a gap under them. When the words do not fit
         // it scrolls from the bottom, so the row being filled stays in view.
-        Expanded(
-          child: !_finished
-              ? SideScrolled(
-                  builder: (c) => SingleChildScrollView(
-                        controller: c,
-                        reverse: true,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
+        const SizedBox(height: 16),
+        if (!_finished)
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
                             const Divider(height: 1),
                             // only two positions are on screen at a time, earliest
                             // first; filling either one reveals the next
@@ -272,13 +277,21 @@ class _SentenceExerciseState extends State<SentenceExercise> {
                             ],
                           ],
                         ),
-                      ))
-              : const SizedBox.shrink(),
+                ],
+              ),
+            ),
+          ),
         ),
+        const Divider(height: 1),
         const SizedBox(height: 12),
-        FilledButton(
+        SafeArea(
+          top: false,
+          bottom: true,
+          minimum: const EdgeInsets.only(bottom: 4),
+          child: FilledButton(
           onPressed: _chosen.isEmpty ? null : _check,
           child: Text(tr(widget.lang, 'check')),
+        ),
         ),
       ],
     );

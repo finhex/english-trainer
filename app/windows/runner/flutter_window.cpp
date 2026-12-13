@@ -1,6 +1,8 @@
 #include "flutter_window.h"
 
 #include <optional>
+#include <flutter/method_channel.h>
+#include <flutter/standard_method_codec.h>
 
 #include "flutter/generated_plugin_registrant.h"
 
@@ -25,6 +27,27 @@ bool FlutterWindow::OnCreate() {
     return false;
   }
   RegisterPlugins(flutter_controller_->engine());
+  static std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>> window_channel;
+  window_channel = std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
+      flutter_controller_->engine()->messenger(), "english_trainer/window",
+      &flutter::StandardMethodCodec::GetInstance());
+  window_channel->SetMethodCallHandler(
+      [this](const auto& call, auto result) {
+        if (call.method_name() == "setAlwaysOnTop") {
+          bool on = false;
+          if (const auto* map = std::get_if<flutter::EncodableMap>(call.arguments())) {
+            auto it = map->find(flutter::EncodableValue("enabled"));
+            if (it != map->end()) {
+              if (const auto* b = std::get_if<bool>(&it->second)) on = *b;
+            }
+          }
+          SetWindowPos(GetHandle(), on ? HWND_TOPMOST : HWND_NOTOPMOST,
+                       0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+          result->Success();
+        } else {
+          result->NotImplemented();
+        }
+      });
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
   flutter_controller_->engine()->SetNextFrameCallback([&]() {

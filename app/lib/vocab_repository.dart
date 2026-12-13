@@ -1,47 +1,260 @@
 import 'dart:typed_data';
+import 'package:flutter/foundation.dart';
 
 import 'asset_json.dart';
 import 'json_index.dart';
 import 'vocab_models.dart';
 
-/// Loads the bundled 10k CEFR-leveled word list once at startup, plus the
-/// separate Russian example-translations overlay (examples_ru.json).
-class VocabRepository {
-  final List<Word> words;
-  final Map<int, String> levelNames; // level -> display name
-  final Map<String, List<String>> irregular; // base verb -> [v1, v2, v3]
-  final List<String> top3000; // the ~3000 most frequent words (freq order)
-  // What only a word's own page shows: found at the start, and each entry
-  // decoded when its page asks for it (JsonIndex).
-  final JsonIndex _exampleRu; // english example -> russian
-  final JsonIndex _definitionRu; // english definition -> russian
-  final JsonIndex _ipa; // word -> {uk, us} IPA
-  final JsonIndex _full; // word -> rich entry (ipa/forms/etymology/senses)
-  final JsonIndex _pairings; // word -> common collocations
-  final JsonIndex _freedictRu; // word -> ALL FreeDict Russian
-  final JsonIndex _related; // word -> its five rows of related words
-  final List<String> _common; // the vocabulary, most common first
-  VocabRepository._(
-      this.words,
-      this.levelNames,
-      this.irregular,
-      this.top3000,
-      this._exampleRu,
-      this._definitionRu,
-      this._ipa,
-      this._full,
-      this._pairings,
-      this._freedictRu,
-      this._related,
-      this._common);
+class VocabRepository extends ChangeNotifier {
+  final List<Word> _baseWords;
+  final List<Word> initialCustomWords;
+  final List<VocabGroup> initialCustomGroups;
+  final Map<String, Map<String, dynamic>> initialCustomDictionaries;
+  final Map<int, String> _baseLevelNames;
 
-  /// The rows of related words a word's page shows, in this order: Same
-  /// meaning, Opposite, Word family, Same topic, Goes with
-  /// (vocab_pipeline/build_related.py).
+  List<Word> words;
+  Map<int, String> levelNames;
+  List<VocabGroup> customGroups;
+  Map<String, Map<String, dynamic>> customDictionaries;
+
+  final Map<String, List<String>> irregular;
+  final List<String> top3000;
+  final JsonIndex _exampleRu;
+  final JsonIndex _definitionRu;
+  final JsonIndex _ipa;
+  final JsonIndex _full;
+  final JsonIndex _pairings;
+  final JsonIndex _freedictRu;
+  final JsonIndex _related;
+  final List<String> _common;
+
+  Map<String, Word> _byWord = {};
+  Map<String, Word> _byLower = {};
+
+  VocabRepository._(
+    this._baseWords,
+    this.initialCustomWords,
+    this._baseLevelNames,
+    this.irregular,
+    this.top3000,
+    this.initialCustomGroups,
+    this.initialCustomDictionaries,
+    this._exampleRu,
+    this._definitionRu,
+    this._ipa,
+    this._full,
+    this._pairings,
+    this._freedictRu,
+    this._related,
+    this._common,
+  )   : words = _mergeWordLists(_baseWords, initialCustomWords),
+        levelNames = Map<int, String>.from(_baseLevelNames),
+        customGroups = List<VocabGroup>.from(initialCustomGroups),
+        customDictionaries = {
+          for (final e in initialCustomDictionaries.entries)
+            e.key: Map<String, dynamic>.from(e.value),
+        } {
+    _rebuildIndex();
+  }
+
+  void _rebuildIndex() {
+    _byWord = {for (final w in words) w.word: w};
+    _byLower = {for (final w in words.reversed) w.word.toLowerCase(): w};
+  }
+
+  static List<Word> _mergeWordLists(
+    List<Word> base,
+    List<Word> custom, {
+    Set<String> deleted = const {},
+    Map<int, String> levelOverrides = const {},
+  }) {
+    final merged = <Word>[];
+    final byLower = <String, int>{};
+    for (final w in base) {
+      final low = w.word.toLowerCase();
+      if (deleted.contains(low)) continue;
+      final lvName = levelOverrides[w.level] ?? w.levelName;
+      final item = lvName == w.levelName
+          ? w
+          : Word(
+              word: w.word,
+              level: w.level,
+              levelName: lvName,
+              pos: w.pos,
+              senses: w.senses,
+              simple: w.simple,
+              myExamples: w.myExamples,
+              ru: w.ru,
+              pl: w.pl,
+              extraTranslations: w.extraTranslations,
+            );
+      byLower[low] = merged.length;
+      merged.add(item);
+    }
+    for (final cw in custom) {
+      final low = cw.word.toLowerCase();
+      if (deleted.contains(low)) continue;
+      final lvName = levelOverrides[cw.level] ?? cw.levelName;
+      final item = lvName == cw.levelName
+          ? cw
+          : Word(
+              word: cw.word,
+              level: cw.level,
+              levelName: lvName,
+              pos: cw.pos,
+              senses: cw.senses,
+              simple: cw.simple,
+              myExamples: cw.myExamples,
+              ru: cw.ru,
+              pl: cw.pl,
+              extraTranslations: cw.extraTranslations,
+            );
+      final idx = byLower[low];
+      if (idx != null) {
+        merged[idx] = item;
+      } else {
+        byLower[low] = merged.length;
+        merged.add(item);
+      }
+    }
+    return merged;
+  }
+
+  void applyRuntimeCustomVocab({
+    required List<VocabGroup> groups,
+    required List<Word> customWords,
+    Set<String> deletedWords = const {},
+    Map<int, String> levelNameOverrides = const {},
+    Map<String, Map<String, dynamic>>? dictionaries,
+    bool notify = true,
+  }) {
+    final mergedLevels = Map<int, String>.from(_baseLevelNames)
+      ..addAll(levelNameOverrides);
+    levelNames = mergedLevels;
+    customGroups = List<VocabGroup>.from(groups);
+    if (dictionaries != null) {
+      customDictionaries = {
+        for (final e in dictionaries.entries)
+          e.key: Map<String, dynamic>.from(e.value),
+      };
+    }
+    words = _mergeWordLists(
+      _baseWords,
+      customWords,
+      deleted: deletedWords,
+      levelOverrides: mergedLevels,
+    );
+    _rebuildIndex();
+    if (notify) notifyListeners();
+  }
+
+  String levelName(int level) => levelNames[level] ?? 'L$level';
+
+  List<String> get customDictionaryCodes => customDictionaries.keys.toList();
+
+  Map<String, dynamic>? customDictionaryEntryFor(String code, String word) {
+    final low = word.trim().toLowerCase();
+    if (low.isEmpty) return null;
+    final dict = customDictionaries[code] ?? customDictionaries[code.toLowerCase()];
+    if (dict == null) return null;
+    final wm = dict['words'];
+    if (wm is! Map) return null;
+    final raw = wm[low] ?? wm[word.trim()];
+    if (raw == null) return null;
+    if (raw is List) {
+      final trs = raw
+          .map((e) => e.toString().trim())
+          .where((s) => s.isNotEmpty)
+          .toList();
+      if (trs.isEmpty) return null;
+      return {
+        'translations': trs,
+        'pos': '',
+        'definition': '',
+        'examples': const <String>[],
+        'notes': '',
+      };
+    }
+    if (raw is Map) {
+      final rawTrs = raw['translations'];
+      final trs = rawTrs is List
+          ? rawTrs.map((e) => e.toString().trim()).where((s) => s.isNotEmpty).toList()
+          : (rawTrs is String && rawTrs.trim().isNotEmpty
+              ? rawTrs.split(RegExp(r'[,;]')).map((s) => s.trim()).where((s) => s.isNotEmpty).toList()
+              : <String>[]);
+      final rawEx = raw['examples'];
+      final exs = rawEx is List
+          ? rawEx.map((e) => e.toString().trim()).where((s) => s.isNotEmpty).toList()
+          : <String>[];
+      final pos = (raw['pos'] ?? '').toString().trim();
+      final defn = (raw['definition'] ?? '').toString().trim();
+      final notes = (raw['notes'] ?? '').toString().trim();
+      if (trs.isEmpty && defn.isEmpty && exs.isEmpty && notes.isEmpty) {
+        return null;
+      }
+      return {
+        'translations': trs,
+        'pos': pos,
+        'definition': defn,
+        'examples': exs,
+        'notes': notes,
+      };
+    }
+    if (raw is String && raw.trim().isNotEmpty) {
+      final trs = raw.split(RegExp(r'[,;]')).map((s) => s.trim()).where((s) => s.isNotEmpty).toList();
+      if (trs.isEmpty) return null;
+      return {
+        'translations': trs,
+        'pos': '',
+        'definition': '',
+        'examples': const <String>[],
+        'notes': '',
+      };
+    }
+    return null;
+  }
+
+  Map<String, List<String>> extraTranslationsFor(String word) {
+    final low = word.trim().toLowerCase();
+    final out = <String, List<String>>{};
+    final found = wordNamed(word);
+    if (found != null && found.extraTranslations.isNotEmpty) {
+      out.addAll(found.extraTranslations);
+    }
+    for (final code in customDictionaries.keys) {
+      final norm = customDictionaryEntryFor(code, low);
+      if (norm != null) {
+        final trs = (norm['translations'] as List<String>?) ?? const <String>[];
+        if (trs.isNotEmpty) out[code] = trs;
+      }
+    }
+    return out;
+  }
+
+  String dictionaryLanguageName(String code) {
+    final entry = customDictionaries[code] ?? customDictionaries[code.toLowerCase()];
+    final name = entry?['name'];
+    if (name is String && name.trim().isNotEmpty) return name;
+    return code.toUpperCase();
+  }
+
+  String dictionaryDescription(String code) {
+    final entry = customDictionaries[code] ?? customDictionaries[code.toLowerCase()];
+    final desc = entry?['description'];
+    return (desc is String) ? desc.trim() : '';
+  }
+
+  List<Word> wordsForGroup(VocabGroup group) {
+    final out = <Word>[];
+    for (final raw in group.words) {
+      final found = wordNamed(raw);
+      if (found != null) out.add(found);
+    }
+    return out;
+  }
+
   static const relatedRows = ['syn', 'opp', 'fam', 'topic', 'with'];
 
-  /// A word's related words by row, best first; a row it has none in is
-  /// left out. Every word in them has a page of its own.
   Map<String, List<Word>> relatedFor(String word) {
     final o = _related.object(word);
     if (o == null) return const {};
@@ -55,22 +268,16 @@ class VocabRepository {
     }..removeWhere((_, v) => v.isEmpty);
   }
 
-  /// How common a word is: 0 for the commonest (frequency.json).
   late final Map<String, int> _commonRank = {
     for (var i = 0; i < _common.length; i++) _common[i]: i
   };
   int commonRank(Word w) => _commonRank[w.word] ?? _common.length;
 
-  /// Frequency-ranked common collocations for a word (e.g. spot -> "parking
-  /// spot", "sweet spot"), empty if none.
   List<String> pairingsFor(String word) => _pairings.strings(word) ?? const [];
 
-  /// The complete set of FreeDict Russian translations for a word (as on
-  /// freedict.com), empty if the word isn't in the FreeDict dictionary.
   List<String> freedictRuFor(String word) =>
       _freedictRu.strings(word) ?? const [];
 
-  /// The subset of [words] that are in the 3000-most-common list.
   List<Word> get top3000Words {
     final rank = {for (var i = 0; i < top3000.length; i++) top3000[i]: i};
     final list = words.where((w) => rank.containsKey(w.word)).toList();
@@ -78,22 +285,18 @@ class VocabRepository {
     return list;
   }
 
-  /// Rich FreeDict/Wiktionary entry for a word (senses with examples, synonyms,
-  /// forms, etymology), or null if not covered.
   Map<String, dynamic>? fullFor(String word) => _full.object(word);
 
-  /// The vocabulary and everything said about its words, from ten files,
-  /// made on threads of their own two at a time (AssetJson), the largest
-  /// first. [onProgress] hears each job done, 0 to 1.
   static Future<VocabRepository> load(
       {void Function(double done)? onProgress}) async {
-    const jobs = 11;
+    const jobs = 14;
     var done = 0;
     Future<T> counted<T>(Future<T> job) =>
         job.whenComplete(() => onProgress?.call(++done / jobs));
     final got = await Future.wait<Object?>([
       counted(AssetJson.run(
-          const ['assets/words.json', 'assets/word_ru.json'], _words)),
+          const ['assets/words.json', 'assets/word_ru.json', 'assets/custom_words.json'],
+          _words)),
       counted(AssetJson.run(const ['assets/word_full.json'], _index)),
       counted(AssetJson.run(const ['assets/definitions_ru.json'], _index)),
       counted(AssetJson.run(const ['assets/examples_ru.json'], _index)),
@@ -104,31 +307,71 @@ class VocabRepository {
       counted(AssetJson.run(const ['assets/irregular_verbs.json'], _irregular)),
       counted(AssetJson.run(const ['assets/related.json'], _index)),
       counted(AssetJson.run(const ['assets/frequency.json'], _top3000)),
+      counted(AssetJson.run(const ['assets/custom_vocab_groups.json'], _groups)),
+      counted(AssetJson.run(const ['assets/custom_dictionaries.json'], _dictionaries)),
+      counted(AssetJson.run(const ['assets/studio_prefs.json'], _levelNameOverrides)),
     ]);
-    final words = got[0] as List<Word>;
-    final names = <int, String>{};
-    for (final w in words) {
-      names[w.level] = w.levelName;
+    final pair = got[0] as (List<Word>, List<Word>);
+    final baseWords = pair.$1;
+    final customWords = pair.$2;
+    final names = <int, String>{
+      1: 'A1 · Beginner',
+      2: 'A2 · Elementary',
+      3: 'B1 · Intermediate',
+      4: 'B2 · Upper-Intermediate',
+      5: 'C1 · Advanced',
+      6: 'C2 · Proficiency',
+    };
+    for (final w in baseWords) {
+      if (w.levelName.trim().length > (names[w.level]?.length ?? 0)) {
+        names[w.level] = w.levelName.trim();
+      }
     }
+    for (final w in customWords) {
+      if (!names.containsKey(w.level) && w.levelName.trim().isNotEmpty) {
+        names[w.level] = w.levelName.trim();
+      }
+    }
+    final levelOverrides = got[13] as Map<int, String>;
+    names.addAll(levelOverrides);
     return VocabRepository._(
-      words,
+      baseWords,
+      customWords,
       names,
       got[8] as Map<String, List<String>>,
       got[7] as List<String>,
-      got[3] as JsonIndex, // examples_ru
-      got[2] as JsonIndex, // definitions_ru
-      got[5] as JsonIndex, // ipa
-      got[1] as JsonIndex, // word_full
-      got[6] as JsonIndex, // pairings
-      got[4] as JsonIndex, // freedict_ru
-      got[9] as JsonIndex, // related
-      got[10] as List<String>, // frequency
+      got[11] as List<VocabGroup>,
+      got[12] as Map<String, Map<String, dynamic>>,
+      got[3] as JsonIndex,
+      got[2] as JsonIndex,
+      got[5] as JsonIndex,
+      got[1] as JsonIndex,
+      got[6] as JsonIndex,
+      got[4] as JsonIndex,
+      got[9] as JsonIndex,
+      got[10] as List<String>,
     );
   }
 
-  // Each job is made on a thread of its own from its files' bytes. A file
-  // that is missing or will not decode leaves its part empty, as before -
-  // all but the words themselves.
+  static Map<int, String> _levelNameOverrides(List<Uint8List?> files) {
+    try {
+      final raw = files[0];
+      if (raw == null) return const {};
+      final decoded = jsonFromBytes.convert(raw);
+      if (decoded is! Map<String, dynamic>) return const {};
+      final ln = decoded['levelNames'];
+      if (ln is! Map) return const {};
+      final out = <int, String>{};
+      for (final e in ln.entries) {
+        final k = int.tryParse(e.key.toString());
+        final v = e.value?.toString().trim() ?? '';
+        if (k != null && v.isNotEmpty) out[k] = v;
+      }
+      return out;
+    } catch (_) {
+      return const {};
+    }
+  }
 
   static JsonIndex _index(List<Uint8List?> files) {
     try {
@@ -154,10 +397,38 @@ class VocabRepository {
     }
   }
 
-  /// The words, with the Russian of the separate overlay (word_ru.json) in
-  /// place of their own, so translations can be rebuilt without touching
-  /// words.json.
-  static List<Word> _words(List<Uint8List?> files) {
+  static List<VocabGroup> _groups(List<Uint8List?> files) {
+    try {
+      final raw = files[0];
+      if (raw == null) return const [];
+      final decoded = jsonFromBytes.convert(raw) as Map<String, dynamic>;
+      return ((decoded['groups'] as List?) ?? const [])
+          .map((e) => VocabGroup.fromJson(e as Map<String, dynamic>))
+          .toList();
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  static Map<String, Map<String, dynamic>> _dictionaries(
+      List<Uint8List?> files) {
+    try {
+      final raw = files[0];
+      if (raw == null) return const {};
+      final decoded = jsonFromBytes.convert(raw);
+      if (decoded is! Map<String, dynamic>) return const {};
+      final dicts = (decoded['dictionaries'] as Map?) ?? const {};
+      return {
+        for (final e in dicts.entries)
+          if (e.value is Map)
+            e.key.toString(): Map<String, dynamic>.from(e.value as Map),
+      };
+    } catch (_) {
+      return const {};
+    }
+  }
+
+  static (List<Word>, List<Word>) _words(List<Uint8List?> files) {
     final raw = files[0];
     if (raw == null) throw StateError('assets/words.json is not bundled');
     final list =
@@ -171,23 +442,27 @@ class VocabRepository {
         if (o != null) m['ru'] = o;
       }
     }
-    return [for (final e in list) Word.fromJson(e as Map<String, dynamic>)];
+    final base = [for (final e in list) Word.fromJson(e as Map<String, dynamic>)];
+    final custom = <Word>[];
+    try {
+      final cwRaw = files[2];
+      if (cwRaw != null) {
+        final decoded = jsonFromBytes.convert(cwRaw) as Map<String, dynamic>;
+        for (final e in (decoded['words'] as List?) ?? const []) {
+          custom.add(Word.fromJson(e as Map<String, dynamic>));
+        }
+      }
+    } catch (_) {}
+    return (base, custom);
   }
 
   static Map<String, List<String>> _lists(Object? j) =>
       (j as Map<String, dynamic>)
           .map((k, v) => MapEntry(k, List<String>.from(v as List)));
 
-  /// Russian translation of an English example sentence ('' if none).
   String ruExample(String english) => _exampleRu.string(english) ?? '';
-
-  /// Russian translation of an English definition ('' if none yet).
   String ruDefinition(String english) => _definitionRu.string(english) ?? '';
-
-  /// British (RP) IPA of a word ('' if unavailable).
   String ipaUk(String word) => _ipaOf(word, 'uk');
-
-  /// American IPA of a word ('' if unavailable).
   String ipaUs(String word) => _ipaOf(word, 'us');
 
   String _ipaOf(String word, String accent) {
@@ -195,19 +470,8 @@ class VocabRepository {
     return v is String ? v : '';
   }
 
-  /// [base, past, past-participle] if the word is an irregular verb, else null.
   List<String>? irregularForms(String word) => irregular[word];
 
-  late final Map<String, Word> _byWord = {for (final w in words) w.word: w};
-  // A dictionary writes a related word in whatever case its entry uses, and
-  // the word list keeps the case the headword is written in ("London", "APB"),
-  // so the two miss each other and the word is shown as a plain word with no
-  // page behind it. Exact first, then case-blind.
-  late final Map<String, Word> _byLower = {
-    for (final w in words.reversed) w.word.toLowerCase(): w
-  };
-
-  /// The app's entry for [word], or null when the word list does not have it.
   Word? wordNamed(String word) => _byWord[word] ?? _byLower[word.toLowerCase()];
 
   List<int> get levels => levelNames.keys.toList()..sort();

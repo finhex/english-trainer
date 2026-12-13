@@ -1,4 +1,5 @@
 #include "my_application.h"
+#include <cstring>
 
 #include <flutter_linux/flutter_linux.h>
 #ifdef GDK_WINDOWING_X11
@@ -82,6 +83,27 @@ static void my_application_activate(GApplication* application) {
   gtk_widget_realize(GTK_WIDGET(view));
 
   fl_register_plugins(FL_PLUGIN_REGISTRY(view));
+  g_autoptr(FlStandardMethodCodec) codec = fl_standard_method_codec_new();
+  FlMethodChannel* window_channel = fl_method_channel_new(
+      fl_engine_get_binary_messenger(fl_view_get_engine(view)),
+      "english_trainer/window", FL_METHOD_CODEC(codec));
+  fl_method_channel_set_method_call_handler(
+      window_channel,
+      [](FlMethodChannel* channel, FlMethodCall* call, gpointer user_data) {
+        GtkWindow* win = GTK_WINDOW(user_data);
+        if (strcmp(fl_method_call_get_name(call), "setAlwaysOnTop") == 0) {
+          FlValue* args = fl_method_call_get_args(call);
+          FlValue* val = fl_value_lookup_string(args, "enabled");
+          gboolean on = (val != nullptr && fl_value_get_type(val) == FL_VALUE_TYPE_BOOL)
+              ? fl_value_get_bool(val) : FALSE;
+          gtk_window_set_keep_above(win, on);
+          fl_method_call_respond_success(call, nullptr, nullptr);
+        } else {
+          fl_method_call_respond_not_implemented(call, nullptr);
+        }
+      },
+      window, nullptr);
+  g_object_set_data_full(G_OBJECT(window), "et_window_channel", window_channel, g_object_unref);
 
   gtk_widget_grab_focus(GTK_WIDGET(view));
 }
