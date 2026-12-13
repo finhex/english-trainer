@@ -1,29 +1,23 @@
 name: Build Windows
 
-# Builds the Windows desktop app in the cloud (free GitHub-hosted Windows
-# runner). Produces a zip you download from the "windows-latest" release,
-# unzip, and double-click english_trainer.exe — no install, no signing needed.
-#
-# The zip goes to a release, not to the run's Artifacts: artifact storage is
-# capped per account, and ~59 MB a build filled it until uploads failed.
-# The release keeps only the newest build, under the moving tag
-# "windows-latest".
-#
-# Trigger: push to main, or run manually from the Actions tab.
-
 on:
   push:
     branches: [main, master]
   workflow_dispatch:
 
 permissions:
-  contents: write   # the build is published as a release asset
+  contents: write
 
 jobs:
   build-windows:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Install unzip
+        run: |
+          choco install unzip -y
+          echo "C:\ProgramData\chocolatey\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
       - uses: subosito/flutter-action@v2
         with:
@@ -42,7 +36,7 @@ jobs:
 
       - name: Package
         working-directory: app/build/windows/x64/runner/Release
-        run: Compress-Archive -Path * -DestinationPath EnglishTrainer-Windows.zip
+        run: Compress-Archive -Path * -DestinationPath EnglishTrainer-Windows.zip -Force
 
       - name: Publish to the windows-latest release
         env:
@@ -50,6 +44,7 @@ jobs:
         working-directory: app/build/windows/x64/runner/Release
         run: |
           gh release delete windows-latest --repo $env:GITHUB_REPOSITORY --yes --cleanup-tag 2>$null
+          $global:LASTEXITCODE = 0
           gh release create windows-latest EnglishTrainer-Windows.zip `
             --repo $env:GITHUB_REPOSITORY `
             --target $env:GITHUB_SHA `
