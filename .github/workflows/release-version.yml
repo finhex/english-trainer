@@ -1,0 +1,168 @@
+name: Build Versioned Release
+
+# Builds Windows, Android, and Linux and publishes them to a PERMANENT separate
+# GitHub Release per version tag (e.g. v0.2.10, v0.3.0, v0.3.1) without ever
+# deleting older releases.
+#
+# Triggers:
+#   1. Pushing any tag matching v* (e.g. git tag v0.3.0 && git push origin v0.3.0)
+#   2. Manual run in Actions -> "Build Versioned Release" -> "Run workflow":
+#      - To recover 0.2.10: tag = v0.2.10, ref = fada58e
+#      - To release 0.3.0:  tag = v0.3.0,  ref = main
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release version tag (e.g. v0.2.10 or v0.3.0)'
+        required: true
+        default: 'v0.3.0'
+        type: string
+      ref:
+        description: 'Branch, tag, or commit SHA to build (e.g. main or fada58e for 0.2.10)'
+        required: false
+        default: 'main'
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  meta:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.vars.outputs.tag }}
+      ref: ${{ steps.vars.outputs.ref }}
+    steps:
+      - id: vars
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ inputs.tag }}"
+            REF="${{ inputs.ref }}"
+            if [ -z "$REF" ]; then REF="main"; fi
+          else
+            TAG="${{ github.ref_name }}"
+            REF="${{ github.sha }}"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "ref=$REF" >> "$GITHUB_OUTPUT"
+
+  build-windows:
+    needs: meta
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.meta.outputs.ref }}
+      - name: Install unzip
+        run: |
+          choco install unzip -y
+          echo "C:\ProgramData\chocolatey\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Enable Windows desktop
+        run: flutter config --enable-windows-desktop
+      - name: Get dependencies
+        working-directory: app
+        run: flutter pub get
+      - name: Build Windows (release)
+        working-directory: app
+        run: flutter build windows --release
+      - name: Package Windows
+        working-directory: app/build/windows/x64/runner/Release
+        run: Compress-Archive -Path * -DestinationPath "EnglishTrainer-Windows-${{ needs.meta.outputs.tag }}.zip" -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-${{ needs.meta.outputs.tag }}
+          path: app/build/windows/x64/runner/Release/EnglishTrainer-Windows-${{ needs.meta.outputs.tag }}.zip
+          retention-days: 1
+
+  build-android:
+    needs: meta
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.meta.outputs.ref }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Get dependencies
+        working-directory: app
+        run: flutter pub get
+      - name: Build Android APK (release)
+        working-directory: app
+        run: flutter build apk --release
+      - name: Package Android
+        working-directory: app/build/app/outputs/flutter-apk
+        run: cp app-release.apk "EnglishTrainer-Android-${{ needs.meta.outputs.tag }}.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-${{ needs.meta.outputs.tag }}
+          path: app/build/app/outputs/flutter-apk/EnglishTrainer-Android-${{ needs.meta.outputs.tag }}.apk
+          retention-days: 1
+
+  build-linux:
+    needs: meta
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.meta.outputs.ref }}
+      - name: Install Linux GTK & build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libstdc++-12-dev
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Enable Linux desktop
+        run: flutter config --enable-linux-desktop
+      - name: Get dependencies
+        working-directory: app
+        run: flutter pub get
+      - name: Build Linux (release)
+        working-directory: app
+        run: flutter build linux --release
+      - name: Package Linux
+        working-directory: app/build/linux/x64/release/bundle
+        run: tar -czf "EnglishTrainer-Linux-${{ needs.meta.outputs.tag }}.tar.gz" .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-${{ needs.meta.outputs.tag }}
+          path: app/build/linux/x64/release/bundle/EnglishTrainer-Linux-${{ needs.meta.outputs.tag }}.tar.gz
+          retention-days: 1
+
+  publish-release:
+    needs: [meta, build-windows, build-android, build-linux]
+    if: always() && (needs.build-windows.result == 'success' || needs.build-android.result == 'success' || needs.build-linux.result == 'success')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+      - name: Create or update permanent GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.meta.outputs.tag }}
+          TARGET: ${{ needs.meta.outputs.ref }}
+        run: |
+          ls -la release-assets
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-assets/* --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$TAG" release-assets/* \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$TARGET" \
+              --title "English Trainer $TAG" \
+              --notes "Permanent release $TAG (built from $TARGET). Includes Windows, Android, and Linux builds."
+          fi

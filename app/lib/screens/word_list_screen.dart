@@ -546,6 +546,7 @@ class _WordListScreenState extends State<WordListScreen> {
         ],
       ),
       // Random word button available in EVERY vocabulary list & group!
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       floatingActionButton: pool.isEmpty
           ? null
           : FloatingActionButton.extended(

@@ -1349,8 +1349,6 @@ class HScrollState extends State<HScroll> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (_scrollable)
-          buildBar(pad: const EdgeInsets.fromLTRB(2, 0, 2, 4)),
         widget.frame?.call(area) ??
             Container(decoration: widget.decoration, child: area),
         if (showBar)

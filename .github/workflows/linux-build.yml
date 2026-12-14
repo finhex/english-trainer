@@ -1,5 +1,9 @@
 name: Build Linux
 
+# Builds the Linux desktop app in the cloud (Ubuntu runner, works on CachyOS, Arch, Ubuntu, Fedora).
+# Publishes EnglishTrainer-Linux.tar.gz to the moving "linux-latest" GitHub Release.
+# Trigger: push to main/master, or run manually from the Actions tab.
+
 on:
   push:
     branches: [main, master]
@@ -13,31 +17,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - name: Install Linux GTK & build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev unzip
-
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libstdc++-12-dev
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-
       - name: Enable Linux desktop
         run: flutter config --enable-linux-desktop
-
       - name: Get dependencies
         working-directory: app
         run: flutter pub get
-
       - name: Build Linux (release)
         working-directory: app
         run: flutter build linux --release
-
       - name: Package
         working-directory: app/build/linux/x64/release/bundle
         run: tar -czf EnglishTrainer-Linux.tar.gz .
-
       - name: Publish to the linux-latest release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

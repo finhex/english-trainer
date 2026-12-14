@@ -73,12 +73,13 @@ flutter build linux --release
 
 ## Option 3: Build Automatically in the Cloud with GitHub Actions (No Local Flutter SDK Needed!)
 
-Three ready-to-use workflows are included in `.github/workflows/`:
-- `.github/workflows/linux-build.yml` → `EnglishTrainer-Linux.tar.gz` (`linux-latest` Release)
-- `.github/workflows/windows-build.yml` → `EnglishTrainer-Windows.zip` (`windows-latest` Release)
-- `.github/workflows/android-build.yml` → `EnglishTrainer-Android.apk` (`android-latest` Release)
+Four ready-to-use workflows are included in `.github/workflows/`:
+- `.github/workflows/release-version.yml` → **Permanent separate versioned Releases** (`v0.2.10`, `v0.3.0`, `v0.3.1`, ...) containing Windows + Android + Linux builds without ever deleting old versions!
+- `.github/workflows/linux-build.yml` → `EnglishTrainer-Linux.tar.gz` (`linux-latest` rolling release)
+- `.github/workflows/windows-build.yml` → `EnglishTrainer-Windows.zip` (`windows-latest` rolling release)
+- `.github/workflows/android-build.yml` → `EnglishTrainer-Android.apk` (`android-latest` rolling release)
 
-Push the freshly extracted folder to `main`/`master`, open **GitHub → Actions** to watch or click **Run workflow**, then download your binaries from **Releases**.
+To publish a permanent versioned release (or recover an older version like `0.2.10` from commit `fada58e`), open **GitHub → Actions → Build Versioned Release → Run workflow**, enter the tag (e.g. `v0.2.10` with ref `fada58e`, or `v0.3.0` with ref `main`), and click **Run workflow**.
 
 ---
 
