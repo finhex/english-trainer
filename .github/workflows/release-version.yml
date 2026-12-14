@@ -135,13 +135,11 @@ jobs:
         run: |
           mkdir -p "$HOME/.gradle/init.d"
           cat <<'EOF' > "$HOME/.gradle/init.d/maven-mirror.gradle"
+          import org.gradle.api.artifacts.repositories.MavenArtifactRepository
+
           def mirrorUrl = "https://maven-central.storage-download.googleapis.com/maven2/"
 
-          def applyMirror = { repos ->
-              repos.maven {
-                  name = "GoogleMavenCentralMirror"
-                  url = mirrorUrl
-              }
+          def rewriteMavenCentral = { repos ->
               repos.all { repo ->
                   if (repo instanceof MavenArtifactRepository) {
                       def u = repo.url.toString()
@@ -154,12 +152,13 @@ jobs:
           }
 
           beforeSettings { settings ->
-              applyMirror(settings.pluginManagement.repositories)
+              rewriteMavenCentral(settings.pluginManagement.repositories)
+              rewriteMavenCentral(settings.dependencyResolutionManagement.repositories)
           }
 
           allprojects {
-              applyMirror(buildscript.repositories)
-              applyMirror(repositories)
+              rewriteMavenCentral(buildscript.repositories)
+              rewriteMavenCentral(repositories)
           }
           EOF
       - uses: subosito/flutter-action@v2
@@ -248,8 +247,18 @@ jobs:
         run: |
           ls -la release-assets
           SHORT_SHA="${TARGET:0:7}"
+          NOTES_FILE=".github/release-notes/${TAG}.md"
           if [ -n "$CUSTOM_NOTES" ]; then
             printf '%s\n' "$CUSTOM_NOTES" > release_notes.md
+          elif [ -f "$NOTES_FILE" ]; then
+            {
+              cat "$NOTES_FILE"
+              printf '\n---\n'
+              printf 'Built from commit `%s`.\n\n' "$SHORT_SHA"
+              printf -- '- **Windows**: Extract `EnglishTrainer-Windows-%s.zip` and run `english_trainer.exe`.\n' "$TAG"
+              printf -- '- **Android**: Install `EnglishTrainer-Android-%s.apk`.\n' "$TAG"
+              printf -- '- **Linux**: Extract `EnglishTrainer-Linux-%s.tar.gz` and run `./english_trainer` (install `espeak-ng` or `speech-dispatcher` for speech).\n' "$TAG"
+            } > release_notes.md
           else
             COMMIT_MSG="$(git log -1 --pretty=%B HEAD)"
             {
@@ -269,9 +278,7 @@ jobs:
 
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$TAG" release-assets/* --repo "$GITHUB_REPOSITORY" --clobber
-            if [ -n "$CUSTOM_NOTES" ]; then
-              gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file release_notes.md
-            fi
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file release_notes.md
           else
             gh release create "$TAG" release-assets/* \
               --repo "$GITHUB_REPOSITORY" \
