@@ -123,6 +123,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - name: Ensure Gradle 9.3.1 wrapper for Flutter stable & cache reuse
+        run: |
+          GW="app/android/gradle/wrapper/gradle-wrapper.properties"
+          if [ -f "$GW" ] && grep -q "gradle-9.1.0-all.zip" "$GW"; then
+            sed -i 's/gradle-9.1.0-all.zip/gradle-9.3.1-all.zip/g' "$GW"
+          fi
       - uses: actions/cache@v4
         with:
           path: |
@@ -279,6 +285,13 @@ jobs:
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$TAG" release-assets/* --repo "$GITHUB_REPOSITORY" --clobber
             gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file release_notes.md
+          elif git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" release-assets/* \
+              --repo "$GITHUB_REPOSITORY" \
+              --verify-tag \
+              --title "English Trainer $TAG" \
+              --notes-file release_notes.md \
+              "$LATEST_FLAG"
           else
             gh release create "$TAG" release-assets/* \
               --repo "$GITHUB_REPOSITORY" \
