@@ -1,30 +1,38 @@
-name: Build Versioned Release
+name: Build Release
 
-# Builds Windows, Android, and Linux and publishes them to a PERMANENT separate
-# GitHub Release per version tag (e.g. v0.2.10, v0.3.0, v0.3.1) without ever
-# deleting older releases.
+# Builds Windows, Android, and Linux together and publishes ALL platforms into
+# ONE unified permanent GitHub Release per version (e.g. v0.2.10, v0.3.0, v0.3.1).
+# Older version releases are never deleted.
 #
 # Triggers:
-#   1. Pushing any tag matching v* (e.g. git tag v0.3.0 && git push origin v0.3.0)
-#   2. Manual run in Actions -> "Build Versioned Release" -> "Run workflow":
-#      - To recover 0.2.10: tag = v0.2.10, ref = fada58e
+#   1. Push to main/master -> auto-reads version from app/pubspec.yaml (e.g. 0.3.0+15 -> v0.3.0)
+#      and puts Windows + Android + Linux into that single v0.3.0 release.
+#   2. Push any tag matching v* (e.g. v0.3.0) -> builds all 3 platforms into that release.
+#   3. Manual run in Actions -> "Build Release" -> "Run workflow":
+#      - To recover 0.2.10: tag = v0.2.10, ref = fada58e (leave notes blank to auto-use commit notes, or paste custom text)
 #      - To release 0.3.0:  tag = v0.3.0,  ref = main
 
 on:
   push:
+    branches: [main, master]
     tags:
       - 'v*'
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release version tag (e.g. v0.2.10 or v0.3.0)'
-        required: true
-        default: 'v0.3.0'
+        description: 'Release tag (e.g. v0.2.10 or v0.3.0; leave blank to auto-read from app/pubspec.yaml)'
+        required: false
+        default: ''
         type: string
       ref:
         description: 'Branch, tag, or commit SHA to build (e.g. main or fada58e for 0.2.10)'
         required: false
         default: 'main'
+        type: string
+      notes:
+        description: 'Optional custom release description (leave blank to use the commit message)'
+        required: false
+        default: ''
         type: string
 
 permissions:
@@ -35,20 +43,43 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       tag: ${{ steps.vars.outputs.tag }}
-      ref: ${{ steps.vars.outputs.ref }}
+      sha: ${{ steps.vars.outputs.sha }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - id: vars
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+          INPUT_REF: ${{ inputs.ref }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          GH_SHA: ${{ github.sha }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            TAG="${{ inputs.tag }}"
-            REF="${{ inputs.ref }}"
-            if [ -z "$REF" ]; then REF="main"; fi
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            RAW_REF="${INPUT_REF:-main}"
+            FULL_SHA=$(git rev-parse "${RAW_REF}^{commit}" 2>/dev/null || git rev-parse "origin/${RAW_REF}^{commit}")
           else
-            TAG="${{ github.ref_name }}"
-            REF="${{ github.sha }}"
+            FULL_SHA="$GH_SHA"
           fi
+
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ -n "$INPUT_TAG" ]; then
+            TAG="$INPUT_TAG"
+          elif [ "$REF_TYPE" = "tag" ]; then
+            TAG="$REF_NAME"
+          else
+            PUB_VER=$(git show "$FULL_SHA:app/pubspec.yaml" | grep -E '^version:' | head -n 1 | awk '{print $2}' | cut -d'+' -f1 | tr -d '\r')
+            if [ -n "$PUB_VER" ]; then
+              TAG="v${PUB_VER}"
+            else
+              TAG="v0.3.0"
+            fi
+          fi
+
+          echo "Resolved release tag=$TAG sha=$FULL_SHA"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-          echo "ref=$REF" >> "$GITHUB_OUTPUT"
+          echo "sha=$FULL_SHA" >> "$GITHUB_OUTPUT"
 
   build-windows:
     needs: meta
@@ -56,7 +87,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ needs.meta.outputs.ref }}
+          ref: ${{ needs.meta.outputs.sha }}
       - name: Install unzip
         run: |
           choco install unzip -y
@@ -87,7 +118,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ needs.meta.outputs.ref }}
+          ref: ${{ needs.meta.outputs.sha }}
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -102,7 +133,7 @@ jobs:
         env:
           GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx4G -XX:MaxMetaspaceSize=1G
         working-directory: app
-        run: flutter build apk --release
+        run: flutter build apk --release --android-skip-build-dependency-validation
       - name: Package Android
         working-directory: app/build/app/outputs/flutter-apk
         run: cp app-release.apk "EnglishTrainer-Android-${{ needs.meta.outputs.tag }}.apk"
@@ -118,7 +149,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ needs.meta.outputs.ref }}
+          ref: ${{ needs.meta.outputs.sha }}
       - name: Install Linux GTK & build dependencies
         run: |
           sudo apt-get update
@@ -148,23 +179,46 @@ jobs:
     if: always() && (needs.build-windows.result == 'success' || needs.build-android.result == 'success' || needs.build-linux.result == 'success')
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.meta.outputs.sha }}
+          fetch-depth: 1
       - uses: actions/download-artifact@v4
         with:
           path: release-assets
           merge-multiple: true
-      - name: Create or update permanent GitHub Release
+      - name: Create or update unified GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ needs.meta.outputs.tag }}
-          TARGET: ${{ needs.meta.outputs.ref }}
+          TARGET: ${{ needs.meta.outputs.sha }}
+          CUSTOM_NOTES: ${{ inputs.notes }}
         run: |
           ls -la release-assets
+          SHORT_SHA="${TARGET:0:7}"
+          if [ -n "$CUSTOM_NOTES" ]; then
+            printf '%s\n' "$CUSTOM_NOTES" > release_notes.md
+          else
+            COMMIT_MSG="$(git log -1 --pretty=%B "$TARGET")"
+            {
+              printf '%s\n\n' "$COMMIT_MSG"
+              printf -- '---\n'
+              printf 'Built from commit `%s`.\n\n' "$SHORT_SHA"
+              printf -- '- **Windows**: Extract `EnglishTrainer-Windows-%s.zip` and run `english_trainer.exe`.\n' "$TAG"
+              printf -- '- **Android**: Install `EnglishTrainer-Android-%s.apk`.\n' "$TAG"
+              printf -- '- **Linux**: Extract `EnglishTrainer-Linux-%s.tar.gz` and run `./english_trainer` (install `espeak-ng` or `speech-dispatcher` for speech).\n' "$TAG"
+            } > release_notes.md
+          fi
+
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$TAG" release-assets/* --repo "$GITHUB_REPOSITORY" --clobber
+            if [ -n "$CUSTOM_NOTES" ]; then
+              gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file release_notes.md
+            fi
           else
             gh release create "$TAG" release-assets/* \
               --repo "$GITHUB_REPOSITORY" \
               --target "$TARGET" \
               --title "English Trainer $TAG" \
-              --notes "Permanent release $TAG (built from $TARGET). Includes Windows, Android, and Linux builds."
+              --notes-file release_notes.md
           fi

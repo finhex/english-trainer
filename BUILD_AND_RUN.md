@@ -73,13 +73,9 @@ flutter build linux --release
 
 ## Option 3: Build Automatically in the Cloud with GitHub Actions (No Local Flutter SDK Needed!)
 
-Four ready-to-use workflows are included in `.github/workflows/`:
-- `.github/workflows/release-version.yml` → **Permanent separate versioned Releases** (`v0.2.10`, `v0.3.0`, `v0.3.1`, ...) containing Windows + Android + Linux builds without ever deleting old versions!
-- `.github/workflows/linux-build.yml` → `EnglishTrainer-Linux.tar.gz` (`linux-latest` rolling release)
-- `.github/workflows/windows-build.yml` → `EnglishTrainer-Windows.zip` (`windows-latest` rolling release)
-- `.github/workflows/android-build.yml` → `EnglishTrainer-Android.apk` (`android-latest` rolling release)
-
-To publish a permanent versioned release (or recover an older version like `0.2.10` from commit `fada58e`), open **GitHub → Actions → Build Versioned Release → Run workflow**, enter the tag (e.g. `v0.2.10` with ref `fada58e`, or `v0.3.0` with ref `main`), and click **Run workflow**.
+One unified workflow is included in `.github/workflows/release-version.yml` (**Build Release**):
+- Every push to `main` automatically reads the version from `app/pubspec.yaml` (e.g. `0.3.0+15` → **`v0.3.0`**) and builds **Windows + Android + Linux** together into **ONE unified permanent GitHub Release** (`English Trainer v0.3.0`), without ever deleting older releases or creating separate per-platform releases.
+- To rebuild or recover an older version (e.g. `0.2.10` from commit `fada58e`), open **GitHub → Actions → Build Release → Run workflow**, set `tag` = `v0.2.10`, `ref` = `fada58e` (optionally paste custom `notes`, or leave blank to auto-use the commit message), and click **Run workflow**.
 
 ---
 
