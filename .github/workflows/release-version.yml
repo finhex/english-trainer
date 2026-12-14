@@ -123,6 +123,45 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('app/android/gradle/wrapper/gradle-wrapper.properties', 'app/android/settings.gradle.kts', 'app/pubspec.lock') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+      - name: Configure Google Maven Central mirror (avoid HTTP 429 rate limits)
+        run: |
+          mkdir -p "$HOME/.gradle/init.d"
+          cat <<'EOF' > "$HOME/.gradle/init.d/maven-mirror.gradle"
+          def mirrorUrl = "https://maven-central.storage-download.googleapis.com/maven2/"
+
+          def applyMirror = { repos ->
+              repos.maven {
+                  name = "GoogleMavenCentralMirror"
+                  url = mirrorUrl
+              }
+              repos.all { repo ->
+                  if (repo instanceof MavenArtifactRepository) {
+                      def u = repo.url.toString()
+                      if (u.startsWith("https://repo.maven.apache.org/maven2") ||
+                          u.startsWith("https://repo1.maven.org/maven2")) {
+                          repo.setUrl(mirrorUrl)
+                      }
+                  }
+              }
+          }
+
+          beforeSettings { settings ->
+              applyMirror(settings.pluginManagement.repositories)
+          }
+
+          allprojects {
+              applyMirror(buildscript.repositories)
+              applyMirror(repositories)
+          }
+          EOF
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -131,9 +170,20 @@ jobs:
         run: flutter pub get
       - name: Build Android APK (release)
         env:
-          GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx4G -XX:MaxMetaspaceSize=1G
+          GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx4G -XX:MaxMetaspaceSize=1G -Dorg.gradle.workers.max=2
         working-directory: app
-        run: flutter build apk --release --android-skip-build-dependency-validation
+        run: |
+          for attempt in 1 2 3; do
+            echo "Android build attempt $attempt/3..."
+            if flutter build apk --release --android-skip-build-dependency-validation; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Gradle/network error on attempt $attempt, retrying in 25s..."
+              sleep 25
+            fi
+          done
+          exit 1
       - name: Package Android
         working-directory: app/build/app/outputs/flutter-apk
         run: cp app-release.apk "EnglishTrainer-Android-${{ needs.meta.outputs.tag }}.apk"
@@ -193,13 +243,15 @@ jobs:
           TAG: ${{ needs.meta.outputs.tag }}
           TARGET: ${{ needs.meta.outputs.sha }}
           CUSTOM_NOTES: ${{ inputs.notes }}
+          EVENT_NAME: ${{ github.event_name }}
+          GH_SHA: ${{ github.sha }}
         run: |
           ls -la release-assets
           SHORT_SHA="${TARGET:0:7}"
           if [ -n "$CUSTOM_NOTES" ]; then
             printf '%s\n' "$CUSTOM_NOTES" > release_notes.md
           else
-            COMMIT_MSG="$(git log -1 --pretty=%B "$TARGET")"
+            COMMIT_MSG="$(git log -1 --pretty=%B HEAD)"
             {
               printf '%s\n\n' "$COMMIT_MSG"
               printf -- '---\n'
@@ -208,6 +260,11 @@ jobs:
               printf -- '- **Android**: Install `EnglishTrainer-Android-%s.apk`.\n' "$TAG"
               printf -- '- **Linux**: Extract `EnglishTrainer-Linux-%s.tar.gz` and run `./english_trainer` (install `espeak-ng` or `speech-dispatcher` for speech).\n' "$TAG"
             } > release_notes.md
+          fi
+
+          LATEST_FLAG="--latest=true"
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$TARGET" != "$GH_SHA" ]; then
+            LATEST_FLAG="--latest=false"
           fi
 
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
@@ -220,5 +277,6 @@ jobs:
               --repo "$GITHUB_REPOSITORY" \
               --target "$TARGET" \
               --title "English Trainer $TAG" \
-              --notes-file release_notes.md
+              --notes-file release_notes.md \
+              "$LATEST_FLAG"
           fi
