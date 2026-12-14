@@ -34,15 +34,15 @@ jobs:
         run: flutter build linux --release
       - name: Package
         working-directory: app/build/linux/x64/release/bundle
-        run: tar -czf EnglishTrainer-Linux.tar.gz .
+        run: tar -czf ../EnglishTrainer-Linux.tar.gz .
       - name: Publish to the linux-latest release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        working-directory: app/build/linux/x64/release/bundle
+        working-directory: app/build/linux/x64/release
         run: |
           gh release delete linux-latest --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag || true
           gh release create linux-latest EnglishTrainer-Linux.tar.gz \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "Linux build" \
-            --notes "Built from $GITHUB_SHA. Extract and run ./english_trainer."
+            --notes "Built from $GITHUB_SHA. Extract and run ./english_trainer (install espeak-ng or speech-dispatcher for speech)."

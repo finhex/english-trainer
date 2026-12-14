@@ -47,7 +47,7 @@ python studio_ui.py
 ### 1. Install Required System Packages (CachyOS / Arch)
 
 ```bash
-sudo pacman -S --needed clang cmake ninja pkgconf gtk3 xz base-devel git python tk
+sudo pacman -S --needed clang cmake ninja pkgconf gtk3 xz base-devel git python tk espeak-ng speech-dispatcher
 ```
 
 ### 2. Run or Build Release Locally
