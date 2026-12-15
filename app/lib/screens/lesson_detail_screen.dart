@@ -764,7 +764,6 @@ class _TableScroll extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: HScroll(
               forceVisible: true,
-              thumbColor: scheme.outline,
               child: SizedBox(
                 width: minNeeded,
                 child: nativeTable,
@@ -789,7 +788,6 @@ class _TableScroll extends StatelessWidget {
         }
         return HScroll(
           forceVisible: true,
-          thumbColor: scheme.outline,
           child: SizedBox(
             width: floor,
             child: HtmlWidget(htmlOut, textStyle: textStyle),

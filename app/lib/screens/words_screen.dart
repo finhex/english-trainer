@@ -6,6 +6,7 @@ import '../markdown_export.dart';
 import '../strings.dart';
 import '../vocab_repository.dart';
 import '../words_store.dart';
+import '../widgets/chosen_size.dart';
 import '../widgets/loading.dart';
 import '../widgets/page_width.dart';
 import '../widgets/whole_words.dart';
@@ -123,7 +124,7 @@ class _WordsScreenState extends State<WordsScreen> {
                     padding: const EdgeInsets.all(16),
                     child: Row(
                       children: [
-                        Icon(Icons.history, color: scheme.primary, size: 22),
+                        TextSizedIcon(Icons.history, color: scheme.primary, size: 24),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
@@ -295,7 +296,7 @@ class _LevelCard extends StatelessWidget {
                   return Row(
                     children: [
                       if (leadingIcon != null) ...[
-                        Icon(leadingIcon, color: scheme.primary, size: 20),
+                        TextSizedIcon(leadingIcon!, color: scheme.primary, size: 22),
                         const SizedBox(width: 10),
                       ],
                       Expanded(child: WholeWords(name, style: style)),
@@ -312,7 +313,7 @@ class _LevelCard extends StatelessWidget {
                     Row(
                       children: [
                         if (leadingIcon != null) ...[
-                          Icon(leadingIcon, color: scheme.primary, size: 20),
+                          TextSizedIcon(leadingIcon!, color: scheme.primary, size: 22),
                           const SizedBox(width: 10),
                         ],
                         Expanded(child: WholeWords(name, style: style)),

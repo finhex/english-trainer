@@ -115,6 +115,23 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
   static final _files = [cambridge, diki, wooordhunt, yadictionary];
   // the dictionary tapped on this page - shown even when it lacks the word
   String? _tapped;
+  bool _dictSwitching = false;
+  int _dictSwitchSeq = 0;
+
+  void _selectDictionary(String source) {
+    final seq = ++_dictSwitchSeq;
+    setState(() {
+      _srcChoice = source;
+      _tapped = source;
+      _dictSwitching = true;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Future<void>.delayed(const Duration(milliseconds: 28), () {
+        if (!mounted || seq != _dictSwitchSeq) return;
+        setState(() => _dictSwitching = false);
+      });
+    });
+  }
 
   // The dictionaries in files for a word, loaded together, one future per
   // word so rebuilding the page does not start the load again.
@@ -191,6 +208,8 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
       _dictionaries.remove(_word.word);
       _word = next!;
       _tapped = null; // the next word opens on a dictionary that has it
+      _dictSwitching = false;
+      _dictSwitchSeq++;
       _activeMatch = 0;
     });
     store.recordViewed(_word.word);
@@ -205,6 +224,8 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
     setState(() {
       _word = prev;
       _tapped = null;
+      _dictSwitching = false;
+      _dictSwitchSeq++;
       _activeMatch = 0;
     });
     if (_scroll.hasClients) {
@@ -865,10 +886,10 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
                                           label: Text(sourceLabel(s)),
                                           selected: s == shown,
                                           showCheckmark: false,
-                                          onSelected: (_) => setState(() {
-                                            _srcChoice = s;
-                                            _tapped = s;
-                                          }),
+                                          onSelected: (_) {
+                                            if (s == shown && !_dictSwitching) return;
+                                            _selectDictionary(s);
+                                          },
                                         ),
                                     ],
                                   )),
@@ -888,16 +909,41 @@ class _WordDetailScreenState extends State<WordDetailScreen> {
                                   'wooordhunt',
                                   'yadictionary'
                                 }.contains(shown);
-                                if (fromFiles && loading) {
+                                if (_dictSwitching || (fromFiles && loading)) {
+                                  final loadingName = sourceLabel(shown);
                                   return Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
                                       chooser,
-                                      const Padding(
-                                        padding: EdgeInsets.all(24),
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                            vertical: 28),
                                         child: Center(
-                                            child: CircularProgressIndicator()),
+                                          child: Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              const SizedBox(
+                                                width: 28,
+                                                height: 28,
+                                                child: CircularProgressIndicator(
+                                                    strokeWidth: 2.8),
+                                              ),
+                                              const SizedBox(height: 10),
+                                              Text(
+                                                tr3(
+                                                  lang,
+                                                  'Loading $loadingName…',
+                                                  'Загрузка «$loadingName»…',
+                                                  'Ładowanie «$loadingName»…',
+                                                ),
+                                                style: TextStyle(
+                                                    color: Theme.of(context)
+                                                        .hintColor),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
                                       ),
                                     ],
                                   );

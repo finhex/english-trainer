@@ -1214,10 +1214,23 @@ class HScrollState extends State<HScroll> {
         ),
       ),
     );
-    final thumbBase = widget.thumbColor ?? scheme.primary;
+    final isLight = Theme.of(context).brightness == Brightness.light;
+    final thumbBase = widget.thumbColor ??
+        (isLight ? const Color(0xFFB3C9E8) : scheme.primary);
     final thumbActive = (_hoverBar || _draggingBar)
-        ? thumbBase
-        : thumbBase.withValues(alpha: 0.85);
+        ? (isLight && widget.thumbColor == null
+            ? const Color(0xFF93B3DE)
+            : thumbBase.withValues(alpha: 0.85))
+        : (isLight && widget.thumbColor == null
+            ? const Color(0xFFB3C9E8)
+            : thumbBase.withValues(alpha: 0.62));
+    final trackColor = isLight
+        ? const Color(0xFFEEF3FA)
+        : scheme.outlineVariant.withValues(alpha: 0.45);
+    final arrowActiveColor =
+        isLight ? const Color(0xFF8AA8D0) : scheme.onSurfaceVariant;
+    final arrowDisabledColor =
+        isLight ? const Color(0xFFD5E1F0) : scheme.outlineVariant;
     Widget buildBar({Key? barKey, EdgeInsets? pad}) => NotCopyable(
           child: Padding(
             key: barKey,
@@ -1238,8 +1251,8 @@ class HScrollState extends State<HScroll> {
                         Icons.chevron_left,
                         size: 18,
                         color: _frac > 0.001
-                            ? scheme.onSurfaceVariant
-                            : scheme.outlineVariant,
+                            ? arrowActiveColor
+                            : arrowDisabledColor,
                       ),
                     ),
                   ),
@@ -1296,8 +1309,7 @@ class HScrollState extends State<HScroll> {
                                   child: Container(
                                     height: 6,
                                     decoration: BoxDecoration(
-                                      color: scheme.outlineVariant
-                                          .withValues(alpha: 0.55),
+                                      color: trackColor,
                                       borderRadius: BorderRadius.circular(3),
                                     ),
                                   ),
@@ -1336,8 +1348,8 @@ class HScrollState extends State<HScroll> {
                         Icons.chevron_right,
                         size: 18,
                         color: _frac < 0.999
-                            ? scheme.onSurfaceVariant
-                            : scheme.outlineVariant,
+                            ? arrowActiveColor
+                            : arrowDisabledColor,
                       ),
                     ),
                   ),
@@ -2117,28 +2129,37 @@ class _ReadingScrollbarState extends State<_ReadingScrollbar> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final bottomPad = MediaQuery.paddingOf(context).bottom;
     return LayoutBuilder(builder: (context, box) {
-      final height = box.maxHeight;
+      final fullHeight = box.maxHeight;
+      final trackHeight = (fullHeight - bottomPad).clamp(0.0, fullHeight);
       final place = widget.place.value;
-      if (place == null || height < _thumb * 2) {
+      if (place == null || trackHeight < _thumb * 2) {
         return const SizedBox(width: _width);
       }
-      final at = (_dragged ?? place) * (height - _thumb);
+      final at = (_dragged ?? place) * (trackHeight - _thumb);
       return GestureDetector(
         key: const ValueKey('reading-scrollbar'),
-        behavior: HitTestBehavior.translucent,
-        onVerticalDragStart: (d) => _dragTo(d.localPosition.dy, height),
-        onVerticalDragUpdate: (d) => _dragTo(d.localPosition.dy, height),
+        behavior: HitTestBehavior.opaque,
+        onTapDown: (d) {
+          _dragTo(d.localPosition.dy, trackHeight);
+          setState(() => _dragged = null);
+          _moved();
+        },
+        onVerticalDragStart: (d) => _dragTo(d.localPosition.dy, trackHeight),
+        onVerticalDragUpdate: (d) => _dragTo(d.localPosition.dy, trackHeight),
         onVerticalDragEnd: (_) {
+          setState(() => _dragged = null);
+          _moved();
+        },
+        onVerticalDragCancel: () {
           setState(() => _dragged = null);
           _moved();
         },
         child: SizedBox(
           width: _width,
-          height: height,
+          height: fullHeight,
           child: AnimatedOpacity(
-            // always there to take hold of - on a phone too - and brighter
-            // while the text moves
             opacity: _seen || _dragged != null ? 1 : 0.5,
             duration: const Duration(milliseconds: 250),
             child: Stack(children: [
