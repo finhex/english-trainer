@@ -2454,15 +2454,15 @@
       "senses": [
         {
           "pos": "noun",
-          "definition": "A low-lying tract of land reclaimed from the sea or a river and protected by dikes, common in the Netherlands.",
+          "definition": "A low-lying tract of land reclaimed from the sea or a river and protected by dikes.",
           "examples": [
-            "Much of the Dutch countryside consists of fertile green polders."
+            "Fertile green polders along the coast are protected by strong dikes."
           ]
         }
       ],
-      "simple": "Flat land below sea level kept dry by dikes and pumps, especially in the Netherlands.",
+      "simple": "Flat coastal land below sea level kept dry by dikes and drainage pumps.",
       "myExamples": [
-        "Much of the Dutch countryside consists of fertile green polders."
+        "Fertile green polders along the coast are protected by strong dikes."
       ],
       "ru": [
         "польдер"
@@ -8597,6 +8597,322 @@
       "ru": [
         "выезд из отеля",
         "касса"
+      ]
+    },
+    {
+      "word": "bedtime routine",
+      "level": 2,
+      "levelName": "A2 · Elementary",
+      "pos": [
+        "noun"
+      ],
+      "senses": [
+        {
+          "pos": "noun",
+          "definition": "A calm set of habits you follow each evening to wind down and prepare for restful sleep.",
+          "examples": [
+            "A steady bedtime routine without screens helps you fall asleep faster."
+          ]
+        }
+      ],
+      "simple": "The relaxing steps you do every night before going to bed.",
+      "myExamples": [
+        "A steady bedtime routine without screens helps you fall asleep faster."
+      ],
+      "ru": [
+        "вечерний ритуал перед сном"
+      ]
+    },
+    {
+      "word": "screen time",
+      "level": 2,
+      "levelName": "A2 · Elementary",
+      "pos": [
+        "noun"
+      ],
+      "senses": [
+        {
+          "pos": "noun",
+          "definition": "The amount of time spent looking at smartphones, computers, tablets, or television screens.",
+          "examples": [
+            "Limiting screen time before bed can greatly improve sleep quality."
+          ]
+        }
+      ],
+      "simple": "How many hours a day you spend using phones, computers, or TV.",
+      "myExamples": [
+        "Limiting screen time before bed can greatly improve sleep quality."
+      ],
+      "ru": [
+        "экранное время"
+      ]
+    },
+    {
+      "word": "moisturiser",
+      "level": 3,
+      "levelName": "B1 · Intermediate",
+      "pos": [
+        "noun"
+      ],
+      "senses": [
+        {
+          "pos": "noun",
+          "definition": "A cream or lotion applied to the face or body to keep skin soft and prevent dryness.",
+          "examples": [
+            "Apply gentle moisturiser after washing your face in winter."
+          ]
+        }
+      ],
+      "simple": "Skin cream that stops your face or hands from feeling dry.",
+      "myExamples": [
+        "Apply gentle moisturiser after washing your face in winter."
+      ],
+      "ru": [
+        "увлажняющий крем"
+      ]
+    },
+    {
+      "word": "mouthwash",
+      "level": 2,
+      "levelName": "A2 · Elementary",
+      "pos": [
+        "noun"
+      ],
+      "senses": [
+        {
+          "pos": "noun",
+          "definition": "A liquid solution used to rinse the mouth, freshen breath, and protect gums and teeth.",
+          "examples": [
+            "Dentists suggest using fluoride mouthwash at a different time from brushing."
+          ]
+        }
+      ],
+      "simple": "Minty liquid you swish around your mouth after brushing your teeth.",
+      "myExamples": [
+        "Dentists suggest using fluoride mouthwash at a different time from brushing."
+      ],
+      "ru": [
+        "ополаскиватель для рта"
+      ]
+    },
+    {
+      "word": "deodorant",
+      "level": 2,
+      "levelName": "A2 · Elementary",
+      "pos": [
+        "noun"
+      ],
+      "senses": [
+        {
+          "pos": "noun",
+          "definition": "A spray, roll-on, or stick applied under the arms to prevent or mask body odour.",
+          "examples": [
+            "Remember to pack travel-sized deodorant in your gym bag."
+          ]
+        }
+      ],
+      "simple": "A spray or roll-on used under the arms to stay fresh.",
+      "myExamples": [
+        "Remember to pack travel-sized deodorant in your gym bag."
+      ],
+      "ru": [
+        "дезодорант"
+      ]
+    },
+    {
+      "word": "grooming",
+      "level": 3,
+      "levelName": "B1 · Intermediate",
+      "pos": [
+        "noun"
+      ],
+      "senses": [
+        {
+          "pos": "noun",
+          "definition": "The regular habits of keeping your hair, skin, nails, and appearance clean and tidy.",
+          "examples": [
+            "Daily personal grooming helps you feel fresh and confident."
+          ]
+        }
+      ],
+      "simple": "Looking after your hair, nails, skin, and overall neatness.",
+      "myExamples": [
+        "Daily personal grooming helps you feel fresh and confident."
+      ],
+      "ru": [
+        "уход за внешностью",
+        "личная гигиена"
+      ]
+    },
+    {
+      "word": "spf",
+      "level": 3,
+      "levelName": "B1 · Intermediate",
+      "pos": [
+        "noun"
+      ],
+      "senses": [
+        {
+          "pos": "noun",
+          "definition": "Sun Protection Factor; a number on sunscreen showing how strongly it protects skin from UV rays.",
+          "examples": [
+            "Wear at least SPF 30 when spending the afternoon outdoors in summer."
+          ]
+        }
+      ],
+      "simple": "The rating on sun cream that tells you how well it shields against sunburn.",
+      "myExamples": [
+        "Wear at least SPF 30 when spending the afternoon outdoors in summer."
+      ],
+      "ru": [
+        "SPF",
+        "фактор защиты от солнца"
+      ]
+    },
+    {
+      "word": "sunblock",
+      "level": 2,
+      "levelName": "A2 · Elementary",
+      "pos": [
+        "noun"
+      ],
+      "senses": [
+        {
+          "pos": "noun",
+          "definition": "A thick protective lotion applied to skin to block harmful ultraviolet rays from the sun.",
+          "examples": [
+            "Reapply sunblock every two hours when swimming at the beach."
+          ]
+        }
+      ],
+      "simple": "Cream put on your skin to stop sunburn.",
+      "myExamples": [
+        "Reapply sunblock every two hours when swimming at the beach."
+      ],
+      "ru": [
+        "солнцезащитный крем"
+      ]
+    },
+    {
+      "word": "stretching",
+      "level": 2,
+      "levelName": "A2 · Elementary",
+      "pos": [
+        "noun"
+      ],
+      "senses": [
+        {
+          "pos": "noun",
+          "definition": "Gentle exercises that lengthen muscles and loosen stiff joints to improve flexibility and posture.",
+          "examples": [
+            "Five minutes of stretching after sitting at a desk protects your back."
+          ]
+        }
+      ],
+      "simple": "Slowly lengthening your muscles to stay flexible and relieve stiffness.",
+      "myExamples": [
+        "Five minutes of stretching after sitting at a desk protects your back."
+      ],
+      "ru": [
+        "растяжка"
+      ]
+    },
+    {
+      "word": "caregiving",
+      "level": 4,
+      "levelName": "B2 · Upper-Intermediate",
+      "pos": [
+        "noun"
+      ],
+      "senses": [
+        {
+          "pos": "noun",
+          "definition": "The ongoing practical and emotional work of looking after a child, elderly relative, or ill person.",
+          "examples": [
+            "Sharing caregiving duties with relatives helps prevent exhaustion."
+          ]
+        }
+      ],
+      "simple": "Caring day-to-day for someone who needs regular help.",
+      "myExamples": [
+        "Sharing caregiving duties with relatives helps prevent exhaustion."
+      ],
+      "ru": [
+        "уход за близкими",
+        "забота о нуждающихся"
+      ]
+    },
+    {
+      "word": "pillbox",
+      "level": 3,
+      "levelName": "B1 · Intermediate",
+      "pos": [
+        "noun"
+      ],
+      "senses": [
+        {
+          "pos": "noun",
+          "definition": "A small labelled plastic organiser with daily compartments for sorting regular medicines.",
+          "examples": [
+            "Filling a weekly pillbox each Sunday makes medication reminders much easier."
+          ]
+        }
+      ],
+      "simple": "A weekly medicine box that helps people remember which pills to take each day.",
+      "myExamples": [
+        "Filling a weekly pillbox each Sunday makes medication reminders much easier."
+      ],
+      "ru": [
+        "таблетница"
+      ]
+    },
+    {
+      "word": "food bank",
+      "level": 3,
+      "levelName": "B1 · Intermediate",
+      "pos": [
+        "noun"
+      ],
+      "senses": [
+        {
+          "pos": "noun",
+          "definition": "A local charity service that collects donated groceries and distributes free food parcels to people in need.",
+          "examples": [
+            "Volunteers packed tinned soup and pasta at the neighbourhood food bank."
+          ]
+        }
+      ],
+      "simple": "A community centre that gives free groceries to families facing hard times.",
+      "myExamples": [
+        "Volunteers packed tinned soup and pasta at the neighbourhood food bank."
+      ],
+      "ru": [
+        "банк еды",
+        "пункт раздачи продуктов"
+      ]
+    },
+    {
+      "word": "support group",
+      "level": 3,
+      "levelName": "B1 · Intermediate",
+      "pos": [
+        "noun"
+      ],
+      "senses": [
+        {
+          "pos": "noun",
+          "definition": "A regular meeting of people facing similar challenges who share advice, encouragement, and understanding.",
+          "examples": [
+            "Joining a carers' support group reminded her that she was not alone."
+          ]
+        }
+      ],
+      "simple": "A friendly group where people going through the same situation help each other.",
+      "myExamples": [
+        "Joining a carers' support group reminded her that she was not alone."
+      ],
+      "ru": [
+        "группа поддержки"
       ]
     }
   ]

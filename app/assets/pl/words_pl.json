@@ -57400,5 +57400,48 @@
   "check-out": [
     "wymeldowanie",
     "kasa"
+  ],
+  "bedtime routine": [
+    "wieczorna rutyna przed snem"
+  ],
+  "screen time": [
+    "czas przed ekranem"
+  ],
+  "moisturiser": [
+    "krem nawilżający"
+  ],
+  "mouthwash": [
+    "płyn do płukania ust"
+  ],
+  "deodorant": [
+    "dezodorant"
+  ],
+  "grooming": [
+    "pielęgnacja",
+    "dbanie o wygląd"
+  ],
+  "spf": [
+    "SPF",
+    "filtr przeciwsłoneczny"
+  ],
+  "sunblock": [
+    "krem z filtrem",
+    "bloker słoneczny"
+  ],
+  "stretching": [
+    "rozciąganie"
+  ],
+  "caregiving": [
+    "opieka nad bliskimi"
+  ],
+  "pillbox": [
+    "pudełko na leki",
+    "organizer na leki"
+  ],
+  "food bank": [
+    "bank żywności"
+  ],
+  "support group": [
+    "grupa wsparcia"
   ]
 }
