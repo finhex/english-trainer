@@ -200,6 +200,7 @@ class _BookScreenHubState extends State<BookScreen> {
       for (final b in books) {
         for (final ch in b.chapters) {
           final hay = [
+            ch.number,
             ch.title,
             ch.titleRu,
             ch.titlePl,
@@ -413,41 +414,59 @@ class _BookScreenHubState extends State<BookScreen> {
                               ),
                             ),
                             for (final hit in matchingChapters)
-                              ListTile(
-                                contentPadding:
-                                    const EdgeInsets.fromLTRB(12, 6, 8, 6),
-                                leading: Icon(
-                                  hit.book.isDocs
-                                      ? Icons.description_outlined
-                                      : Icons.menu_book_outlined,
-                                  color: scheme.primary,
-                                ),
-                                title: WholeWords(
-                                  hit.chapter.topicFor(lang),
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                      fontWeight: FontWeight.w600),
-                                ),
-                                subtitle: Text(
-                                  hit.book.titleFor(lang),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                      fontSize: 12, color: scheme.primary),
-                                ),
-                                trailing: const Icon(Icons.chevron_right),
-                                onTap: () {
-                                  final chs = hit.book.chapters;
-                                  final idx = chs.indexOf(hit.chapter);
-                                  if (idx < 0) return;
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (_) => ChapterReaderScreen(
-                                        chapters: chs,
-                                        index: idx,
-                                      ),
+                              Builder(
+                                builder: (context) {
+                                  final numStr = hit.chapter.number.trim();
+                                  final rawTopic =
+                                      plainTitle(hit.chapter.topicFor(lang));
+                                  final displayTitle = numStr.isNotEmpty
+                                      ? '$numStr. $rawTopic'
+                                      : rawTopic;
+                                  final partLabel = hit.chapter.part.isNotEmpty
+                                      ? repo
+                                          .partNameFor(hit.chapter, lang)
+                                          .trim()
+                                      : '';
+                                  final meta = partLabel.isNotEmpty
+                                      ? '${hit.book.titleFor(lang)} · $partLabel'
+                                      : hit.book.titleFor(lang);
+                                  return ListTile(
+                                    contentPadding:
+                                        const EdgeInsets.fromLTRB(12, 6, 8, 6),
+                                    leading: Icon(
+                                      hit.book.isDocs
+                                          ? Icons.description_outlined
+                                          : Icons.menu_book_outlined,
+                                      color: scheme.primary,
                                     ),
+                                    title: WholeWords(
+                                      displayTitle,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                          fontWeight: FontWeight.w600),
+                                    ),
+                                    subtitle: Text(
+                                      meta,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                          fontSize: 12, color: scheme.primary),
+                                    ),
+                                    trailing: const Icon(Icons.chevron_right),
+                                    onTap: () {
+                                      final chs = hit.book.chapters;
+                                      final idx = chs.indexOf(hit.chapter);
+                                      if (idx < 0) return;
+                                      Navigator.of(context).push(
+                                        MaterialPageRoute(
+                                          builder: (_) => ChapterReaderScreen(
+                                            chapters: chs,
+                                            index: idx,
+                                          ),
+                                        ),
+                                      );
+                                    },
                                   );
                                 },
                               ),
