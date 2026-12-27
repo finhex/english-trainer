@@ -26,6 +26,9 @@ class LessonsScreen extends StatefulWidget {
 }
 
 class _LessonsScreenState extends State<LessonsScreen> {
+  final TextEditingController _search = TextEditingController();
+  final FocusNode _searchFocus = FocusNode();
+  String _query = '';
   bool _ready = false;
 
   @override
@@ -37,8 +40,17 @@ class _LessonsScreenState extends State<LessonsScreen> {
   }
 
   @override
+  void dispose() {
+    _search.dispose();
+    _searchFocus.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final lang = context.watch<LocaleStore>().lang;
+    final loc = context.watch<LocaleStore>();
+    final lang = loc.lang;
+    final showSearch = loc.topSearchInLessonsAndBooks;
     if (!_ready) {
       return Scaffold(
         appBar: AppBar(title: Text(tr(lang, 'lessons'))),
@@ -53,31 +65,205 @@ class _LessonsScreenState extends State<LessonsScreen> {
     final content = context.watch<ContentRepository>();
     final progress = context.watch<ProgressStore>();
     final groups = content.lessonGroups;
+    final q = showSearch ? _query.trim().toLowerCase() : '';
 
-    return Scaffold(
-      appBar: AppBar(title: Text(tr(lang, 'lessons'))),
-      body: PageList(
-        builder: (c, sides) => ListView.builder(
-          controller: c,
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: EdgeInsets.fromLTRB(
-                  12, 12, 12, 40 + MediaQuery.paddingOf(context).bottom) +
-              sides,
-          itemCount: groups.length,
-          itemBuilder: (context, idx) {
-            final group = groups[idx];
-            return _LessonGroupCard(
-              group: group,
-              lang: lang,
-              content: content,
-              progress: progress,
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => _LessonGroupDetailScreen(groupId: group.id),
+    final matchingGroups = q.isEmpty
+        ? groups
+        : groups.where((g) {
+            final hay = [
+              g.title,
+              g.titleRu,
+              g.titlePl,
+              g.description,
+              g.descriptionRu,
+              g.descriptionPl,
+            ].join(' ').toLowerCase();
+            return hay.contains(q);
+          }).toList();
+
+    final matchingLessons = <({LessonGroup group, Lesson lesson})>[];
+    if (q.isNotEmpty) {
+      for (final g in groups) {
+        for (final l in g.lessons) {
+          final hay = [
+            l.title,
+            l.titleRu,
+            l.titlePl,
+            l.topicFor(lang),
+            l.part,
+            content.partNameFor(l, lang),
+            '${l.displayNo}',
+          ].join(' ').toLowerCase();
+          if (hay.contains(q)) {
+            matchingLessons.add((group: g, lesson: l));
+          }
+        }
+      }
+    }
+
+    final scheme = Theme.of(context).colorScheme;
+    final hasMatches = matchingGroups.isNotEmpty || matchingLessons.isNotEmpty;
+
+    return CtrlFScope(
+      onCtrlF: () {
+        if (!showSearch) return;
+        _searchFocus.requestFocus();
+        _search.selection = TextSelection(
+          baseOffset: 0,
+          extentOffset: _search.text.length,
+        );
+      },
+      child: Scaffold(
+        appBar: AppBar(title: Text(tr(lang, 'lessons'))),
+        body: Column(
+          children: [
+            if (showSearch)
+              PageWidth(
+                max: pageWidth(context),
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: TextField(
+                    controller: _search,
+                    focusNode: _searchFocus,
+                    decoration: InputDecoration(
+                      prefixIcon: searchIcon(context),
+                      prefixIconConstraints: searchIconBox,
+                      hintText: tr3(
+                        lang,
+                        'Search lessons or groups…',
+                        'Поиск уроков и разделов…',
+                        'Szukaj lekcji lub działów…',
+                      ),
+                      border: const OutlineInputBorder(),
+                      isDense: true,
+                      suffixIcon: _query.isEmpty
+                          ? null
+                          : IconButton(
+                              iconSize: atTextSize(context, 18),
+                              icon: const Icon(Icons.clear),
+                              onPressed: () {
+                                _search.clear();
+                                setState(() => _query = '');
+                              },
+                            ),
+                    ),
+                    onChanged: (v) => setState(() => _query = v),
+                  ),
                 ),
               ),
-            );
-          },
+            Expanded(
+              child: !hasMatches
+                  ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Text(
+                          tr3(
+                            lang,
+                            'No lessons or groups match "$_query".',
+                            'По запросу «$_query» уроки и разделы не найдены.',
+                            'Brak lekcji i działów pasujących do „$_query”.',
+                          ),
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodyMedium
+                              ?.copyWith(color: scheme.onSurfaceVariant),
+                        ),
+                      ),
+                    )
+                  : PageList(
+                      builder: (c, sides) => ListView(
+                        controller: c,
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: EdgeInsets.fromLTRB(
+                                12, 8, 12, 40 + MediaQuery.paddingOf(context).bottom) +
+                            sides,
+                        children: [
+                          if (q.isNotEmpty && matchingGroups.isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(4, 4, 4, 4),
+                              child: Text(
+                                tr3(
+                                  lang,
+                                  'Lesson groups (${matchingGroups.length})',
+                                  'Разделы уроков (${matchingGroups.length})',
+                                  'Działy lekcji (${matchingGroups.length})',
+                                ),
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleSmall
+                                    ?.copyWith(
+                                      color: scheme.primary,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                              ),
+                            ),
+                          for (final group in matchingGroups)
+                            _LessonGroupCard(
+                              group: group,
+                              lang: lang,
+                              content: content,
+                              progress: progress,
+                              onTap: () => Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) =>
+                                      _LessonGroupDetailScreen(groupId: group.id),
+                                ),
+                              ),
+                            ),
+                          if (q.isNotEmpty && matchingLessons.isNotEmpty) ...[
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(4, 14, 4, 4),
+                              child: Text(
+                                tr3(
+                                  lang,
+                                  'Matching lessons (${matchingLessons.length})',
+                                  'Найденные уроки (${matchingLessons.length})',
+                                  'Pasujące lekcje (${matchingLessons.length})',
+                                ),
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleSmall
+                                    ?.copyWith(
+                                      color: scheme.primary,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                              ),
+                            ),
+                            for (final hit in matchingLessons)
+                              Builder(
+                                builder: (context) {
+                                  final lesson = hit.lesson;
+                                  var goal = 0, current = 0;
+                                  var allDone = true;
+                                  for (final p in content.config.orderedPractices) {
+                                    if (lesson.itemsOfType(p.type).isEmpty) continue;
+                                    goal += lesson.goalFor(p.type);
+                                    final done = progress.isPracticeCompleted(
+                                        lesson.id, p.type);
+                                    current += done
+                                        ? lesson.goalFor(p.type)
+                                        : progress.practiceProgress(
+                                            lesson.id, p.type);
+                                    if (!done) allDone = false;
+                                  }
+                                  return _LessonTile(
+                                    lesson: lesson,
+                                    number: lesson.displayNo,
+                                    lang: lang,
+                                    goal: goal,
+                                    current: current,
+                                    done: goal > 0 && allDone,
+                                    groupLabel: hit.group.titleFor(lang),
+                                  );
+                                },
+                              ),
+                          ],
+                        ],
+                      ),
+                    ),
+            ),
+          ],
         ),
       ),
     );
@@ -304,7 +490,7 @@ class _LessonGroupDetailScreenState extends State<_LessonGroupDetailScreen> {
             PageWidth(
               max: pageWidth(context),
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
+                padding: const EdgeInsets.all(12),
                 child: TextField(
                   controller: _search,
                   focusNode: _searchFocus,
@@ -319,16 +505,16 @@ class _LessonGroupDetailScreenState extends State<_LessonGroupDetailScreen> {
                     ),
                     border: const OutlineInputBorder(),
                     isDense: true,
-                    suffixIcon: _query.isNotEmpty
-                        ? IconButton(
+                    suffixIcon: _query.isEmpty
+                        ? null
+                        : IconButton(
                             iconSize: atTextSize(context, 18),
-                            icon: const Icon(Icons.close),
+                            icon: const Icon(Icons.clear),
                             onPressed: () {
                               _search.clear();
                               setState(() => _query = '');
                             },
-                          )
-                        : null,
+                          ),
                   ),
                   onChanged: (v) => setState(() => _query = v),
                 ),
@@ -393,6 +579,7 @@ class _LessonTile extends StatelessWidget {
   final int goal;
   final int current;
   final bool done;
+  final String? groupLabel;
 
   const _LessonTile({
     required this.lesson,
@@ -401,6 +588,7 @@ class _LessonTile extends StatelessWidget {
     required this.goal,
     required this.current,
     required this.done,
+    this.groupLabel,
   });
 
   @override
@@ -408,6 +596,7 @@ class _LessonTile extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final hint = Theme.of(context).hintColor;
     final value = goal == 0 ? 0.0 : (current / goal).clamp(0.0, 1.0).toDouble();
+    final hasGroupLabel = groupLabel != null && groupLabel!.trim().isNotEmpty;
     return ListTile(
       contentPadding: const EdgeInsets.fromLTRB(16, 8, 12, 8),
       leading: SizedBox(
@@ -441,19 +630,35 @@ class _LessonTile extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
         style: const TextStyle(fontWeight: FontWeight.w600),
       ),
-      subtitle: goal == 0
+      subtitle: (goal == 0 && !hasGroupLabel)
           ? null
           : Padding(
-              padding: const EdgeInsets.only(top: 6, right: 8),
+              padding: const EdgeInsets.only(top: 4, right: 8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(4),
-                    child: LinearProgressIndicator(value: value, minHeight: 6),
-                  ),
-                  const SizedBox(height: 4),
-                  Text('$current / $goal', style: TextStyle(fontSize: 12, color: hint)),
+                  if (hasGroupLabel)
+                    Padding(
+                      padding: EdgeInsets.only(bottom: goal > 0 ? 6 : 0),
+                      child: Text(
+                        groupLabel!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: scheme.primary,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  if (goal > 0) ...[
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(4),
+                      child: LinearProgressIndicator(value: value, minHeight: 6),
+                    ),
+                    const SizedBox(height: 4),
+                    Text('$current / $goal', style: TextStyle(fontSize: 12, color: hint)),
+                  ],
                 ],
               ),
             ),

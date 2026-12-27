@@ -139,6 +139,9 @@ class BookScreen extends StatefulWidget {
 }
 
 class _BookScreenHubState extends State<BookScreen> {
+  final TextEditingController _search = TextEditingController();
+  final FocusNode _searchFocus = FocusNode();
+  String _query = '';
   bool _ready = false;
 
   @override
@@ -150,8 +153,17 @@ class _BookScreenHubState extends State<BookScreen> {
   }
 
   @override
+  void dispose() {
+    _search.dispose();
+    _searchFocus.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final lang = context.watch<LocaleStore>().lang;
+    final loc = context.watch<LocaleStore>();
+    final lang = loc.lang;
+    final showSearch = loc.topSearchInLessonsAndBooks;
     if (!_ready) {
       return Scaffold(
         appBar: AppBar(title: Text(tr(lang, 'nav_book'))),
@@ -165,89 +177,286 @@ class _BookScreenHubState extends State<BookScreen> {
     }
     final repo = context.watch<ContentRepository>();
     final books = repo.books;
+    final q = showSearch ? _query.trim().toLowerCase() : '';
+    final scheme = Theme.of(context).colorScheme;
+    final hint = Theme.of(context).hintColor;
 
-    return Scaffold(
-      appBar: AppBar(title: Text(tr(lang, 'nav_book'))),
-      body: PageList(
-        builder: (c, sides) => ListView.builder(
-          controller: c,
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: EdgeInsets.fromLTRB(
-                  12, 12, 12, 40 + MediaQuery.paddingOf(context).bottom) +
-              sides,
-          itemCount: books.length,
-          itemBuilder: (context, idx) {
-            final book = books[idx];
-            final sub = book.subtitleFor(lang).trim();
-            final countLabel = book.isDocs
-                ? tr3(
-                    lang,
-                    '${book.chapters.length} guides',
-                    '${book.chapters.length} руководств',
-                    '${book.chapters.length} poradników',
-                  )
-                : tr3(
-                    lang,
-                    '${book.chapters.length} chapters',
-                    '${book.chapters.length} глав',
-                    '${book.chapters.length} rozdziałów',
-                  );
-            return Card(
-              margin: const EdgeInsets.symmetric(vertical: 6),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(12),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => BookChaptersScreen(
-                      book: book,
-                      docs: book.isDocs,
-                    ),
-                  ),
-                ),
+    final matchingBooks = q.isEmpty
+        ? books
+        : books.where((b) {
+            final hay = [
+              b.title,
+              b.titleRu,
+              b.titlePl,
+              b.subtitle,
+              b.subtitleRu,
+              b.subtitlePl,
+            ].join(' ').toLowerCase();
+            return hay.contains(q);
+          }).toList();
+
+    final matchingChapters = <({BookInfo book, Lesson chapter})>[];
+    if (q.isNotEmpty) {
+      for (final b in books) {
+        for (final ch in b.chapters) {
+          final hay = [
+            ch.title,
+            ch.titleRu,
+            ch.titlePl,
+            ch.topicFor(lang),
+            ch.part,
+            repo.partNameFor(ch, lang),
+            '${ch.displayNo}',
+          ].join(' ').toLowerCase();
+          if (hay.contains(q)) {
+            matchingChapters.add((book: b, chapter: ch));
+          }
+        }
+      }
+    }
+
+    final hasMatches = matchingBooks.isNotEmpty || matchingChapters.isNotEmpty;
+
+    return CtrlFScope(
+      onCtrlF: () {
+        if (!showSearch) return;
+        _searchFocus.requestFocus();
+        _search.selection = TextSelection(
+          baseOffset: 0,
+          extentOffset: _search.text.length,
+        );
+      },
+      child: Scaffold(
+        appBar: AppBar(title: Text(tr(lang, 'nav_book'))),
+        body: Column(
+          children: [
+            if (showSearch)
+              PageWidth(
+                max: pageWidth(context),
                 child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Icon(
-                        book.isDocs
-                            ? Icons.description_outlined
-                            : book.isCustom
-                                ? Icons.library_books_outlined
-                                : Icons.auto_stories_outlined,
-                        color: Theme.of(context).colorScheme.primary,
+                  padding: const EdgeInsets.all(12),
+                  child: TextField(
+                    controller: _search,
+                    focusNode: _searchFocus,
+                    decoration: InputDecoration(
+                      prefixIcon: searchIcon(context),
+                      prefixIconConstraints: searchIconBox,
+                      hintText: tr3(
+                        lang,
+                        'Search books or chapters…',
+                        'Поиск книг и глав…',
+                        'Szukaj książek lub rozdziałów…',
                       ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            WholeWords(
-                              book.titleFor(lang),
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleMedium
-                                  ?.copyWith(fontWeight: FontWeight.w600),
+                      border: const OutlineInputBorder(),
+                      isDense: true,
+                      suffixIcon: _query.isEmpty
+                          ? null
+                          : IconButton(
+                              iconSize: atTextSize(context, 18),
+                              icon: const Icon(Icons.clear),
+                              onPressed: () {
+                                _search.clear();
+                                setState(() => _query = '');
+                              },
                             ),
-                            const SizedBox(height: 4),
-                            Text(
-                              sub.isNotEmpty ? '$sub · $countLabel' : countLabel,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodySmall
-                                  ?.copyWith(
-                                      color: Theme.of(context).hintColor),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const Icon(Icons.chevron_right),
-                    ],
+                    ),
+                    onChanged: (v) => setState(() => _query = v),
                   ),
                 ),
               ),
-            );
-          },
+            Expanded(
+              child: !hasMatches
+                  ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Text(
+                          tr3(
+                            lang,
+                            'No books or chapters match "$_query".',
+                            'По запросу «$_query» книги и главы не найдены.',
+                            'Brak książek i rozdziałów pasujących do „$_query”.',
+                          ),
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodyMedium
+                              ?.copyWith(color: scheme.onSurfaceVariant),
+                        ),
+                      ),
+                    )
+                  : PageList(
+                      builder: (c, sides) => ListView(
+                        controller: c,
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: EdgeInsets.fromLTRB(
+                                12,
+                                showSearch ? 4 : 12,
+                                12,
+                                40 + MediaQuery.paddingOf(context).bottom) +
+                            sides,
+                        children: [
+                          if (q.isNotEmpty && matchingBooks.isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(4, 4, 4, 4),
+                              child: Text(
+                                tr3(
+                                  lang,
+                                  'Books (${matchingBooks.length})',
+                                  'Книги (${matchingBooks.length})',
+                                  'Książki (${matchingBooks.length})',
+                                ),
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleSmall
+                                    ?.copyWith(
+                                      color: scheme.primary,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                              ),
+                            ),
+                          for (final book in matchingBooks)
+                            Builder(
+                              builder: (context) {
+                                final sub = book.subtitleFor(lang).trim();
+                                final countLabel = book.isDocs
+                                    ? tr3(
+                                        lang,
+                                        '${book.chapters.length} guides',
+                                        '${book.chapters.length} руководств',
+                                        '${book.chapters.length} poradników',
+                                      )
+                                    : tr3(
+                                        lang,
+                                        '${book.chapters.length} chapters',
+                                        '${book.chapters.length} глав',
+                                        '${book.chapters.length} rozdziałów',
+                                      );
+                                return Card(
+                                  margin: const EdgeInsets.symmetric(vertical: 6),
+                                  child: InkWell(
+                                    borderRadius: BorderRadius.circular(12),
+                                    onTap: () => Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (_) => BookChaptersScreen(
+                                          book: book,
+                                          docs: book.isDocs,
+                                        ),
+                                      ),
+                                    ),
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(16),
+                                      child: Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.center,
+                                        children: [
+                                          Icon(
+                                            book.isDocs
+                                                ? Icons.description_outlined
+                                                : book.isCustom
+                                                    ? Icons.library_books_outlined
+                                                    : Icons.auto_stories_outlined,
+                                            color: scheme.primary,
+                                          ),
+                                          const SizedBox(width: 14),
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                WholeWords(
+                                                  book.titleFor(lang),
+                                                  style: Theme.of(context)
+                                                      .textTheme
+                                                      .titleMedium
+                                                      ?.copyWith(
+                                                          fontWeight:
+                                                              FontWeight.w600),
+                                                ),
+                                                const SizedBox(height: 4),
+                                                Text(
+                                                  sub.isNotEmpty
+                                                      ? '$sub · $countLabel'
+                                                      : countLabel,
+                                                  style: Theme.of(context)
+                                                      .textTheme
+                                                      .bodySmall
+                                                      ?.copyWith(color: hint),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          const Icon(Icons.chevron_right),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          if (q.isNotEmpty && matchingChapters.isNotEmpty) ...[
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(4, 14, 4, 4),
+                              child: Text(
+                                tr3(
+                                  lang,
+                                  'Matching chapters (${matchingChapters.length})',
+                                  'Найденные главы (${matchingChapters.length})',
+                                  'Pasujące rozdziały (${matchingChapters.length})',
+                                ),
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleSmall
+                                    ?.copyWith(
+                                      color: scheme.primary,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                              ),
+                            ),
+                            for (final hit in matchingChapters)
+                              ListTile(
+                                contentPadding:
+                                    const EdgeInsets.fromLTRB(12, 6, 8, 6),
+                                leading: Icon(
+                                  hit.book.isDocs
+                                      ? Icons.description_outlined
+                                      : Icons.menu_book_outlined,
+                                  color: scheme.primary,
+                                ),
+                                title: WholeWords(
+                                  hit.chapter.topicFor(lang),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.w600),
+                                ),
+                                subtitle: Text(
+                                  hit.book.titleFor(lang),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                      fontSize: 12, color: scheme.primary),
+                                ),
+                                trailing: const Icon(Icons.chevron_right),
+                                onTap: () {
+                                  final chs = hit.book.chapters;
+                                  final idx = chs.indexOf(hit.chapter);
+                                  if (idx < 0) return;
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) => ChapterReaderScreen(
+                                        chapters: chs,
+                                        index: idx,
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                          ],
+                        ],
+                      ),
+                    ),
+            ),
+          ],
         ),
       ),
     );

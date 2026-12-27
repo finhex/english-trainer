@@ -544,6 +544,23 @@ class SettingsScreen extends StatelessWidget {
                           value: loc.disableKnownConfirm,
                           onChanged: (v) => loc.setDisableKnownConfirm(v),
                         ),
+                        SwitchListTile(
+                          secondary: const Icon(Icons.search),
+                          title: Text(tr3(
+                            lang,
+                            'Search bar in Lessons & Books',
+                            'Поиск в Уроках и Книгах',
+                            'Wyszukiwanie w Lekcjach i Książkach',
+                          )),
+                          subtitle: Text(tr3(
+                            lang,
+                            'Show the top search bar on the Lessons and Books screens (off by default)',
+                            'Показывать строку поиска на главных экранах Уроков и Книг (по умолчанию выкл.)',
+                            'Pokaż pasek wyszukiwania na głównych ekranach Lekcji i Książek (domyślnie wył.)',
+                          )),
+                          value: loc.topSearchInLessonsAndBooks,
+                          onChanged: (v) => loc.setTopSearchInLessonsAndBooks(v),
+                        ),
                       ],
                     );
                   }),

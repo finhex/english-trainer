@@ -25,6 +25,8 @@ class WordsScreen extends StatefulWidget {
 
 class _WordsScreenState extends State<WordsScreen> {
   bool _ready = false;
+  final TextEditingController _groupQueryCtrl = TextEditingController();
+  String _groupQuery = '';
 
   @override
   void initState() {
@@ -32,6 +34,12 @@ class _WordsScreenState extends State<WordsScreen> {
     Future<void>.delayed(const Duration(milliseconds: 80), () {
       if (mounted) setState(() => _ready = true);
     });
+  }
+
+  @override
+  void dispose() {
+    _groupQueryCtrl.dispose();
+    super.dispose();
   }
 
   @override
@@ -209,9 +217,9 @@ class _WordsScreenState extends State<WordsScreen> {
                 child: Text(
                   tr3(
                     lang,
-                    'Vocabulary Groups',
-                    'Тематические группы слов',
-                    'Grupy słownictwa',
+                    'Vocabulary Groups (${vocab.customGroups.length})',
+                    'Тематические группы слов (${vocab.customGroups.length})',
+                    'Grupy słownictwa (${vocab.customGroups.length})',
                   ),
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
                         color: scheme.primary,
@@ -219,33 +227,100 @@ class _WordsScreenState extends State<WordsScreen> {
                       ),
                 ),
               ),
-              for (final g in vocab.customGroups)
-                Builder(
-                  builder: (context) {
-                    final groupWords = vocab.wordsForGroup(g);
-                    var groupKnown = 0;
-                    for (final w in groupWords) {
-                      if (store.isKnown(w.word)) groupKnown++;
-                    }
-                    return _LevelCard(
-                      name: g.titleFor(lang),
-                      learnedLabel: learnedLabel,
-                      total: groupWords.length,
-                      known: groupKnown,
-                      leadingIcon: Icons.folder_special_outlined,
-                      onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                        builder: (_) => WordListScreen(
-                          subset: groupWords,
-                          title: g.titleFor(lang),
-                          subtitle: g.descriptionFor(lang).isEmpty
-                              ? null
-                              : g.descriptionFor(lang),
-                          ranked: true,
-                        ),
-                      )),
-                    );
-                  },
+              if (vocab.customGroups.length > 8)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(0, 4, 0, 12),
+                  child: TextField(
+                    controller: _groupQueryCtrl,
+                    onChanged: (v) => setState(() => _groupQuery = v.trim().toLowerCase()),
+                    decoration: InputDecoration(
+                      prefixIcon: searchIcon(context),
+                      prefixIconConstraints: searchIconBox,
+                      hintText: tr3(
+                        lang,
+                        'Filter categories…',
+                        'Фильтр категорий…',
+                        'Filtruj kategorie…',
+                      ),
+                      border: const OutlineInputBorder(),
+                      isDense: true,
+                      suffixIcon: _groupQuery.isEmpty
+                          ? null
+                          : IconButton(
+                              iconSize: atTextSize(context, 18),
+                              icon: const Icon(Icons.clear),
+                              onPressed: () {
+                                _groupQueryCtrl.clear();
+                                setState(() => _groupQuery = '');
+                              },
+                            ),
+                    ),
+                  ),
                 ),
+              ...() {
+                final q = _groupQuery;
+                final filtered = q.isEmpty
+                    ? vocab.customGroups
+                    : vocab.customGroups.where((g) {
+                        final hay = [
+                          g.title,
+                          g.titleRu,
+                          g.titlePl,
+                          g.description,
+                          g.descriptionRu,
+                          g.descriptionPl,
+                        ].join(' ').toLowerCase();
+                        return hay.contains(q);
+                      }).toList();
+                if (filtered.isEmpty) {
+                  return [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+                      child: Text(
+                        tr3(
+                          lang,
+                          'No categories match "$q".',
+                          'Категории по запросу «$q» не найдены.',
+                          'Brak kategorii pasujących do „$q”.',
+                        ),
+                        style: Theme.of(context)
+                            .textTheme
+                            .bodyMedium
+                            ?.copyWith(color: scheme.onSurfaceVariant),
+                      ),
+                    ),
+                  ];
+                }
+                return [
+                  for (final g in filtered)
+                    Builder(
+                      builder: (context) {
+                        final groupWords = vocab.wordsForGroup(g);
+                        var groupKnown = 0;
+                        for (final w in groupWords) {
+                          if (store.isKnown(w.word)) groupKnown++;
+                        }
+                        return _LevelCard(
+                          name: g.titleFor(lang),
+                          learnedLabel: learnedLabel,
+                          total: groupWords.length,
+                          known: groupKnown,
+                          leadingIcon: Icons.folder_special_outlined,
+                          onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                            builder: (_) => WordListScreen(
+                              subset: groupWords,
+                              title: g.titleFor(lang),
+                              subtitle: g.descriptionFor(lang).isEmpty
+                                  ? null
+                                  : g.descriptionFor(lang),
+                              ranked: true,
+                            ),
+                          )),
+                        );
+                      },
+                    ),
+                ];
+              }(),
             ],
           ],
         ),

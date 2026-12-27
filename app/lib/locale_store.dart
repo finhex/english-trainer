@@ -7,6 +7,7 @@ class LocaleStore extends ChangeNotifier {
   static const _kDownloads = 'downloads_enabled';
   static const _kKnownInBottomBar = 'known_in_bottom_bar';
   static const _kDisableKnownConfirm = 'disable_known_confirm';
+  static const _kTopSearchLessonsBooks = 'top_search_lessons_books';
   final SharedPreferences _prefs;
   LocaleStore(this._prefs);
 
@@ -58,4 +59,12 @@ class LocaleStore extends ChangeNotifier {
   }
 
   bool get askKnownConfirm => !disableKnownConfirm;
+
+  bool get topSearchInLessonsAndBooks =>
+      _prefs.getBool(_kTopSearchLessonsBooks) ?? false;
+
+  Future<void> setTopSearchInLessonsAndBooks(bool enabled) async {
+    await _prefs.setBool(_kTopSearchLessonsBooks, enabled);
+    notifyListeners();
+  }
 }
